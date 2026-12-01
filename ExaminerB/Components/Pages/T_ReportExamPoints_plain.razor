@@ -15,138 +15,123 @@
 else
     {
     //Page-Header
-    <div style="text-align:center; padding:10px;">
-        <h6 style="color:gray;">
+        <div style="text-align:center; padding:10px;">
+            <h6 style="color:gray;">
             Course: @course.CourseName | Exam: @exam.ExamTitle
             <br />
             (@PersianDate(exam.ExamDateTime))
             <br />
             Duration: @exam.ExamDuration min | students: @lstStudentsExam.Count
-        </h6>
-    </div>
+            </h6>
+        </div>
     <hr />
-    <div style="text-align:center">
-        <button class="btn btn-link" type="submit" @onclick="BtnBack">
-            <img src="/img/icoBack3.png" width="40" />
-        </button>
-    </div>
-    <EditForm Model = "lstStudentsExam" style="max-width:600px; margin: 0 auto;">
-        @{
+        <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+            <div class="d-flex gap-2" style="margin-bottom:10px">
+            <MudIconButton Title="sort by point" Icon="@Icons.Material.Filled.FormatListNumberedRtl" Color="Color.Primary" OnClick="SortByPoint" />
+            <MudIconButton Title="sort by usernumber" Icon="@Icons.Material.Filled.Sort" Color="Color.Primary" OnClick="SortByName" />
+            <MudIconButton Title="filter to points less than 10" Icon="@Icons.Material.Filled.FilterAlt" Color="Color.Warning" OnClick="FilterToLessThanTenPoints" />
+            <MudIconButton Title="export as pdf report" Icon="@Icons.Material.Filled.FileDownload" Color="Color.Secondary" OnClick="BtnBack" />
+            <MudIconButton Title="exit" Icon="@Icons.Material.Filled.ExitToApp" Color="Color.Dark" OnClick="BtnBack" />
+            </div>
+        </MudContainer>
+        <EditForm Model="lstStudentsExam" style="max-width:600px; margin: 0 auto;">
+            @{
             i = 0;
-        }
+            }
         <hr />
-        <div>
-            <table class="table table-primary">
-                <tr>
+            <div>
+                <table class="table table-primary">
+                    <tr>
                     <th>index</th>
                     <th>User Acount</th>
                     <th>Display Name</th>
                     <th>Point /20</th>
-                </tr>
-                @foreach (var studentExam in lstStudentsExam) 
+                    </tr>
+                @foreach (var studentExam in lstStudentsExam)
                     {
                     i++;
-                    <tr>
+                        <tr>
                         <td>@i</td>
                         <td>@studentExam.StudentName</td>
                         <td>@studentExam.StudentNickname</td>
-                        <td>@(Math.Abs(studentExam.StudentExamPoint).ToString("F2"))</td>                    
-                    </tr>
+                        @if (studentExam.StudentExamPoint > 10)
+                            {
+                            <td>@(Math.Abs(studentExam.StudentExamPoint).ToString("F2"))</td>
+                            }
+                        else
+                            {
+                            <td style="color:indianred">@(Math.Abs(studentExam.StudentExamPoint).ToString("F2"))</td>
+                            }
+                        </tr>
                     }
-            </table>
-        </div>
+                </table>
+            </div>
         <hr />
-    </EditForm>
+        </EditForm>
     }
-    <script>
-        window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); }; 
-    </script>
+@* <script>
+    window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    </script> *@
 
 @code {
     public bool _hasFetched = false;
-    public List<User> lstStudents = new List<User> ();
-    List<StudentExam> lstStudentsExam = new List<StudentExam> ();
-    User user = new User ();
-    Course course = new Course ();
-    Exam exam = new Exam ();
+    public List<User> lstStudents = new List<User>();
+    List<StudentExam> lstStudentsExam = new List<StudentExam>();
+    User user = new User();
+    Course course = new Course();
+    Exam exam = new Exam();
     int i = 0;
     public int nStudents = 0;
     public int nStudentsStarted = 0;
     public int nStudentsFinished = 0;
     public int TotalPoints = 0;
+    public string _cmd = "";
 
     //LifeCycleEvents
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync ()
         {
         appState.OnChange += TriggerRender;
-        if(Convert.ToInt32(appState.UserLoginStatus) != 1)
+        if (Convert.ToInt32(appState.UserLoginStatus) != 1)
             {
-            Navman.NavigateTo ("/Login");
+            Navman.NavigateTo("/Login");
             }
-        await RefreshPageData ();
+        await RefreshPageData();
         _hasFetched = true;
-        } 
-    private void TriggerRender()
+        }
+    private void TriggerRender ()
         {
         InvokeAsync(StateHasChanged);
         }
-    public void Dispose()
+    public void Dispose ()
         {
         appState.OnChange -= TriggerRender;
         }
     //btns
-    public void BtnShowAnswers()
+    private void SortByName ()
         {
-        string _appstatecmd = appState.Cmd ?? "";
-        _appstatecmd = (_appstatecmd.EndsWith ("raw")) ? (Strings.Left (_appstatecmd, _appstatecmd.Length - 3)) : (_appstatecmd + "raw");
-        appState.SetCmd (_appstatecmd);
-        i = 0;
-        }
-    public async Task BtnShowStudentExamTests(StudentExam studentExam)
-        {
-        appState.SetCmd ("studentexamtests"); //{studentexamtests|studentcoursetests}
-        appState.SetStudentExamId (studentExam.StudentExamId);
-        appState.SetStudentName (studentExam.StudentName);
-        appState.SetStudentNickname (studentExam.StudentNickname);
-        Navman.NavigateTo ("/T_ReportTests");
-        }
-    public void BtnBack()
-        {
-        appState.SetReturnPage($"/T_ReportExamPoints_plain");
-        Navman.NavigateTo("/T_Exams");
-        }
-    //method
-    public async Task BtnReportStudent(int studentId)
-        {
-        //to use this method: add buttons for each student in the list, then point to this method 
-        if(studentId > 0)
+        if (_cmd != "sortisbyusername")
             {
-            appState.SetReturnPage("/T_ReportExamPoints_plain");
-            Navman.NavigateTo ($"/T_ReportStudents/S/{studentId}");           
-            }
-        }
-    public async Task RefreshPageData()
-        {
-        exam.ExamId = Convert.ToInt32 (appState.ExamId);
-        _hasFetched = false;
-        exam = await feService.Read_Exam (exam.ExamId, true);
-        lstStudentsExam.Clear ();
-        lstStudentsExam = await feService.Read_StudentExams("ByExamId", Convert.ToInt32(appState.ExamId), 0);
-        if (lstStudentsExam.Count > 0)
-            {
-            exam.ExamDateTime = lstStudentsExam[0].ExamDateTime;
-            exam.ExamTitle = lstStudentsExam[0].ExamTitle;
-            exam.ExamDuration = lstStudentsExam[0].ExamDuration;
-            course.CourseName = lstStudentsExam[0].CourseName;            
+            lstStudentsExam = lstStudentsExam.OrderBy(x => x.StudentName).ToList();
+            _cmd = "sortisbyusername";
             }
         else
             {
-            Snackbar.Add("students list is empty", Severity.Warning); //Severity.Error | Severity.Info | Severity.Success
-            BtnBack ();
+            lstStudentsExam = lstStudentsExam.OrderBy(x => x.StudentNickname).ToList();
+            _cmd = "sortisbynickname";
             }
-        _hasFetched = true;
+        StateHasChanged();
         }
-    //convert date
+    private void SortByPoint ()
+        {
+        lstStudentsExam = lstStudentsExam.OrderBy(x => x.StudentExamPoint).ToList();
+        StateHasChanged();
+        }
+    private void FilterToLessThanTenPoints ()
+        {
+        lstStudentsExam = lstStudentsExam.Where(x => x.StudentExamPoint < 10).Select(x => x).ToList();
+        StateHasChanged();
+        }
+    //method
     public string PersianDate (DateTimeOffset? dt)
         {
         if ((Convert.ToInt32(appState.UserTags) & 4) == 4)
@@ -157,5 +142,40 @@ else
             {
             return dt?.ToString("yyyy-MM-dd HH:mm");
             }
+        }
+    public async Task BtnReportStudent (int studentId)
+        {
+        //to use this method: add buttons for each student in the list, then point to this method
+        if (studentId > 0)
+            {
+            appState.SetReturnPage("/T_ReportExamPoints_plain");
+            Navman.NavigateTo($"/T_ReportStudents/S/{studentId}");
+            }
+        }
+    public async Task RefreshPageData ()
+        {
+        exam.ExamId = Convert.ToInt32(appState.ExamId);
+        _hasFetched = false;
+        exam = await feService.Read_Exam(exam.ExamId, true);
+        lstStudentsExam.Clear();
+        lstStudentsExam = await feService.Read_StudentExams("ByExamId", Convert.ToInt32(appState.ExamId), 0);
+        if (lstStudentsExam.Count > 0)
+            {
+            exam.ExamDateTime = lstStudentsExam [0].ExamDateTime;
+            exam.ExamTitle = lstStudentsExam [0].ExamTitle;
+            exam.ExamDuration = lstStudentsExam [0].ExamDuration;
+            course.CourseName = lstStudentsExam [0].CourseName;
+            }
+        else
+            {
+            Snackbar.Add("students list is empty", Severity.Warning); //Severity.Error | Severity.Info | Severity.Success
+            BtnBack();
+            }
+        _hasFetched = true;
+        }
+    public void BtnBack ()
+        {
+        appState.SetReturnPage($"/T_ReportExamPoints_plain");
+        Navman.NavigateTo("/T_Exams");
         }
     }

@@ -415,6 +415,8 @@ namespace ExaminerS.Models
         {
         public long StudentExamTestId { get; set; } = 0;
         public int StudentId { get; set; } = 0;
+        public string StudentName { get; set; } = "";
+        public string StudentNickname { get; set; } = "";
         public int StudentExamId { get; set; } = 0;
         public int TestId { get; set; } = 0;
         public int Opt1Id { get; set; } = 0;

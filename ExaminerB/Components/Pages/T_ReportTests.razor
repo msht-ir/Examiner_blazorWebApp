@@ -78,16 +78,15 @@ else
             @if ((appState.Cmd.ToLower() == "coursetests") || (appState.Cmd.ToLower() == "coursetopictests"))
                 {
                     <div class="d-flex align-items-center ms-5">
-                    <MudNumericField 
-                        T="int" 
-                        @ref="refPageNumber" 
-                        @bind-Value="intPendingPageNumber" 
-                        Label="Page" 
-                        Variant="Variant.Outlined" 
-                        Margin="Margin.Dense" 
-                        Autocomplete="off" 
-                        Class="my-textfield" 
-                        style="width: 100px;padding-left:10px" />
+                    <MudNumericField T="int"
+                                     @ref="refPageNumber"
+                                     @bind-Value="intPendingPageNumber"
+                                     Label="Page"
+                                     Variant="Variant.Outlined"
+                                     Margin="Margin.Dense"
+                                     Autocomplete="off"
+                                     Class="my-textfield"
+                                     style="width: 100px;padding-left:10px" />
                         <button class="btn btn-link  ms-2" @onclick="async () => await BtnReadTestsPaginated(intPendingPageNumber)">
                         <img src="/img/icoListT.png" width="38" />
                         </button>
@@ -114,7 +113,7 @@ else
                 </div>
             }
             @{
-            i = (intPageNumber - 1) * 20;
+            i = (intPageNumber - 1) * 50;
             }
         @foreach (var tst in lstxTests)
             {
@@ -134,40 +133,40 @@ else
                                 {
                                 <input class="form-check-input" style="margin-left:5px;margin-right:5px;" type="checkbox" @bind="tst.IsSelected" />
                                     <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnEditCourseTest(tst)">
-                                    <img src="/img/icoEditPen.png" title="Edit Test" alt="Edit" width="18px" />
+                                    <img src="/img/icoEditPen.png" title="Edit Test" alt="Edit" width="18" />
                                     </button>
                                 }
                             else if (appState.Cmd.ToLower() == "examtests")
                                 {
                                     <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnEditCourseTest(tst)">
-                                    <img src="/img/icoEditPen.png" title="Edit Test" alt="Edit" width="20px" />
+                                    <img src="/img/icoEditPen.png" title="Edit Test" alt="Edit" width="20" />
                                     </button>
                                     <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnDeleteTestFromExamRawSheet(tst)">
-                                    <img src="/img/icoDelete1.png" title="Delete Test حذف تست" alt="Delete" width="20px" />
+                                    <img src="/img/icoDelete1.png" title="Delete Test حذف تست" alt="Delete" width="20" />
                                     </button>
                                 @if (tst.TestType < 2)
                                     {
                                         <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnShowAnswersToThisTest(tst)">
-                                        <img src="/img/icoList.png" title="Show Answers نمايش پاسخ ها" alt="ُShow" width="20px" />
+                                        <img src="/img/icoList.png" title="Show Answers نمايش پاسخ ها" alt="ُShow" width="20" />
                                         </button>
                                     }
                                 }
                             else if ((appState.Cmd.ToLower() == "studentexamtests") | (appState.Cmd.ToLower() == "studentexamtestsanswers"))
                                 {
                                     <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnEditCourseTest(tst)">
-                                    <img src="/img/icoEditPen.png" title="Edit Test" alt="Edit" width="20px" />
+                                    <img src="/img/icoEditPen.png" title="Edit Test" alt="Edit" width="20" />
                                     </button>
                                 @if (tst.TestType >= 2)
                                     {
                                         <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnShowCourseTestStats(tst)">
-                                        <img src="/img/icoChartPie.png" title="Show stats نمايش آمار" alt="Edit" width="25px" />
+                                        <img src="/img/icoChartPie.png" title="Show stats نمايش آمار" alt="Edit" width="25" />
                                         </button>
                                     }
                                 }
                             else if (appState.Cmd.ToLower() == "studentcoursetests")
                                 {
                                     <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnEditCourseTest(tst)">
-                                    <img src="/img/icoEditPen.png" title="Edit Test" alt="Edit" width="20px" />
+                                    <img src="/img/icoEditPen.png" title="Edit Test" alt="Edit" width="20" />
                                     </button>
                                 }
                             </div>
@@ -176,19 +175,22 @@ else
                             {
                             foreach (StudentExamTest tst2 in lstTestAnswers)
                                 {
+                                <span style="font-size:small;font-weight:bold;"> @tst2.StudentName - @tst2.StudentNickname</span>
                                     <div style="font-size:small;">
                                         <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnChangeStudentExamTestAnswerTextApprovedStatus(tst2)">
                                         @if ((tst2.StudentExamTestTags & 128) == 128)
                                             {
-                                            <img src="/img/icoYesNo_Yes.png" title="Answer is Correct" alt="Answer is Correct" width="18px" />
+                                            <img src="/img/icoYesNo_Yes.png" title="Answer is Correct" alt="Answer is Correct" width="18" />
                                             }
                                         else
                                             {
-                                            <img src="/img/icoYesNo_No.png" title="Answer is Correct" alt="Answer is Correct" width="18px" />
+                                            <img src="/img/icoYesNo_No.png" title="Answer is Correct" alt="Answer is Correct" width="18" />
                                             }
                                         </button>
-                                    <span style="font-weight:bold;">@tst2.StudentId</span>: <span style="font-family:Tahoma;color:indianred">@tst2.StudentExamTestAnsText</span>
+                                    @* <span style="font-weight:bold;">@tst2.StudentId</span>: *@
+                                    <span style="font-family:Tahoma;color:indianred">@tst2.StudentExamTestAnsText</span>
                                     </div>
+                                    <hr />
                                 }
                             }
                         @* Show-TestOptions *@
@@ -221,11 +223,11 @@ else
                         @if ((tst.TestType < 2) & (!appState.Cmd.EndsWith("raw")))
                             {
                             /* if is essay-Question and report allows showing answers... */
-                            <hr />
+                            @* <hr /> *@
                                 <div style="@stl color:indianred; @optRtlStatus">
                                 @if ((tst.StudentExamTestTags & 128) == 128)
                                     {
-                                    <img src="/img/icoYesNo_Yes.png" title="Answer is Correct" alt="Answer is Correct" width="18px" />
+                                    <img src="/img/icoYesNo_Yes.png" title="Answer is Correct" alt="Answer is Correct" width="18" />
                                     }
                                 <span style="margin-left:5px;margin-right:5px;">@tst.StudentExamTestAnsText</span>
                                 </div>
@@ -580,9 +582,9 @@ else
         margin: 0 2px;
     }
     </style>
-    <script>
+@* <script>
     window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    </script>
+    </script> *@
 
 @code {
     public bool _hasFetched = false;

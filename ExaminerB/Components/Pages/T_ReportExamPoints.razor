@@ -83,9 +83,8 @@ else
                             </div>
                         @if (!(studentExam.DateTimeStart.ToString().Contains("1/1/1900")))
                             {
-                            <hr />
+                            <hr style="color:burlywood" />
                                 <div style="font-weight:normal;">
-                                @* <img src="/img/icoReport0.png" width="20" /> *@
                                 <span style="color:green">start: </span> <span style="font-size:small">@(studentExam.DateTimeStart.ToString().Contains("1/1/1900") ? " - " : @PersianDate(studentExam.DateTimeStart))</span> /
                                 <span style="color:royalblue">finish: </span> <span style="font-size:small">@(studentExam.DateTimeStart.ToString().Contains("1/1/1900") ? " - " : @PersianDate(studentExam.DateTimeFinish))</span>
                                 </div>
@@ -118,9 +117,9 @@ else
             </div>
         </EditForm>
     }
-    <script>
+@* <script>
     window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    </script>
+    </script> *@
 
 @code {
     public bool _hasFetched = false;
@@ -303,13 +302,6 @@ else
         }
     public void BtnBack ()
         {
-        if (appState.ReturnPage != "/T_ReportTests")
-            {
-            Navman.NavigateTo(appState.ReturnPage ?? "/Login");
-            }
-        else
-            {
-            Navman.NavigateTo("/T_Courses");
-            }
+        Navman.NavigateTo("/T_Exams");
         }
     }

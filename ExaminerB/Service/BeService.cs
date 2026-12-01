@@ -1634,7 +1634,7 @@ namespace ExaminerB.Services2Backend
 
         public async Task<List<Test>> Read_TestsByCourseIdAsync(int courseId, int pageNumber, bool readOptions)
         {
-            int pageSize = 20;
+            int pageSize = 50; //notice: pageSize must match code in page T_CourseTests
             int offset = (pageNumber - 1) * pageSize;
             List<Test> lstTests = new List<Test>();
             string sql = "dbo.sp_ReadTestsByCourseId";
@@ -1691,7 +1691,7 @@ namespace ExaminerB.Services2Backend
         public async Task<List<Test>> Read_TestsByCourseTopicIdAsync(int courseTopicId, int pageNumber,
             bool readOptions)
         {
-            int pageSize = 20;
+            int pageSize = 50; //notice: pageSize must match code in page T_CourseTests
             int offset = (pageNumber - 1) * pageSize;
             List<Test> lstCourseTopicTests = new List<Test>();
             string sql = "dbo.sp_ReadTestsByCourseTopicId";
@@ -3189,23 +3189,25 @@ namespace ExaminerB.Services2Backend
                         {
                             StudentExamTestId = reader.GetInt64(0),
                             StudentId = reader.GetInt32(1),
-                            StudentExamId = reader.GetInt32(2),
-                            TestId = reader.GetInt32(3),
-                            TestTitle = reader.GetString(4),
-                            TestType = reader.GetInt32(5),
-                            CourseTopicId = reader.GetInt32(6),
-                            CourseTopicTitle = reader.GetString(7),
-                            TestTags = reader.GetInt32(8),
-                            TestLevel = reader.GetInt32(9),
-                            Opt1Id = reader.GetInt32(10),
-                            Opt2Id = reader.GetInt32(11),
-                            Opt3Id = reader.GetInt32(12),
-                            Opt4Id = reader.GetInt32(13),
-                            Opt5Id = reader.GetInt32(14),
-                            StudentExamTestKey = reader.GetInt32(15),
-                            StudentExamTestAns = reader.GetInt32(16),
-                            StudentExamTestAnsText = reader.GetString(17),
-                            StudentExamTestTags = reader.GetInt32(18),
+                            StudentName = reader.GetString (2),
+                            StudentNickname = reader.GetString (3),
+                            StudentExamId = reader.GetInt32(4),
+                            TestId = reader.GetInt32(5),
+                            TestTitle = reader.GetString(6),
+                            TestType = reader.GetInt32(7),
+                            CourseTopicId = reader.GetInt32(8),
+                            CourseTopicTitle = reader.GetString(9),
+                            TestTags = reader.GetInt32(10),
+                            TestLevel = reader.GetInt32(11),
+                            Opt1Id = reader.GetInt32(12),
+                            Opt2Id = reader.GetInt32(13),
+                            Opt3Id = reader.GetInt32(14),
+                            Opt4Id = reader.GetInt32(15),
+                            Opt5Id = reader.GetInt32(16),
+                            StudentExamTestKey = reader.GetInt32(17),
+                            StudentExamTestAns = reader.GetInt32(18),
+                            StudentExamTestAnsText = reader.GetString(19),
+                            StudentExamTestTags = reader.GetInt32(20),
                             TestIndex = ++index,
                             TestOptions = new List<TestOption>()
                         });
