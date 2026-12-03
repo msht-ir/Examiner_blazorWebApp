@@ -852,12 +852,14 @@ else
                                         </MudMenu>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
-                                        <button @onclick="BtnAddNewMessage" class="btn btn-link" Title=@((_help) ? "add new message" : "")>
-                                        <img class="pulse-animation" src="/img/icoAdd0.png" width="18" />
-                                        </button>
-                                        <button @onclick="() => BtnShowHideMessage(MessageId)" class=" btn btn-link" Title=@((_help) ? "show/hide message body" : "")>
-                                        <img src="/img/icoNote2.png" width="20" />
-                                        </button>
+                                    <MudIconButton Icon="@Icons.Material.Filled.PlaylistAdd"
+                                                   Color="Color.Primary"
+                                                   OnClick="() => BtnAddNewMessage()"
+                                                   Title=@((_help) ? "add new message" : "") />
+                                    <MudIconButton Icon="@Icons.Material.Filled.Notes"
+                                                   Color="Color.Dark"
+                                                   OnClick="() => BtnShowHideMessage(MessageId)" btn btn-link"
+                                                   Title=@((_help) ? "show/hide message body" : "") />
                                     <MudCheckBox Label="show active only"
                                                  @bind-Value="showActiveMessages"
                                                  @bind-Value:after="OnShowActiveMessageChanged"
@@ -874,27 +876,13 @@ else
                                                     @message.MessageBody
                                                     </div>
                                                 <hr />
-                                                @* cmds from menuM1 ... *@
+                                                @* cmds *@
                                                     <div class="d-flex align-content-center justify-content-center">
-                                                        <button @onclick='() => BtnEditMessage(MessageId)' class="btn btn-link" Title=@((_help) ? "edit message" : "")>
-                                                        <img src="/img/icoRename.png" width="26" />
-                                                        </button>
-                                                        <button @onclick='() => BtnReportStudent(MessageId, "M")' class="btn btn-link" Title=@((_help) ? "list courses and exams of students that received this message" : "")>
-                                                        <img src="/img/icoFolderS.png" width="24" />
-                                                        </button>
-                                                        <button @onclick='() => BtnReportStudentAsPdf(MessageId, "M")' class="btn btn-link" Title=@((_help) ? "report courses and exams of students that received this message" : "")>
-                                                        <img src="/img/icoPdf.png" width="20" />
-                                                        </button>
-                                                        <button @onclick="() => BtnSendThisMessageToSelectedStudents()"
-                                                            style="margin-left:10px"
-                                                            class="btn btn-link" Title=@((_help) ? "send selected messages to: selected students" : "")>
-                                                        <img class="pulse-animation" src="/img/icoEnvelopSend.png" width="22" />
-                                                        </button>
-                                                        <MudCheckBox Label="feedback"
-                                                                 @bind-Value="requestFeedback"
-                                                                 Style="font-size:x-small"
-                                                                 Color="Color.Primary">
-                                                        </MudCheckBox>
+                                                    <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick='() => BtnEditMessage(MessageId)' Title=@((_help) ? "edit message" : "") />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.FolderShared" Color="Color.Dark" OnClick='() => BtnReportStudent(MessageId, "M")' Title=@((_help) ? "list courses and exams of students that received this message" : "") />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.DownloadForOffline" Color="Color.Secondary" OnClick='() => BtnReportStudentAsPdf(MessageId, "M")' Title=@((_help) ? "report courses and exams of students that received this message" : "") />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.ForwardToInbox" Color="Color.Success" OnClick='() => BtnSendThisMessageToSelectedStudents()' Title=@((_help) ? "send selected messages to: selected students" : "") />
+                                                    <MudCheckBox Label="feedback" @bind-Value="requestFeedback" Style="font-size:x-small" Color="Color.Primary" />
                                                     </div>
                                                 </MudCardContent>
                                             </MudCard>
@@ -1846,8 +1834,8 @@ else
         //guard against zero students selected
         if (_count == 0)
             {
-                Snackbar.Add($"select students from list", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-                return;
+            Snackbar.Add($"select students from list", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
             }
         var messagex = new MarkupString($"<hr><span style='color:indianred'>Delete</span> {_count} students from this exam?<br>Students will be removed from exam and their exam sheets will be delete.<br>Continue?<br><br><div style='text-align:center'><img src='/img/icoDelete2.png' width='70'/></div><br><hr>");
         bool? confirmResult = await DialogService.ShowMessageBoxAsync(title: "Confirm", markupMessage: messagex, yesText: "Yes", cancelText: "No");
@@ -2002,12 +1990,11 @@ else
         }
     private async Task BtnCreateNewMessage ()
         {
-        if (message.MessageBody.Length < 4000)
+        if ((message.MessageBody.Length < 4000) && (message.MessageBody.Trim().Length > 3))
             {
             user.UserId = Convert.ToInt32(appState.UserId);
             message.UserId = user.UserId;
             message.DateTimeCreated = new DateTimeOffset();
-
             int result = await feService.Create_Message(message);
             if (result > 0)
                 {
@@ -2023,7 +2010,7 @@ else
             }
         else
             {
-            Snackbar.Add($"large message ({message.MessageBody.Length}), max: 4000", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            Snackbar.Add($"message length min: 4, max: 4000 (current message is: {message.MessageBody.Length})", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             }
         }
     private async Task BtnEditMessage (int messageId)

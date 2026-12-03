@@ -147,20 +147,14 @@ else
                                                 </textarea>
                                                 }
                                             @* Checks: Tags {Ans, ForceLast} *@
-                                                <div class="form-check form-check-inline">
+                                                <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.Save" Color="Color.Primary" OnClick="() => BtnUpdateTestOption(opt)" />
+                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Error" OnClick="() => BtnDeleteTestOption(opt.TestOptionId)" />
                                                 <input class="form-check-input" type="checkbox" checked="@((opt.TestOptionTags & 2) == 2)" @onchange="e => BtnUpdateTestOptionTagsInPlace(opt, 2, (bool) e.Value)" />
                                                 <label class="form-check-label" style="font-size: small; color: RoyalBlue;padding-right:15px;">Ans </label>
-                                                </div>
-                                                <div class="form-check form-check-inline">
                                                 <input class="form-check-input" type="checkbox" checked="@((opt.TestOptionTags & 1) == 1)" @onchange="e => BtnUpdateTestOptionTagsInPlace(opt, 1, (bool) e.Value)" />
                                                 <label class="form-check-label" style="font-size: small; color: RoyalBlue;padding-right:15px;">ForceLast </label>
-                                                </div>
-                                                <button class="btn btn-link" type="submit" @onclick="() => BtnUpdateTestOption(opt)">
-                                                <img src="/img/icoSave2.png" width="22" />
-                                                </button>
-                                                <button class="btn btn-link" type="submit" @onclick="() => BtnDeleteTestOption(opt.TestOptionId)">
-                                                <img src="/img/icoDelete1.png" width="22" />
-                                                </button>
+                                                </MudFabMenu>
                                             </div>
                                         </div>
                                     </div>
@@ -191,7 +185,7 @@ else
                             }
                         else
                             {
-                            if (test.TestOptions?.Count < 5)
+                            @if (test.TestOptions?.Count < 5)
                                 {
                                     <div style="text-align:center;">
                                         <button class="btn btn-link" type="submit" @onclick="BtnAddNewTestOption">

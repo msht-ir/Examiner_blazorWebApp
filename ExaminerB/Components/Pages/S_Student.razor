@@ -470,17 +470,16 @@
                                                 <div class="d-flex align-items-center">
                                                     <button class="btn btn-link"
                                                         style="text-decoration:none;"
-                                                    @* Title=@((_help) ? "Show chat history" : "") *@
                                                         @onclick="() => BtnOpenThisChat(chat)">
                                                     @if (chat.IsRead)
                                                         {
                                                         @if (chat.FromId == student.UserId)
                                                             {
-                                                            <img class="pulse-hover" src="/img/icoEnvelopOpenOut.png" width="20" style="margin-right:10px;" Title=@((_help) ? "chat message sent is read" : "") />
+                                                            <img class="pulse-hover" src="/img/icoEnvelopOpen_Out.png" width="20" style="margin-right:10px;" Title=@((_help) ? "sent message is read" : "") />
                                                             }
                                                         else
                                                             {
-                                                            <img class="pulse-hover" src="/img/icoEnvelopOpenIn.png" width="20" style="margin-right:10px;" Title=@((_help) ? "chat message received is read" : "") />
+                                                            <img class="pulse-hover" src="/img/icoEnvelopOpen_In.png" width="20" style="margin-right:10px;" Title=@((_help) ? "message is read" : "") />
                                                             }
                                                         }
                                                     else
@@ -869,7 +868,7 @@
                                 <div style="text-align:center">
                                     <div style="text-align:center;margin:30px;">
                                         <p style="text-align:center;font-size:x-small;">
-                                        بدون وسيله، با ذهن محاسبه کنيد
+                                        با ذهن محاسبه کنيد
                                         <br />
                                         </p>
                                         <MudButton Variant="Variant.Filled"
@@ -878,13 +877,13 @@
                                                Size="Size.Medium"
                                                OnClick='@(() => BtnGame("GameCalculation"))'
                                                Style="margin-left:20px;width:150px;">
-                                        Start Game
+                                        Start
                                         </MudButton>
                                     </div>
                                 <hr />
                                     <div style="text-align:center;margin:30px;">
                                         <p style="text-align:center;font-size:x-small;">
-                                        با توجه به سه عدد داده شده، عدد چهارم را پيدا کنيد
+                                        الگو را حدس بزنيد و عدد چهارم را پيدا کنيد
                                         <br />
                                         </p>
                                         <MudButton Variant="Variant.Filled"
@@ -893,7 +892,7 @@
                                                Size="Size.Medium"
                                                OnClick='@(() => BtnGame("GamePattern"))'
                                                Style="margin-left:20px;width:150px;">
-                                        Start Game
+                                        Start
                                         </MudButton>
                                     </div>
                                 </div>
@@ -1556,6 +1555,7 @@
         student.UserId = appState.UserId ?? 0;
         await ReadChatList(); //refresh chats
         await ReadNoteList(); //refresh notes
+        await BtnReadDueNotes(); //refresh ToDo (reminder) notes
         _cmd = "";
         _hasFetched = true;
         StateHasChanged();

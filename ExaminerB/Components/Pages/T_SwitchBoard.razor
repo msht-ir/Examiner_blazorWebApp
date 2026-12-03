@@ -73,20 +73,6 @@ else
                     </div>
                 <br />
                 <br />
-                @* SAVE-INFO-EXIT *@
-                    <div class="d-flex gap-5 justify-content-center">
-                        <button class="btn btn-link pulse-hover" style="transform: translateY(-1px);margin-right:5px;border-radius: 30%;">
-                        <img src="/img/icoPrinter.png" width="36" title="report گزارش آماري" />
-                        </button>
-                        <button class="btn btn-link pulse-hover" style="transform: translateY(-1px);border-radius: 30%;">
-                        <img src="/img/icoInfo1.png" width="34" title="Guide راهنماي اپليکيشن اگزمينر" />
-                        </button>
-                        <button class="btn btn-link pulse-hover" style="transform: translateY(-1px);margin-left:5px;border-radius: 30%;" @onclick="@(() => GotoLogin())">
-                        <img src="/img/icoBack2.png" width="34" title="Exit خروج" />
-                        </button>
-                    </div>
-                <br />
-                <br />
                 @* Notebook-QuickNote-AddNote *@
                     <div class="d-flex gap-5 justify-content-center">
                         <button class="btn btn-link pulse-hover" style="transform: translateY(-1px);margin-right:5px;border-radius: 30%;" @onclick="GotoNotebooks">
@@ -99,92 +85,123 @@ else
                         <img src="/img/icoNewNote3.png" width="34" title="new quick note يادداشت جديد" />
                         </button>
                     </div>
-                <hr style="color:red;margin-top:50px;" />
-                <br />
-                @if (lstDueNotes.Count > 0)
-                    {
-                    @* Accardion: TO-DO Notes *@
-                        <div style="text-align: center;margin-top:10px;margin-bottom:10px;">
-                            @{
-                            var collapseId_due = $"collapse";
-                            _clpsP = "collapse";
-                            }
-                            <div class="accordion-item mt-2 mb-1" style="max-width:500px; margin: 0 auto;">
-                                <h4 class="accordion-header" style="background-color:rgba(252,252,252)">
-                                    <button class="accordion-button " collapsed"
-                                        style="background-color:rgba(252,252,252); height:42px;"
-                                        type="button"
-                                        data-bs-toggle="collapse"
-                                        data-bs-target="#@collapseId_due"
-                                        aria-expanded="@(lstDueNotes.Count > 0 ? "true" : "false")"
-                                        aria-controls="@collapseId_due">
-                                        <button class="btn btn-link" @onclick="() => BtnReadDueNotes()">
-                                        <img class="pulse-hover" src="img/icoReminder.png" width="26" style="margin-right:10px;" />
-                                        </button>
-                                    <h5 style="color:mediumslateblue"><span style="color:indianred;font-size:x-small;">@(lstDueNotes.Count > 0 ? lstDueNotes.Count : "")</span> reminders <span style="font-size:x-small;color:indianred">@((user.UserTags & 32) == 32 ? "(\u00B1 7 days)" : "(\u00B1 3 days)")</span></h5>
+                </div>
+            <hr style="color:red;margin-top:50px;" />
+            <br />
+            @if (lstDueNotes.Count > 0)
+                {
+                @* Accardion: TO-DO Notes *@
+                    <div style="text-align: center;margin-top:10px;margin-bottom:10px;">
+                        @{
+                        var collapseId_due = $"collapse";
+                        _clpsP = "collapse";
+                        }
+                        <div class="accordion-item mt-2 mb-1" style="max-width:500px; margin: 0 auto;">
+                            <h4 class="accordion-header" style="background-color:rgba(252,252,252)">
+                                <button class="accordion-button " collapsed"
+                                    style="background-color:rgba(252,252,252); height:42px;"
+                                    type="button"
+                                    data-bs-toggle="collapse"
+                                    data-bs-target="#@collapseId_due"
+                                    aria-expanded="@(lstDueNotes.Count > 0 ? "true" : "false")"
+                                    aria-controls="@collapseId_due">
+                                    <button class="btn btn-link" @onclick="() => BtnReadDueNotes()">
+                                    <img class="pulse-hover" src="img/icoReminder.png" width="26" style="margin-right:10px;" />
                                     </button>
-                                </h4>
-                                <div id="@collapseId_due" class="accordion-collapse collapse" data-bs-parent="#accordionProjects">
-                                    <div class="accordion-body" style="background-color:rgba(254,254,254);">
-                                        <div id="T1">
-                                        @foreach (Note dueNotex in lstDueNotes)
-                                            {
-                                            var _noteDirection = ((dueNotex.NoteTags & 1) == 1) ? "text-end" : "text-start";
-                                                <div class="mt-3 @_noteDirection">
-                                                    <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                                        <MudCard Class="mx-0">
-                                                            <MudCardContent Style="background-color:whitesmoke;">
-                                                                <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                                @if (dueNotex.IsTodo)
-                                                                    {
-                                                                    <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
-                                                                    @PersianDate(dueNotex.NoteDueDateTime)
-                                                                    }
-                                                                else
-                                                                    {
-                                                                    @PersianDate(dueNotex.NoteDateTime)
-                                                                    }
-                                                                </div>
-                                                            <hr />
-                                                                <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
-                                                                @if (dueNotex.NoteText.Length > 100)
-                                                                    {
-                                                                        <div>
-                                                                        @dueNotex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span>
-                                                                        </div>
-                                                                    }
-                                                                else
-                                                                    {
-                                                                    <div style="font-weight:normal;font-family:'Segoe UI'"> @dueNotex.NoteText</div>
-                                                                    }
-                                                                </div>
-                                                            <hr>
-                                                            @* TodoNotes Buttons *@
-                                                                <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                                    <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
-                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
-                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
-                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
-                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex)" />
-                                                                    </MudFabMenu>
-                                                                </div>
-                                                            </MudCardContent>
-                                                        </MudCard>
-                                                    </MudContainer>
-                                                </div>
-                                            }
-                                        </div>
+                                <h5 style="color:mediumslateblue"><span style="color:indianred;font-size:x-small;">@(lstDueNotes.Count > 0 ? lstDueNotes.Count : "")</span> reminders <span style="font-size:x-small;color:indianred">@((user.UserTags & 32) == 32 ? "(\u00B1 7 days)" : "(\u00B1 3 days)")</span></h5>
+                                </button>
+                            </h4>
+                            <div id="@collapseId_due" class="accordion-collapse collapse" data-bs-parent="#accordionProjects">
+                                <div class="accordion-body" style="background-color:rgba(254,254,254);">
+                                    <div id="T1">
+                                    @foreach (Note dueNotex in lstDueNotes)
+                                        {
+                                        var _noteDirection = ((dueNotex.NoteTags & 1) == 1) ? "text-end" : "text-start";
+                                            <div class="mt-3 @_noteDirection">
+                                                <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                                    <MudCard Class="mx-0">
+                                                        <MudCardContent Style="background-color:whitesmoke;">
+                                                            <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                                                            @if (dueNotex.IsTodo)
+                                                                {
+                                                                <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
+                                                                @PersianDate(dueNotex.NoteDueDateTime)
+                                                                }
+                                                            else
+                                                                {
+                                                                @PersianDate(dueNotex.NoteDateTime)
+                                                                }
+                                                            </div>
+                                                        <hr />
+                                                            <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
+                                                            @if (dueNotex.NoteText.Length > 100)
+                                                                {
+                                                                    <div>
+                                                                    @dueNotex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span>
+                                                                    </div>
+                                                                }
+                                                            else
+                                                                {
+                                                                <div style="font-weight:normal;font-family:'Segoe UI'"> @dueNotex.NoteText</div>
+                                                                }
+                                                            </div>
+                                                        <hr>
+                                                        @* ToDo Notes Buttons *@
+                                                            <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                                                                <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
+                                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
+                                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
+                                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex)" />
+                                                                </MudFabMenu>
+                                                            </div>
+                                                        </MudCardContent>
+                                                    </MudCard>
+                                                </MudContainer>
+                                            </div>
+                                        }
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    <hr style="color:red;margin-top:50px;" />
-                    }
-                </div>
-            <br />
+                    </div>
+                <hr style="color:red;margin-top:50px;" />
+                }
+            </div>
+        @* SAVE-INFO-EXIT *@
+            <div class="d-flex gap-2 justify-content-center">
+            <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
+                           Color="Color.Info"
+                           Size="Size.Medium"
+                           OnClick="@(() => ShowHelp())"
+                           Title="help" />
+            <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                           Color="Color.Secondary"
+                           Size="Size.Medium"
+                           OnClick="@(() => GotoLogin())"
+                           Title="exit" />
             </div>
         <br />
-        <br />
+        @if (_cmd == "showhelp")
+        {
+            <_GuideCoursesPage />
+            <_GuideImportStudents />
+            <_GuideImportTests />
+            @* reprat: SAVE-INFO-EXIT *@
+                <div class="d-flex gap-2 justify-content-center">
+                <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
+                               Color="Color.Info"
+                               Size="Size.Medium"
+                               OnClick="@(() => ShowHelp())"
+                               Title="help" />
+                <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                               Color="Color.Secondary"
+                               Size="Size.Medium"
+                               OnClick="@(() => GotoLogin())"
+                               Title="exit" />
+                </div>
+
+        }
         </body>
     }
 
@@ -216,7 +233,6 @@ else
         await BtnReadDueNotes();
         _hasFetched = true;
         }
-
     protected async Task OnAfterRenderAsync ()
         {
         var result1 = await sessionStorage.GetAsync<string>("UserName");
@@ -242,45 +258,43 @@ else
                 }
             }
         }
-
     private void TriggerRender ()
         {
         InvokeAsync(StateHasChanged);
         }
-
     public void Dispose ()
         {
         appState.OnChange -= TriggerRender;
         }
 
     //methods
+    public void ShowHelp ()
+        {
+        _cmd = _cmd == "showhelp"? "": "showhelp";
+        StateHasChanged ();
+        }
     public void GotoLogin ()
         {
         Navman.NavigateTo("/Login");
         }
-
     public void GotoGroupsStudents ()
         {
         Navman.NavigateTo("/T_Students");
         }
-
     public void GotoCourses ()
         {
         Navman.NavigateTo("/T_Courses");
         }
-
     public void GotoNotebooks ()
         {
         appState.SetReturnPage("/T_SwitchBoard");
         Navman.NavigateTo("/E_NoteBooks");
         }
-
     public void BtnGotoAdminPage ()
         {
         appState.SetReturnPage("/T_SwitchBoard");
         Navman.NavigateTo("/T_Admin");
         }
-
     public async Task BtnCreateNote ()
         {
         //ReferenceTypes 1:quicknote(s) 2:SectNote(s) 11:quicknote(t) 12:SectNote(t) 13:StudentNote(t) 14:GroupNote(t) 15:CourseNote(t) 16:ExamNote(t) 17:StudentExamNote(t)
@@ -291,14 +305,12 @@ else
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_CreateNote: [Parameter] public EventCallback OnClose
         }
-
     public void ReportUserNotes ()
         {
         user.UserId = Convert.ToInt32(appState.UserId);
         appState.SetReturnPage("/T_SwitchBoard");
         Navman.NavigateTo($"/T_ReportNotes/11/{user.UserId}");
         }
-
     private void BtnChangeTeacherPassword ()
         {
         if ((Convert.ToInt32(appState.UserTags) & 2) == 2)
@@ -316,13 +328,11 @@ else
             });
             }
         }
-
     private async Task HandleModalClose ()
         {
         await BtnReadDueNotes();
         StateHasChanged();
         }
-
     public async Task BtnReadDueNotes ()
         {
         user.UserTags = Convert.ToInt32(appState.UserTags);
@@ -347,7 +357,6 @@ else
             return dt?.ToString("yyyy-MM-dd HH:mm");
             }
         }
-
     public async Task BtnRemoveDueNoteTag (Note note)
         {
         var message = new MarkupString($"<hr><span style='color:indianred'>Remove</span> Todo tag from this note?<br><br><span style='font-weight:bold'>This note</span> will be a <span style='color:indianred'> simple note</span>!<br><br><div style='text-align:center'><img src='/img/icoOff.png' width='50'/></div><br><hr>");
@@ -373,7 +382,6 @@ else
                 }
             }
         }
-
     public async Task BtnEditNoteInDialog (Note note)
         {
         appState.SetSelectedNoteId(note.NoteId);
@@ -404,7 +412,6 @@ else
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_CreateNote: [Parameter] public EventCallback OnClose
         }
-
     public async Task BtnShowNoteInDialog (Note note)
         {
         appState.SetSelectedNoteId(note.NoteId);
@@ -420,7 +427,6 @@ else
         appState.SetCmd("ShowNoteInDialog");
         StateHasChanged();
         }
-
     public async Task BtnDeleteNote (Note note)
         {
         var message = new MarkupString($"<hr><span style='color:indianred'>Delete</span> this note?<br><br><span style='font-weight:bold'>This note</span> will be <span style='color:indianred'>deleted</span>!<br><br><div style='text-align:center'><img src='/img/icoDelete1.png' width='70'/></div><br><hr>");
@@ -447,5 +453,4 @@ else
                 }
             }
         }
-
     }
