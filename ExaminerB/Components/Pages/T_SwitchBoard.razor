@@ -99,83 +99,87 @@ else
                         <img src="/img/icoNewNote3.png" width="34" title="new quick note يادداشت جديد" />
                         </button>
                     </div>
+                <hr style="color:red;margin-top:50px;" />
                 <br />
-                @* Accardion: TO-DO Notes *@
-                    <div style="text-align: center;margin-top:10px;margin-bottom:10px;">
-                        @{
-                        var collapseId_due = $"collapse";
-                        _clpsP = "collapse";
-                        }
-                        <div class="accordion-item mt-2 mb-1" style="max-width:500px; margin: 0 auto;">
-                            <h4 class="accordion-header" style="background-color:rgba(252,252,252)">
-                                <button class="accordion-button collapsed"
-                                    style="background-color:rgba(252,252,252); height:42px;"
-                                    type="button"
-                                    data-bs-toggle="collapse"
-                                    data-bs-target="#@collapseId_due"
-                                    aria-expanded="true"
-                                    aria-controls="@collapseId_due">
-                                    <button class="btn btn-link" @onclick="() => BtnReadDueNotes()">
-                                    <img class="pulse-hover" src="img/icoClock2.png" width="26" style="margin-right:10px;" />
+                @if (lstDueNotes.Count > 0)
+                    {
+                    @* Accardion: TO-DO Notes *@
+                        <div style="text-align: center;margin-top:10px;margin-bottom:10px;">
+                            @{
+                            var collapseId_due = $"collapse";
+                            _clpsP = "collapse";
+                            }
+                            <div class="accordion-item mt-2 mb-1" style="max-width:500px; margin: 0 auto;">
+                                <h4 class="accordion-header" style="background-color:rgba(252,252,252)">
+                                    <button class="accordion-button " collapsed"
+                                        style="background-color:rgba(252,252,252); height:42px;"
+                                        type="button"
+                                        data-bs-toggle="collapse"
+                                        data-bs-target="#@collapseId_due"
+                                        aria-expanded="@(lstDueNotes.Count > 0 ? "true" : "false")"
+                                        aria-controls="@collapseId_due">
+                                        <button class="btn btn-link" @onclick="() => BtnReadDueNotes()">
+                                        <img class="pulse-hover" src="img/icoReminder.png" width="26" style="margin-right:10px;" />
+                                        </button>
+                                    <h5 style="color:mediumslateblue"><span style="color:indianred;font-size:x-small;">@(lstDueNotes.Count > 0 ? lstDueNotes.Count : "")</span> reminders <span style="font-size:x-small;color:indianred">@((user.UserTags & 32) == 32 ? "(\u00B1 7 days)" : "(\u00B1 3 days)")</span></h5>
                                     </button>
-                                <h5 style="color:mediumslateblue">To-do notes <span style="font-size:x-small;color:indianred">@((user.UserTags & 32) == 32 ? "(\u00B1 7 days)" : "(\u00B1 3 days)")</span> </h5>
-                                </button>
-                            </h4>
-                            <div id="@collapseId_due" class="accordion-collapse collapse" data-bs-parent="#accordionProjects">
-                                <div class="accordion-body" style="background-color:rgba(254,254,254);">
-                                    <div id="T1">
-                                    @foreach (Note dueNotex in lstDueNotes)
-                                        {
-                                        var _noteDirection = ((dueNotex.NoteTags & 1) == 1) ? "text-end" : "text-start";
-                                            <div class="mt-3 @_noteDirection">
-                                                <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                                    <MudCard Class="mx-0">
-                                                        <MudCardContent Style="background-color:whitesmoke;">
-                                                            <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                            @if (dueNotex.IsTodo)
-                                                                {
-                                                                <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
-                                                                @PersianDate(dueNotex.NoteDueDateTime)
-                                                                }
-                                                            else
-                                                                {
-                                                                @PersianDate(dueNotex.NoteDateTime)
-                                                                }
-                                                            </div>
-                                                        <hr />
-                                                            <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
-                                                            @if (dueNotex.NoteText.Length > 100)
-                                                                {
-                                                                    <div>
-                                                                    @dueNotex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span>
-                                                                    </div>
-                                                                }
-                                                            else
-                                                                {
-                                                                <div style="font-weight:normal;font-family:'Segoe UI'"> @dueNotex.NoteText</div>
-                                                                }
-                                                            </div>
-                                                        <hr>
-                                                        @* TodoNotes Buttons *@
-                                                            <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                                <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
-                                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
-                                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
-                                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
-                                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex)" />
-                                                                </MudFabMenu>
-                                                            </div>
-                                                        </MudCardContent>
-                                                    </MudCard>
-                                                </MudContainer>
-                                            </div>
-                                        }
+                                </h4>
+                                <div id="@collapseId_due" class="accordion-collapse collapse" data-bs-parent="#accordionProjects">
+                                    <div class="accordion-body" style="background-color:rgba(254,254,254);">
+                                        <div id="T1">
+                                        @foreach (Note dueNotex in lstDueNotes)
+                                            {
+                                            var _noteDirection = ((dueNotex.NoteTags & 1) == 1) ? "text-end" : "text-start";
+                                                <div class="mt-3 @_noteDirection">
+                                                    <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                                        <MudCard Class="mx-0">
+                                                            <MudCardContent Style="background-color:whitesmoke;">
+                                                                <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                                                                @if (dueNotex.IsTodo)
+                                                                    {
+                                                                    <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
+                                                                    @PersianDate(dueNotex.NoteDueDateTime)
+                                                                    }
+                                                                else
+                                                                    {
+                                                                    @PersianDate(dueNotex.NoteDateTime)
+                                                                    }
+                                                                </div>
+                                                            <hr />
+                                                                <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
+                                                                @if (dueNotex.NoteText.Length > 100)
+                                                                    {
+                                                                        <div>
+                                                                        @dueNotex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span>
+                                                                        </div>
+                                                                    }
+                                                                else
+                                                                    {
+                                                                    <div style="font-weight:normal;font-family:'Segoe UI'"> @dueNotex.NoteText</div>
+                                                                    }
+                                                                </div>
+                                                            <hr>
+                                                            @* TodoNotes Buttons *@
+                                                                <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                                                                    <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
+                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
+                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
+                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex)" />
+                                                                    </MudFabMenu>
+                                                                </div>
+                                                            </MudCardContent>
+                                                        </MudCard>
+                                                    </MudContainer>
+                                                </div>
+                                            }
+                                        </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                <hr style="color:red;margin-top:50px;" />
+                    <hr style="color:red;margin-top:50px;" />
+                    }
                 </div>
             <br />
             </div>

@@ -27,7 +27,7 @@ else
                     <MudCardContent Style="background-color:rgba(249,249,249);">
                     @if (_cmd == "addnewdepartment")
                         {
-                        @* NEW Department *@
+                        @* CMD: NEW Department *@
                             <div class="d-flex" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
                             <h6 style="color:indianred;">add new Department</h6>
                             </div>
@@ -60,7 +60,7 @@ else
                         }
                     else if (_cmd == "editdepartment")
                         {
-                        @* EDIT Department *@
+                        @* CMD: EDIT Department *@
                             <div class="d-flex">
                             <MudTextField @ref="refDepartmentName"
                                           @bind-Value="_departmentEdit.DepartmentName"
@@ -90,21 +90,20 @@ else
                         }
                     else
                         {
-                        @* ComboBox Departments *@
+                        @* CMD: na -ComboBox Departments *@
                             <div style="text-align: center;">
-                            @if ((user.UserTags & 256) == 256)
-                                {
-                                    <button type="button"
-                                        class="btn btn-link pulse-hover"
-                                        @onclick='() => BtnListNewTeachers()'>
-                                    <img src="/img/icoChatroomAddNew.png" width="40" title="ليست اساتيد جديد که بايد تاييد و در يک گروه قرار داده شوند" />
-                                    </button>
-                                }
                                 <button type="button"
                                     class="btn btn-link pulse-hover"
                                     @onclick='() => BtnListDepartments()'>
                                 <img src="/img/icoListD.png" width="34" title="ليست گروه هاي آموزشي" />
                                 </button>
+                            @if (((user.UserTags & 256) == 256) && (lstNewTeachers.Count > 0))
+                                {
+                                <MudIconButton Icon="@Icons.Material.Filled.GroupAdd"
+                                               Title="ليست اساتيد جديد که بايد تاييد و در يک گروه قرار داده شوند"
+                                               Color="Color.Warning"
+                                               OnClick='() => BtnListNewTeachers()' />
+                                }
                             </div>
                             <div class="d-flex gap-3">
                                 <MudSelect T="int"
@@ -613,6 +612,7 @@ else
         user.UserPass = appState.UserPass;
         user.UserRole = appState.UserRole;
         user.UserTags = Convert.ToInt32(appState.UserTags);
+        lstNewTeachers = await feService.Read_NewTeachers();
         user.DepartmentId = Convert.ToInt32(appState.UserDepartmentId);
         //on second rener, user.UserId will get its value
         lstDepartments = await feService.Read_Departments();

@@ -166,6 +166,7 @@
     private string _password = "";
     private bool _firstRender = true;
     private List<Note> lstDueNotes = new List<Note>();
+    private List<User> lstNewTeachers = new List<User>();
 
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
@@ -227,10 +228,7 @@
                             lstDueNotes = await feService.Read_DueNotes(user.UserId, ((user.UserTags & 32) == 32) ? 14 : 7);
                             if (lstDueNotes.Count > 0)
                                 {
-                                foreach (Note dueNote in lstDueNotes)
-                                    {
-                                    Snackbar.Add($"{(dueNote.NoteText.Length > 30 ? dueNote.NoteText.Substring(0, 30) + " ..." : dueNote.NoteText)}", Severity.Info, opt => { opt.VisibleStateDuration = 5000; opt.ShowTransitionDuration = 800; opt.HideTransitionDuration = 800; });
-                                    }
+                                Snackbar.Add($"you have {lstDueNotes.Count} reminders", Severity.Info, opt => { opt.VisibleStateDuration = 5000; opt.ShowTransitionDuration = 800; opt.HideTransitionDuration = 800; });
                                 }
                             }
                         //navigate
@@ -254,9 +252,14 @@
                             lstDueNotes = await feService.Read_DueNotes(user.UserId, ((user.UserTags & 32) == 32) ? 14 : 7);
                             if (lstDueNotes.Count > 0)
                                 {
-                                foreach (Note dueNote in lstDueNotes)
+                                Snackbar.Add($"you have {lstDueNotes.Count} reminders", Severity.Info, opt => { opt.VisibleStateDuration = 5000; opt.ShowTransitionDuration = 800; opt.HideTransitionDuration = 800; });
+                                }
+                            if ((user.UserTags & 256) == 256)
+                                {
+                                lstNewTeachers = await feService.Read_NewTeachers();
+                                if (lstNewTeachers.Count > 0)
                                     {
-                                    Snackbar.Add($"{(dueNote.NoteText.Length > 30 ? dueNote.NoteText.Substring(0, 30) + " ..." : dueNote.NoteText)}", Severity.Info, opt => { opt.VisibleStateDuration = 5000; opt.ShowTransitionDuration = 800; opt.HideTransitionDuration = 800; });
+                                    Snackbar.Add($"{lstNewTeachers.Count} new teachers signedup", Severity.Warning, opt => { opt.VisibleStateDuration = 5000; opt.ShowTransitionDuration = 800; opt.HideTransitionDuration = 800; });
                                     }
                                 }
                             }

@@ -470,15 +470,29 @@
                                                 <div class="d-flex align-items-center">
                                                     <button class="btn btn-link"
                                                         style="text-decoration:none;"
-                                                        Title=@((_help) ? "Show chat history" : "")
+                                                    @* Title=@((_help) ? "Show chat history" : "") *@
                                                         @onclick="() => BtnOpenThisChat(chat)">
                                                     @if (chat.IsRead)
                                                         {
-                                                        <img class="pulse-hover" src="/img/icoEnvelopOpen.png" width="20" style="margin-right:10px;" />
+                                                        @if (chat.FromId == student.UserId)
+                                                            {
+                                                            <img class="pulse-hover" src="/img/icoEnvelopOpenOut.png" width="20" style="margin-right:10px;" Title=@((_help) ? "chat message sent is read" : "") />
+                                                            }
+                                                        else
+                                                            {
+                                                            <img class="pulse-hover" src="/img/icoEnvelopOpenIn.png" width="20" style="margin-right:10px;" Title=@((_help) ? "chat message received is read" : "") />
+                                                            }
                                                         }
                                                     else
                                                         {
-                                                        <img class="pulse-hover" src="/img/icoEnvelop2.png" width="18" style="margin-right:10px;" />
+                                                        @if (chat.FromId == student.UserId)
+                                                            {
+                                                            <img class="pulse-hover" src="/img/icoEnvelopClosedOut.png" width="22" style="margin-right:10px;" Title=@((_help) ? "sent chat message is unread" : "") />
+                                                            }
+                                                        else
+                                                            {
+                                                            <img class="pulse-hover" src="/img/icoEnvelopClosedIn.png" width="22" style="margin-right:10px;" Title=@((_help) ? "new chat message received" : "") />
+                                                            }
                                                         }
                                                     @if (chat.FromId == student.UserId)
                                                         {
@@ -625,7 +639,7 @@
                         </div>
                     </div>
                 </div>
-            @* --- 6/8 STUDENT NOTES *@
+            @* --- 6/8 NOTEBOOK *@
                 <div class="accordion-item mb-2">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
@@ -696,8 +710,8 @@
                                                     <hr />
                                                         <div class="d-flex gap-2 align-items-center justify-content-center">
                                                             <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
-                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Success" OnClick="() => BtnShowNoteInDialog(notex)" />
                                                             <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" />
+                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Success" OnClick="() => BtnShowNoteInDialog(notex)" />
                                                             <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" />
                                                             </MudFabMenu>
                                                         </div>
@@ -737,8 +751,8 @@
                                                     <hr />
                                                         <div class="d-flex gap-2 align-items-center justify-content-Left">
                                                             <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
-                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Primary" OnClick="() => BtnShowNoteInDialog(notex)" />
                                                             <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" />
+                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Primary" OnClick="() => BtnShowNoteInDialog(notex)" />
                                                             <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" />
                                                             </MudFabMenu>
                                                         </div>
@@ -752,7 +766,7 @@
                         </div>
                     </div>
                 </div>
-            @* --- 7/8 ToDo Notes *@
+            @* --- 7/8 Reminer/ToDoNotes *@
                 <div class="accordion-item mb-2">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
@@ -761,8 +775,8 @@
                             aria-expanded="false"
                             aria-controls="CollapseId7" style="background-color:WhiteSmoke">
                             <h4>
-                            <img class="pulse-hover" src="/img/icoClock2.png" width="30" style="margin-right:10px;" title="يادآوري" />
-                            <span style="color:rgb(82, 109, 117)">reminders <span style="font-size:x-small;color:indianred">@((student.UserTags & 32) == 32 ? "(\u00B1 7 days)" : "(\u00B1 3 days)")</span> </span>
+                            <img class="pulse-hover" src="/img/icoReminder.png" width="30" style="margin-right:10px;" title="يادآوري" />
+                            <span style="color:mediumslateblue"><span style="color:indianred;font-size:x-small;">@(lstDueNotes.Count > 0 ? lstDueNotes.Count : "")</span> reminders <span style="font-size:x-small;color:indianred">@((student.UserTags & 32) == 32 ? "(\u00B1 7 days)" : "(\u00B1 3 days)")</span></span>
                             </h4>
                         </button>
                     </h4>
