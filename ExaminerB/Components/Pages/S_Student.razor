@@ -1510,6 +1510,7 @@
         lstStudentExams.Clear();
         //notice: for students page, exams are retrieved from db if (examTags&1=1)
         lstStudentExams = await feService.Read_StudentExams("ByStudentId", student.UserId, 0) ?? new List<StudentExam>();
+        lstStudentExams = lstStudentExams.OrderBy(x=> x.ExamDateTime).ToList();
         }
     private async Task ReadMessageList ()
         {
