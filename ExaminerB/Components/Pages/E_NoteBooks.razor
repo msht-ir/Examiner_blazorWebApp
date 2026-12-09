@@ -38,17 +38,17 @@ else
         <div style="text-align:left; max-width:500px; margin: 0 auto;">
         @if (appState.UserRole == "teacher")
             {
-                <button class="btn btn-link" @onclick="() => BtnGotoReportUserNotes()">
+                <button type= "button" class="btn btn-link" @onclick="() => BtnGotoReportUserNotes()">
                 <img src="/img/icoNoteReport.png" style="width:35px" title="goto: quick notes" />
                 </button>
-                <button class="btn btn-link pulse-animation" @onclick="CreateQuickNote">
+                <button type= "button" class="btn btn-link pulse-animation" @onclick="CreateQuickNote">
                 <img src="/img/icoNewNote3.png" width="28" title="add new quick-note" />
                 </button>
             }
         </div>
         <EditForm Model="lstProjects">
         @* 0 SEARCH BOX *@
-            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0" style="max-width:500px; margin: 0 auto;">
+            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-1 px-0" style="max-width:500px; margin: 0 auto;">
                 <MudCard Class="mx-0">
                     <MudCardContent Style="background-color:whitesmoke;">
                         <div class="mb-3" style="max-width:500px; margin:0 auto">
@@ -68,7 +68,7 @@ else
                                           Class="my-textfield" />
                             @if (lstSearchedtNotes.Count > 0)
                                 {
-                                    <button class="btn btn-link" @onclick="BtnCancelSearch">
+                                    <button type= "button" class="btn btn-link" @onclick="BtnCancelSearch">
                                     <img src="/img/icoCancel.png" width="20" title="cancel search" style="margin-left:20px;margin-top:15px;" />
                                     </button>
                                 }
@@ -122,11 +122,11 @@ else
             {
             @* 2 NOTEBOOKS and SECTIONS *@
                 <div class="d-flex justify-content-center align-items-center mb-1" style="text-align:center">
-                    <button class="btn btn-link" @onclick="BtnToggleShowProjectsMode">
-                    <img src="/img/icoListN.png" width="28" title="toggle: active / non-active / all-notes" />
+                    <button type= "button" class="btn btn-link" @onclick="BtnToggleShowNotebooksMode">
+                    <img src="/img/icoListN.png" width="28" title="toggle: active / non-active / all" />
                     </button>
                     <span style="font-size:normal;text-align:center;color:indianred; margin:10px;">
-                    @(_ShowProjectsMode switch
+                    @(_ShowNotebooksMode switch
                         {
                             "all" => "all notebooks",
                             "active" => "active",
@@ -150,7 +150,7 @@ else
                                     data-bs-target="#@collapseId"
                                     aria-expanded="true"
                                     aria-controls="@collapseId">
-                                    <button class="btn btn-link" @onclick="() => BtnReadNotebookNotes(project)">
+                                    <button type= "button" class="btn btn-link" @onclick="() => BtnReadNotebookNotes(project)">
                                     <img class="pulse-hover" src="img/icoNoteBook.png" width="38" style="margin-right:10px;" />
                                     </button>
                                 <h4 style="color:rgb(80,135,160)">@project.ProjectName</h4>
@@ -176,10 +176,10 @@ else
                                             </div>
                                             <div class="d-flex mb-2">
                                             <MudCheckBox @bind-Value="project.IsActive" Label="active" Color="Color.Primary"></MudCheckBox>
-                                                <button class="btn btn-link" style="margin-left:15px;" @onclick="() => BtnDeleteProject(project.ProjectId)" @key="project.ProjectId">
+                                                <button type= "button" class="btn btn-link" style="margin-left:15px;" @onclick="() => BtnDeleteProject(project.ProjectId)" @key="project.ProjectId">
                                                 <img src="/img/icoDelete1.png" width="25" title="delete notebook" />
                                                 </button>
-                                                <button class="btn btn-link" style="margin-left:15px;" name="btnNewCourse" @onclick="BtnCancel">
+                                                <button type= "button" class="btn btn-link" style="margin-left:15px;" name="btnNewCourse" @onclick="BtnCancel">
                                                 <img src="/img/icoCancel.png" width="24" title="cancel" />
                                                 </button>
                                             </div>
@@ -208,7 +208,7 @@ else
                                                                   OnAdornmentClick="() => BtnSaveNewSubproject(project.ProjectId)"
                                                                   Style="font-family:tahoma;"
                                                                   Class="my-textfield" />
-                                                        <button class="btn btn-link" name="btnNewCourse" style="margin-left:20px;" @onclick="BtnCancel">
+                                                        <button type= "button" class="btn btn-link" name="btnNewCourse" style="margin-left:20px;" @onclick="BtnCancel">
                                                         <img src="/img/icoCancel.png" width="20" title="cancel" style="margin-top:15px;" />
                                                         </button>
                                                     </div>
@@ -231,7 +231,7 @@ else
                                                                     data-bs-target="#@collapseId2"
                                                                     aria-expanded="true"
                                                                     aria-controls="@collapseId2" @onclick="() => BtnReadSectionNotes(subProject)">
-                                                                    <button class="btn btn-link">
+                                                                    <button type= "button" class="btn btn-link">
                                                                     <img class="pulse-hover" src="img/icoSection.png" width="20" style="margin-right:5px;" />
                                                                     </button>
                                                                 <h6 style="color:rgb(140,140,240);margin-left:5px;">@subProject.SubprojectName</h6>
@@ -254,10 +254,10 @@ else
                                                                                       OnAdornmentClick="() => BtnUpdateSubproject(subProject)"
                                                                                       Style="font-family:tahoma;"
                                                                                       Class="my-textfield" />
-                                                                            <button class="btn btn-link" @onclick="() => BtnDeleteSubproject(subProject)">
+                                                                            <button type= "button" class="btn btn-link" @onclick="() => BtnDeleteSubproject(subProject)">
                                                                             <img src="/img/icoDelete1.png" width="22" style="margin-left:20px;margin-top:15px;" title="delete section" />
                                                                             </button>
-                                                                            <button class="btn btn-link" @onclick="() => BtnCancel()">
+                                                                            <button type= "button" class="btn btn-link" @onclick="() => BtnCancel()">
                                                                             <img src="/img/icoCancel.png" width="20" title="cancel" style="margin-top:15px;" />
                                                                             </button>
                                                                         </div>
@@ -284,7 +284,7 @@ else
                                                                                 <MudSelectItem Value="@project.ProjectId">@project.ProjectName</MudSelectItem>
                                                                                 }
                                                                             </MudSelect>
-                                                                            <button class="btn btn-link" Title="cancel" style="margin-left:20px;" @onclick='() => BtnCancel()'>
+                                                                            <button type= "button" class="btn btn-link" Title="cancel" style="margin-left:20px;" @onclick='() => BtnCancel()'>
                                                                             <img src="/img/icoCancel.png" width="20" />
                                                                             </button>
                                                                         </div>
@@ -362,7 +362,7 @@ else
                                                                                                             <MudSelectItem Value="@subproject.SubprojectId">@subproject.SubprojectName</MudSelectItem>
                                                                                                             }
                                                                                                         </MudSelect>
-                                                                                                        <button class="btn btn-link" Title="cancel" style="margin-left:20px;" @onclick='() => BtnCancel()'>
+                                                                                                        <button type= "button" class="btn btn-link" Title="cancel" style="margin-left:20px;" @onclick='() => BtnCancel()'>
                                                                                                         <img src="/img/icoCancel.png" width="20" />
                                                                                                         </button>
                                                                                                     </div>
@@ -402,7 +402,7 @@ else
                                                                         @if (lstSPNotes.Count > 0)
                                                                             {
                                                                                 <div style="text-align:center;margin-top:8px;">
-                                                                                    <button class="btn btn-link" @onclick="() => BtnCreateNewSectionNote(subProject)">
+                                                                                    <button type= "button" class="btn btn-link" @onclick="() => BtnCreateNewSectionNote(subProject)">
                                                                                     <img class="pulse-hover" src="/img/icoEditPenNew.png" width="24" title="add new note يادداشت جديد" />
                                                                                     </button>
                                                                                 </div>
@@ -436,7 +436,7 @@ else
                                       OnAdornmentClick="BtnSaveNewProject"
                                       Style="font-family:tahoma;"
                                       Class="my-textfield" />
-                            <button class="btn btn-link" name="btnNewCourse" style="margin-left:30px;" @onclick="BtnCancel">
+                            <button type= "button" class="btn btn-link" name="btnNewCourse" style="margin-left:30px;" @onclick="BtnCancel">
                             <img src="/img/icoCancel.png" width="20" title="cancel" />
                             </button>
                         </div>
@@ -445,16 +445,16 @@ else
                     {
                         <div style="max-width:500px; margin: 0 auto;">
                         <br />
-                            <button class="btn btn-link" @onclick="() => BtnBackToCallingPage()">
+                            <button type= "button" class="btn btn-link" @onclick="() => BtnBackToCallingPage()">
                             <img src="/img/icoBack3.png" style="width:36px" title="back" />
                             </button>
                         @if (user.UserRole == "teacher")
                             {
-                                <button class="btn btn-link" @onclick="() => BtnGotoReportUserNotes()">
+                                <button type= "button" class="btn btn-link" @onclick="() => BtnGotoReportUserNotes()">
                                 <img src="/img/icoNoteReport.png" style="width:35px" title="goto: quick notes" />
                                 </button>
                             }
-                            <button class="btn btn-link" @onclick="BtnAddNewProject">
+                            <button type= "button" class="btn btn-link" @onclick="BtnAddNewProject">
                             <img class="pulse-hover" src="/img/icoAddNewNoteBook.png" width="40" title="add new notebook" />
                             </button>
                         </div>
@@ -504,7 +504,7 @@ else
     string txtNewSubprojectTitle = "";
     int i = 0;
     string _cmd = "";
-    string _ShowProjectsMode = "active";
+    string _ShowNotebooksMode = "active";
     private DateTime? _date = DateTime.Now;
     private TimeSpan? _time = DateTime.Now.TimeOfDay;
     public string _clpsP = ""; //collapse Accardion Projects
@@ -531,7 +531,7 @@ else
             //on second rener, user.UserId will get its value
             appState.SetProjectId(0);
             appState.SetNoteReferenceId(0);
-            await GetListOfProjects(user.UserId, _ShowProjectsMode);
+            await GetListOfProjects(user.UserId, _ShowNotebooksMode);
             //lstSPNotes = await feService.Read_Notes (Convert.ToInt32(appState.SubprojectId), 2);
             await BtnReadDueNotes();
             _hasFetched = true;
@@ -615,7 +615,7 @@ else
                 UserRole = appState.UserRole
                 };
             user.UserId = Convert.ToInt32(appState.UserId);
-            await GetListOfProjects(user.UserId, _ShowProjectsMode);
+            await GetListOfProjects(user.UserId, _ShowNotebooksMode);
             project.ProjectName = ""; //reset input text
             StateHasChanged();
             }
@@ -647,7 +647,7 @@ else
                 UserRole = appState.UserRole
                 };
             user.UserId = Convert.ToInt32(appState.UserId);
-            await GetListOfProjects(user.UserId, _ShowProjectsMode);
+            await GetListOfProjects(user.UserId, _ShowNotebooksMode);
             project.ProjectName = ""; //reset input text
             StateHasChanged();
             }
@@ -672,7 +672,7 @@ else
                     UserPass = appState.UserPass,
                     UserRole = appState.UserRole
                     };
-                await GetListOfProjects(user.UserId, _ShowProjectsMode);
+                await GetListOfProjects(user.UserId, _ShowNotebooksMode);
                 StateHasChanged();
                 }
             else
@@ -699,30 +699,30 @@ else
             }
         }
 
-    public async Task BtnToggleShowProjectsMode ()
+    public async Task BtnToggleShowNotebooksMode ()
         {
         lstSearchedtNotes.Clear();
-        switch (_ShowProjectsMode)
+        switch (_ShowNotebooksMode)
             {
             case "all":
                     {
-                    _ShowProjectsMode = "active";
+                    _ShowNotebooksMode = "active";
                     break;
                     }
             case "active":
                     {
-                    _ShowProjectsMode = "inactive";
+                    _ShowNotebooksMode = "inactive";
                     break;
                     }
             case "inactive":
                     {
-                    _ShowProjectsMode = "all";
+                    _ShowNotebooksMode = "all";
                     break;
                     }
             }
 
         user.UserId = Convert.ToInt32(appState.UserId);
-        await GetListOfProjects(user.UserId, _ShowProjectsMode);
+        await GetListOfProjects(user.UserId, _ShowNotebooksMode);
         StateHasChanged();
         }
 
@@ -765,7 +765,7 @@ else
                 UserPass = appState.UserPass,
                 UserRole = appState.UserRole
                 };
-            await GetListOfProjects(user.UserId, _ShowProjectsMode);
+            await GetListOfProjects(user.UserId, _ShowNotebooksMode);
             appState.SetCmd("");
             StateHasChanged();
             }
@@ -805,7 +805,7 @@ else
                 UserRole = appState.UserRole
                 };
             user.UserId = Convert.ToInt32(appState.UserId);
-            await GetListOfProjects(user.UserId, _ShowProjectsMode);
+            await GetListOfProjects(user.UserId, _ShowNotebooksMode);
             project.ProjectName = ""; //reset input text
             StateHasChanged();
             }
@@ -830,7 +830,7 @@ else
                     UserPass = appState.UserPass,
                     UserRole = appState.UserRole
                     };
-                await GetListOfProjects(user.UserId, _ShowProjectsMode);
+                await GetListOfProjects(user.UserId, _ShowNotebooksMode);
                 project.ProjectName = ""; //reset input text
                 StateHasChanged();
                 }
@@ -879,7 +879,7 @@ else
                 _cmd = "";
                 NotebookId = 0;
                 SectionId = 0;
-                await GetListOfProjects(Convert.ToInt32(appState.UserId), _ShowProjectsMode);
+                await GetListOfProjects(Convert.ToInt32(appState.UserId), _ShowNotebooksMode);
                 StateHasChanged();
                 }
             else
@@ -1107,7 +1107,7 @@ else
                 {
                 Snackbar.Add($"deleted", Severity.Warning);
                 user.UserId = Convert.ToInt32(appState.UserId);
-                await GetListOfProjects(user.UserId, _ShowProjectsMode);
+                await GetListOfProjects(user.UserId, _ShowNotebooksMode);
                 Subproject _subProject = new Subproject() { SubprojectId = Convert.ToInt32(note.ReferenceId), ProjectId = Convert.ToInt32(appState.ProjectId) };
                 await BtnReadSectionNotes(_subProject);
                 StateHasChanged();
@@ -1210,7 +1210,7 @@ else
                 _cmd = "";
                 NotebookId = 0;
                 SectionId = 0;
-                await GetListOfProjects(Convert.ToInt32(appState.UserId), _ShowProjectsMode);
+                await GetListOfProjects(Convert.ToInt32(appState.UserId), _ShowNotebooksMode);
                 Subproject _subproj = new Subproject()
                     {
                     SubprojectId = subprojectId,
@@ -1280,7 +1280,7 @@ else
     private async Task HandleModalClose ()
         {
         int userId = Convert.ToInt32(appState.UserId);
-        await GetListOfProjects(userId, _ShowProjectsMode);
+        await GetListOfProjects(userId, _ShowNotebooksMode);
         Subproject _subProject = new Subproject() { SubprojectId = Convert.ToInt32(appState.NoteReferenceId), ProjectId = Convert.ToInt32(appState.ProjectId) };
         await BtnReadSectionNotes(_subProject);
         if (lstSearchedtNotes.Count > 0)
