@@ -147,7 +147,7 @@ else
                                 @if (tst.TestType < 2)
                                     {
                                         <button class="btn btn-link" style="@testRtlStatus" @onclick="() => BtnShowAnswersToThisTest(tst)">
-                                        <img src="/img/icoList.png" title="Show Answers نمايش پاسخ ها" alt="ُShow" width="20" />
+                                        <img src="/img/icoList.png" title="Show Answers نمايش پاسخ ها" alt="ُShow" width="22" />
                                         </button>
                                     }
                                 }
@@ -731,10 +731,13 @@ else
         }
     public async Task BtnShowAnswersToThisTest (StudentExamTest studentExamTest)
         {
-        lstTestAnswers = await feService.Read_StudentsExamTest(Convert.ToInt32(appState.ExamId), studentExamTest.TestId);
-        _studentExamTestId = studentExamTest.TestId;
-        _cmd = "ShowAnswersToThisTest";
-        StateHasChanged();
+        _cmd = (_cmd == "ShowAnswersToThisTest" && (_studentExamTestId == studentExamTest.TestId)) ? "" : "ShowAnswersToThisTest";
+        if (_cmd == "ShowAnswersToThisTest")
+            {
+            lstTestAnswers = await feService.Read_StudentsExamTest(Convert.ToInt32(appState.ExamId), studentExamTest.TestId);
+            _studentExamTestId = studentExamTest.TestId;
+            }
+            StateHasChanged();            
         }
     public async Task BtnDeleteTestFromExamRawSheet (StudentExamTest studentExamTest)
         {

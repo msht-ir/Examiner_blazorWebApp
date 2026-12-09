@@ -40,7 +40,7 @@
             <div class="accordion" id="accordionStudent" style="max-width:500px; margin: 0 auto;">
             <hr style="color:red" />
             @* --- STUDENT COURSES *@
-                <div class="accordion-item mb-2">
+                <div class="accordion-item mb-1">
                     <h4 class="accordion-header">
                         <button class="accordion-button @(appState.Cmd == "ShowCourseFolders" ? "" : "collapsed")"
                             type="button"
@@ -48,10 +48,10 @@
                             data-bs-target="#CollapseId2"
                             aria-expanded="false"
                             aria-controls="CollapseId2" style="background-color:WhiteSmoke">
-                            <h4>
+                            <h5>
                             <img class="pulse-hover" src="/img/icoCourse.png" width="24" style="margin-right:10px;" title="درس ها" />
                             <span style="color:rgb(82, 109, 117)">courses</span> <span style="font-weight:bold;font-size:x-small;color:forestgreen">( @lstStudentCourses.Count )</span>
-                            </h4>
+                            </h5>
                         </button>
                     </h4>
                 @if (appState.Clps == "C")
@@ -140,17 +140,17 @@
                     </div>
                 </div>
             @* --- STUDENT EXAMS *@
-                <div class="accordion-item mb-2">
+                <div class="accordion-item mb-1">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
                             data-bs-toggle="collapse"
                             data-bs-target="#CollapseId1"
                             aria-expanded="false"
                             aria-controls="CollapseId1" style="background-color:whitesmoke">
-                            <h4>
+                            <h5>
                             <img class="pulse-hover" src="/img/icoEditPen.png" width="22" style="margin-right:10px;" title="آزمون ها" />
                             <span style="color:rgb(82, 109, 117)">exams </span><span style="font-weight:bold;font-size:x-small;color:forestgreen">( @lstStudentExams.Count )</span>
-                            </h4>
+                            </h5>
                         </button>
                     </h4>
                 @if (appState.Clps == "E")
@@ -172,59 +172,72 @@
                                 <table class="table table-borderless">
                                 @foreach (StudentExam studentExam in lstStudentExams)
                                     {
-                                        <MudContainer Class="mt-2 px-0">
-                                            <MudCard Class="mx-0">
-                                                <MudCardContent Style="background-color:whitesmoke;">
-                                                    <MudGrid>
-                                                    <!-- Left column -->
-                                                        <MudItem xs="6">
-                                                        @* SE_Tags 1:active 2:started 4:finished 8:review? *@
-                                                        @if ((studentExam.StudentExamTags & 5) == 1)
-                                                            {
-                                                                <div style="color:indianred; font-weight:bold;">
-                                                                <div><span style="color:gray; font-weight:normal;">@studentExam.CourseName</span></div>
-                                                                <div>@studentExam.ExamTitle</div>
-                                                                <div><span style="color:royalblue; font-weight:normal;">@PersianDate(studentExam.ExamDateTime)</span></div>
-                                                                </div>
-                                                            }
-                                                        else
-                                                            {
-                                                                <div style="color:darkslategrey; font-weight:bold;">
-                                                                <div><span style="color:gray; font-weight:normal;">@studentExam.CourseName</span></div>
-                                                                <div>@studentExam.ExamTitle</div>
-                                                                <div><span style="color:royalblue; font-weight:normal;">@PersianDate(studentExam.ExamDateTime)</span></div>
-                                                                </div>
-                                                            }
-                                                        </MudItem>
-                                                    <!-- Right column -->
-                                                        <MudItem xs="6">
-                                                        <div>Tests: @studentExam.ExamNTests</div>
-                                                        <div>Time: @studentExam.ExamDuration min</div>
-                                                        @if ((studentExam.StudentExamTags & 7) == 1)
-                                                            {
-                                                            <MudIconButton Icon="@Icons.Material.Filled.PlayArrow" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="شروع آزمون" />
-                                                            }
-                                                        else if ((studentExam.StudentExamTags & 7) == 3)
-                                                            {
-                                                            <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="ادامه آزمون" />
-                                                            }
-                                                        else if ((studentExam.StudentExamTags & 4) == 4)
-                                                            {
-                                                                <div>
-                                                                    <span style="color:indianred;font-size:small;font-weight:bold;">
-                                                                    Pnt @studentExam.StudentExamPoint.ToString("F2")/20
-                                                                    </span>
-                                                                </div>
-                                                            }
-                                                        @if ((studentExam.StudentExamTags & 13) == 13)
-                                                            {
-                                                            <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" OnClick="() => BtnReportExam(studentExam)" Title="گزارش آزمون" />
-                                                            }
-                                                        </MudItem>
-                                                    </MudGrid>
-                                                </MudCardContent>
-                                            </MudCard>
-                                        </MudContainer>
+                                        <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:whitesmoke">
+                                            <TitleContent>
+                                                <div class="d-flex">
+                                                @if ((studentExam.StudentExamTags & 4) == 4)
+                                                    {
+                                                    <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
+                                                    }
+                                                else if ((studentExam.StudentExamTags & 2) == 2)
+                                                    {
+                                                    <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Warning" class="mr-3"></MudIcon>
+                                                    }
+                                                else
+                                                    {
+                                                    <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
+                                                    }
+                                                <MudText><span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;">@studentExam.ExamTitle</span></MudText>
+                                                </div>
+                                            </TitleContent>
+                                            <ChildContent>
+                                                <MudGrid>
+                                                <!-- Left column -->
+                                                    <MudItem xs="6">
+                                                    @* SE_Tags 1:active 2:started 4:finished 8:review? *@
+                                                    @if ((studentExam.StudentExamTags & 5) == 1)
+                                                        {
+                                                            <div style="color:black; font-weight:normal;">
+                                                            <div><span style="font-size:smaller">[@studentExam.CourseName]</span></div>
+                                                            <div><span style="color:royalblue; font-weight:bold;">@PersianDate(studentExam.ExamDateTime)</span></div>
+                                                            </div>
+                                                        }
+                                                    else
+                                                        {
+                                                            <div style="color:black; font-weight:normal;">
+                                                            <div><span style="font-size:smaller">[@studentExam.CourseName]</span></div>
+                                                            <div><span style="color:royalblue; font-weight:bold;">@PersianDate(studentExam.ExamDateTime)</span></div>
+                                                            </div>
+                                                        }
+                                                    </MudItem>
+                                                <!-- Right column -->
+                                                    <MudItem xs="6">
+                                                    <div>Tests: @studentExam.ExamNTests</div>
+                                                    <div>Time: @studentExam.ExamDuration min</div>
+                                                    @if ((studentExam.StudentExamTags & 7) == 1)
+                                                        {
+                                                        <MudIconButton Icon="@Icons.Material.Filled.PlayArrow" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="شروع آزمون" />
+                                                        }
+                                                    else if ((studentExam.StudentExamTags & 7) == 3)
+                                                        {
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="ادامه آزمون" />
+                                                        }
+                                                    else if ((studentExam.StudentExamTags & 4) == 4)
+                                                        {
+                                                            <div>
+                                                                <span style="color:indianred;font-size:small;font-weight:bold;">
+                                                                Pnt @studentExam.StudentExamPoint.ToString("F2")/20
+                                                                </span>
+                                                            </div>
+                                                        }
+                                                    @if ((studentExam.StudentExamTags & 13) == 13)
+                                                        {
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" OnClick="() => BtnReportExam(studentExam)" Title="گزارش آزمون" />
+                                                        }
+                                                    </MudItem>
+                                                </MudGrid>
+                                            </ChildContent>
+                                        </MudExpansionPanel>
                                     }
                                 </table>
                             </div>
@@ -232,17 +245,17 @@
                     </div>
                 </div>
             @* --- 3/8 STUDENT MESSAGES *@
-                <div class="accordion-item mb-2">
+                <div class="accordion-item mb-1">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
                             data-bs-toggle="collapse"
                             data-bs-target="#CollapseId3"
                             aria-expanded="false"
                             aria-controls="CollapseId3" style="background-color:WhiteSmoke">
-                            <h4>
+                            <h5>
                             <img class="pulse-animation" src="/img/icoListM.png" width="28" style="margin-right:10px;" title="پيام ها" />
                             <span style="color:rgb(82, 109, 117)">messages </span> <span style="font-weight:bold;font-size:x-small;color:indianred">( @unreadMessageCount <span style="color:blue">/@lstStudentMessages.Count</span> )</span>
-                            </h4>
+                            </h5>
                         </button>
                     </h4>
                 @if (appState.Clps == "M")
@@ -392,17 +405,17 @@
                     </div>
                 </div>
             @* --- 4/8 STUDENT CHATS *@
-                <div class="accordion-item mb-2">
+                <div class="accordion-item mb-1">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
                             data-bs-toggle="collapse"
                             data-bs-target="#CollapseId4"
                             aria-expanded="false"
                             aria-controls="CollapseId4" style="background-color:WhiteSmoke">
-                            <h4>
+                            <h5>
                             <img class="pulse-hover" src="/img/icoChat.png" width="30" style="margin-right:10px;" title="چت هاي من" />
                             <span style="color:rgb(82, 109, 117)">chat </span><span style="font-weight:bold;font-size:x-small;color:indianred"><span style="color:forestgreen"> ( @lstChats.Count ) </span></span>
-                            </h4>
+                            </h5>
                         </button>
                     </h4>
                 @if (appState.Clps == "CH")
@@ -524,17 +537,17 @@
                     </div>
                 </div>
             @* --- 5/8 FORUMS *@
-                <div class="accordion-item mb-2">
+                <div class="accordion-item mb-1">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
                             data-bs-toggle="collapse"
                             data-bs-target="#CollapseId5"
                             aria-expanded="false"
                             aria-controls="CollapseId5" style="background-color:WhiteSmoke">
-                            <h4>
+                            <h5>
                             <img class="pulse-hover" src="/img/icoSwitchBoardStudents.png" width="32" style="margin-right:10px;" title="چت گروهي" />
                             <span style="color:rgb(82, 109, 117)">forums </span><span style="font-weight:bold;font-size:x-small;color:indianred"><span style="color:forestgreen"> ( @lstChatrooms.Count ) </span></span>
-                            </h4>
+                            </h5>
                         </button>
                     </h4>
                 @if (appState.Clps == "CHR")
@@ -639,17 +652,17 @@
                     </div>
                 </div>
             @* --- 6/8 NOTEBOOK *@
-                <div class="accordion-item mb-2">
+                <div class="accordion-item mb-1">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
                             data-bs-toggle="collapse"
                             data-bs-target="#CollapseId6"
                             aria-expanded="false"
                             aria-controls="CollapseId6" style="background-color:WhiteSmoke">
-                            <h4>
+                            <h5>
                             <img class="pulse-hover" src="/img/icoNote1.png" width="26" style="margin-right:10px;" title="دفترچه يادداشت" />
                             <span style="color:rgb(82, 109, 117)">notebook </span><span style="font-weight:bold;font-size:x-small;color:indianred"><span style="color:forestgreen"> ( @lstNotes.Count ) </span></span>
-                            </h4>
+                            </h5>
                         </button>
                     </h4>
                 @if (appState.Clps == "SN")
@@ -766,17 +779,17 @@
                     </div>
                 </div>
             @* --- 7/8 Reminer/ToDoNotes *@
-                <div class="accordion-item mb-2">
+                <div class="accordion-item mb-1">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
                             data-bs-toggle="collapse"
                             data-bs-target="#CollapseId7"
                             aria-expanded="false"
                             aria-controls="CollapseId7" style="background-color:WhiteSmoke">
-                            <h4>
+                            <h5>
                             <img class="pulse-hover" src="/img/icoReminder.png" width="30" style="margin-right:10px;" title="يادآوري" />
                             <span style="color:mediumslateblue"><span style="color:indianred;font-size:x-small;">@(lstDueNotes.Count > 0 ? lstDueNotes.Count : "")</span> reminders <span style="font-size:x-small;color:indianred">@((student.UserTags & 32) == 32 ? "(\u00B1 7 days)" : "(\u00B1 3 days)")</span></span>
-                            </h4>
+                            </h5>
                         </button>
                     </h4>
                 @if (appState.Clps == "TD")
@@ -841,17 +854,17 @@
                     </div>
                 </div>
             @* --- 8/8 GAMES *@
-                <div class="accordion-item mb-2">
+                <div class="accordion-item mb-1">
                     <h4 class="accordion-header">
                         <button class="accordion-button collapsed" type="button"
                             data-bs-toggle="collapse"
                             data-bs-target="#CollapseId8"
                             aria-expanded="false"
                             aria-controls="CollapseId8" style="background-color:WhiteSmoke">
-                            <h4>
+                            <h5>
                             <img class="pulse-hover" src="/img/icoCalcs.png" width="30" style="margin-right:10px;" title="سرگرمي بازي با اعداد" />
                             <span style="color:rgb(82, 109, 117)">entertainment </span><span style="font-weight:bold;font-size:x-small;color:indianred"></span>
-                            </h4>
+                            </h5>
                         </button>
                     </h4>
                 @if (appState.Clps == "GM")
@@ -867,23 +880,25 @@
                             <div id="T3">
                                 <div style="text-align:center">
                                     <div style="text-align:center;margin:30px;">
-                                        <p style="text-align:center;font-size:x-small;">
-                                        با ذهن محاسبه کنيد
+                                        <p style="text-align:center;font-size:smaller;">
+                                        Calculate!
+                                        محاسبه کنيد
                                         <br />
                                         </p>
                                         <MudButton Variant="Variant.Filled"
                                                EndIcon="@Icons.Material.Outlined.Games"
-                                               Color="Color.Success"
+                                               Color="Color.Primary"
                                                Size="Size.Medium"
                                                OnClick='@(() => BtnGame("GameCalculation"))'
                                                Style="margin-left:20px;width:150px;">
-                                        Start
+                                        Calculate
                                         </MudButton>
                                     </div>
                                 <hr />
                                     <div style="text-align:center;margin:30px;">
-                                        <p style="text-align:center;font-size:x-small;">
-                                        الگو را حدس بزنيد و عدد چهارم را پيدا کنيد
+                                        <p style="text-align:center;font-size:smaller;">
+                                        Find the pattern!
+                                        الگو را پيدا کنيد
                                         <br />
                                         </p>
                                         <MudButton Variant="Variant.Filled"
@@ -892,7 +907,7 @@
                                                Size="Size.Medium"
                                                OnClick='@(() => BtnGame("GamePattern"))'
                                                Style="margin-left:20px;width:150px;">
-                                        Start
+                                        Patterns
                                         </MudButton>
                                     </div>
                                 </div>
@@ -1510,7 +1525,7 @@
         lstStudentExams.Clear();
         //notice: for students page, exams are retrieved from db if (examTags&1=1)
         lstStudentExams = await feService.Read_StudentExams("ByStudentId", student.UserId, 0) ?? new List<StudentExam>();
-        lstStudentExams = lstStudentExams.OrderBy(x=> x.ExamDateTime).ToList();
+        lstStudentExams = lstStudentExams.OrderBy(x => x.ExamDateTime).ToList();
         }
     private async Task ReadMessageList ()
         {

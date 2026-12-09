@@ -10,7 +10,7 @@
 
 <div style="text-align: center;">
     <p style="font-size:large;font-style:italic;color:rgb(220,220,220)">@appState.UserNickname</p>
-    <h2 style="color:royalblue">Courses</h2>
+    <h3 style="color:royalblue">Courses</h3>
     </div>
 @if (!_hasFetched)
     {
@@ -22,280 +22,244 @@ else
             <div class="accordion" style="max-width:600px; margin: 0 auto;" id="accordionCourses">
             @foreach (Course crs in lstCourses)
                 {
-                var collapseId = $"collapse{crs.CourseId}";
-                if ((appState.CourseId ?? 0) != crs.CourseId)
-                    {
-                    clps = "collapse";
-                    }
-                else
-                    {
-                    clps = "collapse show";
-                    }
-
-                    <div class="accordion-item mb-2">
-                        <h6 class="accordion-header">
-                            <button class="accordion-button collapsed"
-                                type="button"
-                                style="background-color:whitesmoke"
-                                data-bs-toggle="collapse"
-                                data-bs-target="#@collapseId"
-                                aria-expanded="false"
-                                aria-controls="@collapseId">
-                                <h6 style="color:dimgray;color:rgb(86,119,133);">
-                                <img class="pulse-hover" src="/img/icoCourse.png" width="24" style="margin-right:5px;" title="click to open course: [ @crs.CourseName ] " />
-                                @crs.CourseName
-                                </h6>
-                            </button>
-                        </h6>
-                        <div id="@collapseId" class="accordion-collapse @clps" data-bs-parent="#accordionCourses">
-                            <div class="accordion-body" style="background-color:white">
-                                <div id="T1">
-                                @if ((appState.Cmd == "EditCourse") && ((appState.CourseId) == crs.CourseId))
-                                    {
-                                        <MudContainer Class="mt-2 px-0">
-                                            <MudCard Class="mx-0">
-                                                <MudCardContent Style="background-color:whitesmoke;">
-                                                    <div class="d-flex gap-3 mb-3  align-items-center align-content-center">
-                                                    <MudTextField @ref="txtNewCourseName"
-                                                                  @bind-Value="crs.CourseName"
-                                                                  Label="course name"
-                                                                  Variant="Variant.Text"
-                                                                  Margin="Margin.Dense"
-                                                                  Autocomplete="off"
-                                                                  Immediate="true"
-                                                                  Adornment="Adornment.End"
-                                                                  AdornmentIcon="@Icons.Material.Filled.Save"
-                                                                  OnAdornmentClick="() => BtnUpdateCourse(crs)"
-                                                                  style="font-family:Tahoma"
-                                                                  Class="my-textfield" />
-                                                        <MudButton class="btn btn-link" Style="margin-top:10px;"
-                                                               name="btnNewCourse"
-                                                               @onclick="BtnCancel">
-                                                        <img src="/img/icoCancel.png" width="20" />
-                                                        </MudButton>
-                                                    </div>
-                                                </MudCardContent>
-                                            </MudCard>
-                                        </MudContainer>
-                                    }
-                                else
-                                    {
-                                        <div class="d-flex gap-2" style="min-width:0; flex-wrap:wrap;margin-bottom:10px">
-                                        <MudIconButton Icon="@Icons.Material.Filled.Checklist"        Color="Color.Primary"   OnClick="() => BtnGotoCourseTestsFolder(crs.CourseId, crs.CourseName)" Title="goto test-bank" />
-                                        <MudIconButton Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary"   OnClick="() => BtnExams(crs)"                                          Title="goto exams"     />
-                                        <MudIconButton Icon="@Icons.Material.Filled.EditNote"         Color="Color.Dark"   OnClick="() => BtnEditCourse(crs.CourseId)"                            Title="edit"           />
-                                        <MudIconButton Icon="@Icons.Material.Filled.Delete"           Color="Color.Secondary" OnClick="() => BtnDeleteCourse(crs)"                                    Title="delete"          />
-                                        @* <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium"   Color="Color.Success" Variant="Variant.Text" Direction="Direction.Right">
-                                            <MudFabMenuItem Title="goto test-bank" StartIcon="@Icons.Material.Filled.Checklist" Color="Color.Primary" OnClick="() => BtnGotoCourseTestsFolder(crs.CourseId, crs.CourseName)" />
-                                            <MudFabMenuItem Title="goto exams" StartIcon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary" OnClick="() => BtnExams(crs)" />
-                                            <MudFabMenuItem Title="edit" StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Warning" OnClick="() => BtnEditCourse(crs.CourseId)" />
-                                            <MudFabMenuItem Title="delete" StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteCourse(crs)" />
-                                            </MudFabMenu> *@
-                                        </div>
-                                    //CourseTopics
-                                        <div class="accordion" id="accordionTopicss" style="margin-top:20px;">
-                                            <div class="accordion-item mb-2">
-                                                <h4 class="accordion-header">
-                                                    <button class="accordion-button collapsed"
-                                                        type="button"
-                                                        style="background-color:whitesmoke"
-                                                        data-bs-toggle="collapse"
-                                                        data-bs-target="#topics"
-                                                        aria-expanded="false"
-                                                        aria-controls="topics">
-                                                        <h6 style="color:indianred;">
-                                                        <img class="pulse-hover" src="/img/icoListT.png" width="34" style="margin-right:10px;" title="سرفصل هاي درس" />
-                                                        Topics
-                                                        </h6>
-                                                    </button>
-                                                </h4>
-                                                <div id="topics" class="accordion-collapse collapse" data-bs-parent="#accordionTopics">
-                                                    <div class="accordion-body" style="background-color:white">
-                                                    @foreach (CourseTopic ct in crs.CourseTopics)
-                                                        {
-                                
-                                                            <MudContainer Class="mt-2 px-0">
-                                                                <MudCard Class="mx-0">
-                                                                    <MudCardContent Style="background-color:whitesmoke;">
-                                                                        <div class="d-flex mb-2">
-                                                                        <MudTextField @bind-Value="ct.CourseTopicTitle"
-                                                                                      Label="topic"
-                                                                                      Variant="Variant.Text"
-                                                                                      Margin="Margin.Dense"
-                                                                                      Autocomplete="off"
-                                                                                      Immediate="true"
-                                                                                      Adornment="Adornment.End"
-                                                                                      AdornmentIcon="@Icons.Material.Filled.Save"
-                                                                                      OnAdornmentClick="() => BtnUpdateCourseTopic(ct)"
-                                                                                      Class="my-textfield"
-                                                                                      Style="font-family: 'Segoe UI';" />
-                                                                            <div class="d-flex ml-3 mt-2">
-                                                                                <button class="btn btn-link" title="tests" @onclick="() => BtnListCourseTopicTests(ct)">
-                                                                                <img src="/img/icoFolderT.png" width="24" />
-                                                                                </button>
-                                                                                <button class="btn btn-link" title="delete this topic" @onclick="() => BtnDeleteCourseTopic(ct.CourseTopicId)" ">
-                                                                                <img src="/img/icoDelete1.png" width="20" />
-                                                                                </button>
-                                                                            </div>
-                                                                        </div>
-                                                                    </MudCardContent>
-                                                                </MudCard>
-                                                            </MudContainer>
-                                                        }
-                                                    @if ((appState.Cmd == "AddNewCourseTopic") && ((appState.CourseId) == crs.CourseId))
-                                                        {
-                                                            <MudContainer Class="mt-2 px-0">
-                                                                <MudCard Class="mx-0">
-                                                                    <MudCardContent Style="background-color:whitesmoke;">
-                                                                    @* <h5 style="text-align:center;color:royalblue">Add New Course Topic</h5> *@
-                                                                        <div class="mb-3">
-                                                                        <MudTextField @ref="txtNewCourseTopicTitle"
-                                                                                      @bind-Value="courseTopic.CourseTopicTitle"
-                                                                                      Label="new topic"
-                                                                                      Variant="Variant.Text"
-                                                                                      Margin="Margin.Dense"
-                                                                                      Autocomplete="off"
-                                                                                      Immediate="true"
-                                                                                      Adornment="Adornment.End"
-                                                                                      AdornmentIcon="@Icons.Material.Filled.Save"
-                                                                                      OnAdornmentClick="() => BtnSaveNewCourseTopic(crs.CourseId)"
-                                                                                      Class="my-textfield" />
-                                                                        </div>
-                                                                        <div style="text-align:center">
-                                                                            <button class="btn btn-link" name="btnNewCourse" @onclick="BtnCancel">
-                                                                            <img src="/img/icoCancel.png" width="20" />
-                                                                            </button>
-                                                                        </div>
-                                                                    </MudCardContent>
-                                                                </MudCard>
-                                                            </MudContainer>
-                                                        }
-                                                    else
-                                                        {
-                                                            <div style="text-align:center; margin-top:10px;">
-                                                                <button class="btn btn-link btn-sm" @onclick="() => BtnAddNewCourseTopic(crs.CourseId)">
-                                                                <img src="/img/icoAdd0.png" width="22" />
-                                                                </button>
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    //CourseFolders
-                                        <div class="accordion" id="accordionFolders">
-                                            <div class="accordion-item mb-2">
-                                                <h4 class="accordion-header">
-                                                    <button class="accordion-button collapsed"
-                                                        type="button"
-                                                        style="background-color:whitesmoke"
-                                                        data-bs-toggle="collapse"
-                                                        data-bs-target="#folders"
-                                                        aria-expanded="false"
-                                                        aria-controls="topics">
-                                                        <h6 style="color:indianred;">
-                                                        <img class="pulse-hover" src="/img/icoLink.png" width="24" style="margin-right:10px;" title="فولدرهاي درس" />
-                                                        Links
-                                                        </h6>
-                                                    </button>
-                                                </h4>
-                                                <div id="folders" class="accordion-collapse collapse" data-bs-parent="#accordionFolders">
-                                                    <div class="accordion-body" style="background-color:white">
-                                                    @foreach (CourseFolder cf in crs.CourseFolders)
-                                                        {
-                                                            <MudContainer Class="mt-2 px-0">
-                                                                <MudCard Class="mx-0">
-                                                                    <MudCardContent Style="background-color:whitesmoke;">
-                                                                        <div class="mb-2">
-                                                                        <MudTextField @ref="txtNewCourseFolderTitle"
-                                                                                      @bind-Value="cf.CourseFolderTitle"
-                                                                                      Label="title"
-                                                                                      Variant="Variant.Text"
-                                                                                      Margin="Margin.Dense"
-                                                                                      Autocomplete="off"
-                                                                                      Style="font-family: 'Segoe UI';"
-                                                                                      Class="my-textfield" />
-                                                                        </div>
-                                                                        <div class="mb-2">
-                                                                        <MudTextField @ref="txtNewCourseFolderUrl"
-                                                                                      @bind-Value="cf.CourseFolderUrl"
-                                                                                      Label="url"
-                                                                                      Variant="Variant.Text"
-                                                                                      Margin="Margin.Dense"
-                                                                                      Autocomplete="off"
-                                                                                      Class="my-textfield" />
-                                                                        </div>
-                                                                    <input class="form-inline border" @bind="cf.CourseFolderActive" type="checkbox" />
-                                                                    <label style="padding-right:5px;">Active</label>
-                                                                        <button class="btn btn-link" @onclick="() => BtnUpdateCourseFolder(cf)">
-                                                                        <img src="/img/icoSave2.png" width="18" />
-                                                                        </button>
-                                                                        <button class="btn btn-link" @onclick="() => BtnDeleteCourseFolder(cf.CourseFolderId)">
-                                                                        <img src="/img/icoDelete1.png" width="22" />
-                                                                        </button>
-                                                                    </MudCardContent>
-                                                                </MudCard>
-                                                            </MudContainer>
-                                                        }
-                                                    @if ((appState.Cmd == "AddNewCourseFolder") && ((appState.CourseId) == crs.CourseId))
-                                                        {
-                                                            <MudContainer Class="mt-2 px-0">
-                                                                <MudCard Class="mx-0">
-                                                                    <MudCardContent Style="background-color:whitesmoke;">
-                                                                    <h6 style="color:royalblue;text-align:center">add new link</h6>
-                                                                        <div class="mb-2">
-                                                                        <MudTextField @ref="txtNewCourseFolderTitle"
-                                                                                      @bind-Value="courseFolder.CourseFolderTitle"
-                                                                                      Label="title"
-                                                                                      Variant="Variant.Text"
-                                                                                      Margin="Margin.Dense"
-                                                                                      Autocomplete="off"
-                                                                                      Class="my-textfield" />
-                                                                        </div>
-                                                                        <div class="mb-2">
-                                                                        <MudTextField @ref="txtNewCourseFolderUrl"
-                                                                                      @bind-Value="courseFolder.CourseFolderUrl"
-                                                                                      Label="url"
-                                                                                      Variant="Variant.Text"
-                                                                                      Margin="Margin.Dense"
-                                                                                      Autocomplete="off"
-                                                                                      Class="my-textfield" />
-                                                                        </div>
-                                                                        <div style="text-align:center">
-                                                                        <input class="form-inline border" @bind="courseFolder.CourseFolderActive" type="checkbox" />
-                                                                        <label style="padding-right:5px;">Active</label>
-                                                                            <button class="btn btn-link" @onclick="() => BtnSaveNewCourseFolder(crs.CourseId)">
-                                                                            <img src="/img/icoSave2.png" width="22" />
-                                                                            </button>
-                                                                            <button class="btn btn-link" name="btnNewCourse" @onclick="BtnCancel">
-                                                                            <img src="/img/icoCancel.png" width="20" />
-                                                                            </button>
-                                                                        </div>
-                                                                    </MudCardContent>
-                                                                </MudCard>
-                                                            </MudContainer>
-                                                        }
-                                                    else
-                                                        {
-                                                            <div style="text-align:center; margin-top:10px;">
-                                                                <button class="btn btn-link btn-sm" @onclick="() => BtnAddNewCourseFolder(crs.CourseId)">
-                                                                <img src="/img/icoAdd0.png" width="22" />
-                                                                </button>
-                                                            </div>
-                                                        }
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
-                                </div>
+                    <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:whitesmoke">
+                        <TitleContent>
+                            <div class="d-flex">
+                            <MudIcon Icon="@Icons.Material.Filled.MenuBook" Color="Color.Dark" class="mr-3"></MudIcon>
+                            <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:Large;">@crs.CourseName</span></MudText>
                             </div>
-                        </div>
-                    </div>
+                        </TitleContent>
+                        <ChildContent>
+                            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                <MudCard Class="mx-0">
+                                    <MudCardContent Style="background-color:rgb(250,250,250);">
+                                    @if ((appState.Cmd == "EditCourse") && ((appState.CourseId) == crs.CourseId))
+                                        {
+                                            <MudContainer Class="mt-2 px-0">
+                                                <MudCard Class="mx-0">
+                                                    <MudCardContent Style="background-color:whitesmoke;">
+                                                        <div class="d-flex gap-3 mb-3 align-items-center align-content-center">
+                                                        <MudTextField @ref="txtNewCourseName"
+                                                                      @bind-Value="crs.CourseName"
+                                                                      Label="course name"
+                                                                      Variant="Variant.Text"
+                                                                      Margin="Margin.Dense"
+                                                                      Autocomplete="off"
+                                                                      Immediate="true"
+                                                                      Adornment="Adornment.End"
+                                                                      AdornmentIcon="@Icons.Material.Filled.Save"
+                                                                      OnAdornmentClick="() => BtnUpdateCourse(crs)"
+                                                                      style="font-family:Tahoma"
+                                                                      Class="my-textfield" />
+                                                            <MudButton class="btn btn-link" Style="margin-top:10px;"
+                                                                   name="btnNewCourse"
+                                                                   @onclick="BtnCancel">
+                                                            <img src="/img/icoCancel.png" width="20" />
+                                                            </MudButton>
+                                                        </div>
+                                                    </MudCardContent>
+                                                </MudCard>
+                                            </MudContainer>
+                                        }
+                                    else
+                                        {
+                                            <div class="d-flex gap-2" style="min-width:0; flex-wrap:wrap;margin-bottom:10px">
+                                            <MudIconButton Icon="@Icons.Material.Filled.FormatListNumbered" Color="Color.Primary" OnClick="() => BtnGotoCourseTestsFolder(crs.CourseId, crs.CourseName)" Title="goto test-bank" />
+                                            <MudIconButton Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary" OnClick="() => BtnExams(crs)" Title="goto exams" />
+                                            <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Dark" OnClick="() => BtnEditCourse(crs.CourseId)" Title="edit" />
+                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteCourse(crs)" Title="delete" />
+                                            </div>
+                                        @* CourseTopics *@
+                                            <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:whitesmoke">
+                                                <TitleContent>
+                                                    <div class="d-flex">
+                                                    <MudIcon Icon="@Icons.Material.Filled.FormatListBulleted" Color="Color.Dark" class="mr-3"></MudIcon>
+                                                    <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:medium;">Topics</span></MudText>
+                                                    </div>
+                                                </TitleContent>
+                                                <ChildContent>
+                                                    <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                                        <MudCard Class="mx-0">
+                                                            <MudCardContent Style="background-color:rgb(250,250,250);">
+                                                            @foreach (CourseTopic ct in crs.CourseTopics)
+                                                                {
+                                                                    <MudContainer Class="mt-2 px-0">
+                                                                        <MudCard Class="mx-0">
+                                                                            <MudCardContent Style="background-color:whitesmoke;">
+                                                                                <div class="d-flex mb-2">
+                                                                                <MudTextField @bind-Value="ct.CourseTopicTitle"
+                                                                                              Label="topic"
+                                                                                              Variant="Variant.Text"
+                                                                                              Margin="Margin.Dense"
+                                                                                              Autocomplete="off"
+                                                                                              Immediate="true"
+                                                                                              Adornment="Adornment.End"
+                                                                                              AdornmentIcon="@Icons.Material.Filled.Save"
+                                                                                              OnAdornmentClick="() => BtnUpdateCourseTopic(ct)"
+                                                                                              Class="my-textfield"
+                                                                                              Style="font-family: 'Segoe UI';" />
+                                                                                    <div class="d-flex ml-3 mt-2">
+                                                                                        <button class="btn btn-link" title="tests" @onclick="() => BtnListCourseTopicTests(ct)">
+                                                                                        <img src="/img/icoFolderT.png" width="24" />
+                                                                                        </button>
+                                                                                        <button class="btn btn-link" title="delete this topic" @onclick="() => BtnDeleteCourseTopic(ct.CourseTopicId)" ">
+                                                                                        <img src="/img/icoDelete1.png" width="20" />
+                                                                                        </button>
+                                                                                    </div>
+                                                                                </div>
+                                                                            </MudCardContent>
+                                                                        </MudCard>
+                                                                    </MudContainer>
+                                                                }
+                                                            @if ((appState.Cmd == "AddNewCourseTopic") && ((appState.CourseId) == crs.CourseId))
+                                                                {
+                                                                    <MudContainer Class="mt-2 px-0">
+                                                                        <MudCard Class="mx-0">
+                                                                            <MudCardContent Style="background-color:whitesmoke;">
+                                                                            @* <h5 style="text-align:center;color:royalblue">Add New Course Topic</h5> *@
+                                                                                <div class="mb-3">
+                                                                                <MudTextField @ref="txtNewCourseTopicTitle"
+                                                                                              @bind-Value="courseTopic.CourseTopicTitle"
+                                                                                              Label="new topic"
+                                                                                              Variant="Variant.Text"
+                                                                                              Margin="Margin.Dense"
+                                                                                              Autocomplete="off"
+                                                                                              Immediate="true"
+                                                                                              Adornment="Adornment.End"
+                                                                                              AdornmentIcon="@Icons.Material.Filled.Save"
+                                                                                              OnAdornmentClick="() => BtnSaveNewCourseTopic(crs.CourseId)"
+                                                                                              Class="my-textfield" />
+                                                                                </div>
+                                                                                <div style="text-align:center">
+                                                                                    <button class="btn btn-link" name="btnNewCourse" @onclick="BtnCancel">
+                                                                                    <img src="/img/icoCancel.png" width="20" />
+                                                                                    </button>
+                                                                                </div>
+                                                                            </MudCardContent>
+                                                                        </MudCard>
+                                                                    </MudContainer>
+                                                                }
+                                                            else
+                                                                {
+                                                                    <div style="text-align:center; margin-top:10px;">
+                                                                        <button class="btn btn-link btn-sm" @onclick="() => BtnAddNewCourseTopic(crs.CourseId)">
+                                                                        <img src="/img/icoAdd0.png" width="22" />
+                                                                        </button>
+                                                                    </div>
+                                                                }
+                                                            </MudCardContent>
+                                                        </MudCard>
+                                                    </MudContainer>
+                                                </ChildContent>
+                                            </MudExpansionPanel>
+                                        @* CourseFolders *@
+                                            <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:whitesmoke">
+                                                <TitleContent>
+                                                    <div class="d-flex">
+                                                    <MudIcon Icon="@Icons.Material.Filled.AddLink" Color="Color.Dark" class="mr-3"></MudIcon>
+                                                    <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:medium;">Links</span></MudText>
+                                                    </div>
+                                                </TitleContent>
+                                                <ChildContent>
+                                                    <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                                        <MudCard Class="mx-0">
+                                                            <MudCardContent Style="background-color:rgb(250,250,250);">
+                                                            @foreach (CourseFolder cf in crs.CourseFolders)
+                                                                {
+                                                                    <MudContainer Class="mt-2 px-0">
+                                                                        <MudCard Class="mx-0">
+                                                                            <MudCardContent Style="background-color:whitesmoke;">
+                                                                                <div class="mb-2">
+                                                                                <MudTextField @ref="txtNewCourseFolderTitle"
+                                                                                              @bind-Value="cf.CourseFolderTitle"
+                                                                                              Label="title"
+                                                                                              Variant="Variant.Text"
+                                                                                              Margin="Margin.Dense"
+                                                                                              Autocomplete="off"
+                                                                                              Style="font-family: 'Segoe UI';"
+                                                                                              Class="my-textfield" />
+                                                                                </div>
+                                                                                <div class="mb-2">
+                                                                                <MudTextField @ref="txtNewCourseFolderUrl"
+                                                                                              @bind-Value="cf.CourseFolderUrl"
+                                                                                              Label="url"
+                                                                                              Variant="Variant.Text"
+                                                                                              Margin="Margin.Dense"
+                                                                                              Autocomplete="off"
+                                                                                              Class="my-textfield" />
+                                                                                </div>
+                                                                            <input class="form-inline border" @bind="cf.CourseFolderActive" type="checkbox" />
+                                                                            <label style="padding-right:5px;">Active</label>
+                                                                                <button class="btn btn-link" @onclick="() => BtnUpdateCourseFolder(cf)">
+                                                                                <img src="/img/icoSave2.png" width="18" />
+                                                                                </button>
+                                                                                <button class="btn btn-link" @onclick="() => BtnDeleteCourseFolder(cf.CourseFolderId)">
+                                                                                <img src="/img/icoDelete1.png" width="22" />
+                                                                                </button>
+                                                                            </MudCardContent>
+                                                                        </MudCard>
+                                                                    </MudContainer>
+                                                                }
+                                                            @if ((appState.Cmd == "AddNewCourseFolder") && ((appState.CourseId) == crs.CourseId))
+                                                                {
+                                                                    <MudContainer Class="mt-2 px-0">
+                                                                        <MudCard Class="mx-0">
+                                                                            <MudCardContent Style="background-color:whitesmoke;">
+                                                                            <h6 style="color:royalblue;text-align:center">add new link</h6>
+                                                                                <div class="mb-2">
+                                                                                <MudTextField @ref="txtNewCourseFolderTitle"
+                                                                                              @bind-Value="courseFolder.CourseFolderTitle"
+                                                                                              Label="title"
+                                                                                              Variant="Variant.Text"
+                                                                                              Margin="Margin.Dense"
+                                                                                              Autocomplete="off"
+                                                                                              Class="my-textfield" />
+                                                                                </div>
+                                                                                <div class="mb-2">
+                                                                                <MudTextField @ref="txtNewCourseFolderUrl"
+                                                                                              @bind-Value="courseFolder.CourseFolderUrl"
+                                                                                              Label="url"
+                                                                                              Variant="Variant.Text"
+                                                                                              Margin="Margin.Dense"
+                                                                                              Autocomplete="off"
+                                                                                              Class="my-textfield" />
+                                                                                </div>
+                                                                                <div style="text-align:center">
+                                                                                <input class="form-inline border" @bind="courseFolder.CourseFolderActive" type="checkbox" />
+                                                                                <label style="padding-right:5px;">Active</label>
+                                                                                    <button class="btn btn-link" @onclick="() => BtnSaveNewCourseFolder(crs.CourseId)">
+                                                                                    <img src="/img/icoSave2.png" width="22" />
+                                                                                    </button>
+                                                                                    <button class="btn btn-link" name="btnNewCourse" @onclick="BtnCancel">
+                                                                                    <img src="/img/icoCancel.png" width="20" />
+                                                                                    </button>
+                                                                                </div>
+                                                                            </MudCardContent>
+                                                                        </MudCard>
+                                                                    </MudContainer>
+                                                                }
+                                                            else
+                                                                {
+                                                                    <div style="text-align:center; margin-top:10px;">
+                                                                        <button class="btn btn-link btn-sm" @onclick="() => BtnAddNewCourseFolder(crs.CourseId)">
+                                                                        <img src="/img/icoAdd0.png" width="22" />
+                                                                        </button>
+                                                                    </div>
+                                                                }
+                                                            </MudCardContent>
+                                                        </MudCard>
+                                                    </MudContainer>
+                                                </ChildContent>
+                                            </MudExpansionPanel>
+                                        }
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudContainer>
+                        </ChildContent>
+                    </MudExpansionPanel>
                 }
             @if (appState.Cmd == "AddNewCourse")
                 {
-                
                     <MudContainer>
                     <h6 style="color:royalblue">Add New Course</h6>
                         <MudCard Class="mx-0">
