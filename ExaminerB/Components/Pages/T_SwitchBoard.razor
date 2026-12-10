@@ -91,7 +91,32 @@ else
             <div class="container" style="max-width:700px; margin: 0 auto; background-color:white;">
             <hr style="color:red;margin-top:50px;" />
             <br />
-            @* DRAWER1 TODO *@
+            @* DRAWER Calendar *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        @* SE_Tags 1:active 2:started 4:finished 8:review *@
+                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected">
+                            <CellTemplate>
+                                <div class="d-flex flex-column align-center">
+                                    <MudTooltip Text="@context.Text" Placement="Placement.Top">
+                                        <MudChip T="string" Size="Size.Small" Color="@context.ItemColor" Label="true">
+                                        @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
+                                        </MudChip>
+                                    </MudTooltip>
+                                </div>
+                            </CellTemplate>
+                        </MudCalendar>
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* DRAWER TODO *@
                 <MudExpansionPanel MaxHeight="1200" Expanded="false" Style="background-color:whitesmoke">
                     <TitleContent>
                         <div class="d-flex">
@@ -114,7 +139,7 @@ else
                                                 <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
                                                 @if (dueNotex.IsTodo)
                                                     {
-                                                    <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
+                                                    @* <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" /> *@
                                                     @PersianDate(dueNotex.NoteDueDateTime)
                                                     }
                                                 else
@@ -138,12 +163,16 @@ else
                                             <hr>
                                             @* ToDo Notes Buttons *@
                                                 <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                    <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                    @* <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
                                                     <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
                                                     <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
                                                     <MudFabMenuItem StartIcon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
                                                     <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex)" />
-                                                    </MudFabMenu>
+                                                    </MudFabMenu> *@
+                                                    <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex)" />
                                                 </div>
                                             </MudCardContent>
                                         </MudCard>
@@ -151,31 +180,6 @@ else
                                 </div>
                             }
                         </div>
-                    </ChildContent>
-                </MudExpansionPanel>
-            @* DRAWER2 Calendar *@
-                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
-                    <TitleContent>
-                        <div class="d-flex">
-                        @* SE_Tags 1:active 2:started 4:finished 8:review *@
-                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
-                            <MudText>
-                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> Calendar </span>
-                            </MudText>
-                        </div>
-                    </TitleContent>
-                    <ChildContent>
-                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected">
-                            <CellTemplate>
-                                <div class="d-flex flex-column align-center">
-                                    <MudTooltip Text="@context.Text" Placement="Placement.Top">
-                                        <MudChip T="string" Size="Size.Small" Color="@context.ItemColor" Label="true">
-                                        @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
-                                        </MudChip>
-                                    </MudTooltip>
-                                </div>
-                            </CellTemplate>
-                        </MudCalendar>
                     </ChildContent>
                 </MudExpansionPanel>
             @* CMDs to exit *@

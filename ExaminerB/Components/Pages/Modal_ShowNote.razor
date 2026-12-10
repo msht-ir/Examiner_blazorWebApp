@@ -21,12 +21,17 @@
                     </h6>
                 </div>
                 <div class="modal-body">
-                    <button class="btn btn-link" @onclick="Close">
-                        <img src="/img/icoBack3.png" width="32" title="back" />
-                    </button>
-                        @if(Convert.ToBoolean(appState.NoteIsRtl))
+                        <div style="text-align:Left">
+                            <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="BtnEditNote" />
+                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.FormatSize" Color="Color.Success" OnClick="BtnChangeFontSize" />
+                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="BtnDeleteNote" />
+                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.ExitToApp" Color="Color.Dark" OnClick="Close" />
+                            </MudFabMenu>
+                        </div>
+                    @if (Convert.ToBoolean(appState.NoteIsRtl))
                         {
-                        <div class="mt-3 text-end">
+                        <div class="mt-1 text-end">
                             <MudContainer Class="mt-2 px-0">
                                 <MudCard Class="mx-0">
                                     <MudCardContent Style="background-color:whitesmoke;">
@@ -40,7 +45,7 @@
                         }
                     else
                         {
-                        <div class="mt-3">
+                        <div class="mt-1">
                             <MudContainer Class="mt-2 px-0">
                                 <MudCard Class="mx-0">
                                     <MudCardContent Style="background-color:whitesmoke;">

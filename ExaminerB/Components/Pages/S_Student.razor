@@ -818,7 +818,7 @@
                                                     <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
                                                     @if (dueNotex.IsTodo)
                                                         {
-                                                        <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
+                                                        @* <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" /> *@
                                                         @PersianDate(dueNotex.NoteDueDateTime)
                                                         }
                                                     else
@@ -842,12 +842,16 @@
                                                 <hr>
                                                 @* TodoNotes Buttons *@
                                                     <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                        <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                        @* <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex.NoteId)" />
-                                                        </MudFabMenu>
+                                                        </MudFabMenu> *@
+                                                        <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" Title = "edit this note" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Dark" Title = "show this note in full text" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
+                                                        <MudIconButton Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" Title = "remove reminder of this note" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
+                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Secondary" Title = "delete" OnClick="() => BtnDeleteNote(dueNotex.NoteId)" />
                                                     </div>
                                                 </MudCardContent>
                                             </MudCard>
@@ -931,7 +935,7 @@
                         @* SE_Tags 1:active 2:started 4:finished 8:review *@
                         <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
                             <MudText>
-                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> Calendar </span>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
                             </MudText>
                         </div>
                     </TitleContent>
@@ -1572,7 +1576,7 @@
         if (range.Start.HasValue)
             {
             _currentDay = range.Start.Value;
-            Snackbar.Add($"{PersianDate(range.Start.Value).Substring(0,10)}", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            Snackbar.Add($"{PersianDate(range.Start.Value).Substring(0, 10)}", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             }
         }
     //Games

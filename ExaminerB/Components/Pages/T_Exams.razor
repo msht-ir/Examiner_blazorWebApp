@@ -11,7 +11,7 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
-<div style="text-align:center; max-width:500px; margin:0 auto; padding:0 8px; box-sizing:border-box;">
+<div style="text-align:center; max-width:800px; margin:0 auto; padding:0 8px; box-sizing:border-box;">
         <div style="text-align: center;">
         <p style="font-size:large;font-style:italic;color:rgb(220,220,220)">@appState.UserNickname</p>
         </div>
@@ -29,8 +29,8 @@
         {
         @if (appState.Cmd == "AddNewExam")
             {
-                <MudPaper Class="pa-4" style="background-color:whiteSmoke; max-width:600px; margin: 0 auto;">
-                <h5 style="text-align:center;font-weight:bold; padding-bottom:10px;color:royalblue">New Exam</h5>
+                <MudPaper Class="pa-4" style="background-color:whiteSmoke; max-width:800px; margin: 0 auto;">
+                <h6 style="text-align:center;font-weight:bold;color:royalblue">New Exam</h6>
                 <hr style="color:indianred" />
                     <div class="d-flex mb-3" style="max-width:580px; margin: 0 auto;">
                     <MudTextField ref="refNewExamTitle"
@@ -55,6 +55,9 @@
         else
             {
                 <div style="text-align: center; margin:15px;">
+                    <button class="btn btn-link" @onclick="BtnAddNewExam">
+                    <img src="/img/icoAdd0.png" width="24" title="add new exam افزودن آزمون جديد" />
+                    </button>
                     <button class="btn btn-link" @onclick="BtnBack">
                     <img src="/img/icoList.png" width="32" />
                     </button>
@@ -66,13 +69,34 @@
                     </button>
                 </div>
             <hr />
-                <div style="text-align: center; margin:15px;">
-                    <button class="btn btn-link" @onclick="BtnAddNewExam">
-                    <img src="/img/icoAdd0.png" width="24" title="add new exam افزودن آزمون جديد" />
-                    </button>
-                </div>
+                @* DRAWER2 Calendar *@
+                    <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                        <TitleContent>
+                            <div class="d-flex">
+                            @* SE_Tags 1:active 2:started 4:finished 8:review *@
+                            <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
+                                <MudText>
+                                <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
+                                </MudText>
+                            </div>
+                        </TitleContent>
+                        <ChildContent>
+                            <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected">
+                                <CellTemplate>
+                                    <div class="d-flex flex-column align-center">
+                                        <MudTooltip Text="@context.Text" Placement="Placement.Top">
+                                            <MudChip T="string" Size="Size.Small" Color="@context.ItemColor" Label="true">
+                                            @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
+                                            </MudChip>
+                                        </MudTooltip>
+                                    </div>
+                                </CellTemplate>
+                            </MudCalendar>
+                        </ChildContent>
+                    </MudExpansionPanel>
             }
-            <EditForm Model="lstCourseExams" style="max-width:600px; margin: 0 auto;">
+                @* DRAWER2 Calendar *@
+            <EditForm Model="lstCourseExams" style="max-width:800px; margin: 0 auto;">
             @foreach (var exam in lstCourseExams)
                 {
                     <MudExpansionPanel MaxHeight="250" Expanded="false" Style="background-color:whitesmoke">
@@ -184,6 +208,12 @@
     List<Exam> lstCourseExams = new();
     List<Group> lstGroups = new();
     List<User> lstStudents = new();
+    public class ColoredCalendarItem : CalendarItem
+        {
+        public Color ItemColor { get; set; } = Color.Primary; // MudBlazor's Color enum
+        }
+    private List<ColoredCalendarItem> calendarEvents = new List<ColoredCalendarItem>();
+    private DateTime _currentDay = DateTime.Today; // Must declare and initialize
 
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
@@ -203,6 +233,27 @@
         course.CourseId = Convert.ToInt32(appState.CourseId);
         course.CourseName = appState.CourseName ?? "";
         lstCourseExams = await feService.Read_Exams(course.CourseId);
+        foreach (Exam ex in lstCourseExams)
+            {
+            if ((ex.ExamTags & 1) == 0)
+                {
+                calendarEvents.Add(new ColoredCalendarItem
+                    {
+                    Start = ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
+                    Text = ex.ExamTitle,
+                    ItemColor = Color.Dark
+                    });
+                }
+            else
+                {
+                calendarEvents.Add(new ColoredCalendarItem
+                    {
+                    Start = ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
+                    Text = ex.ExamTitle,
+                    ItemColor = Color.Warning
+                    });
+                }
+            }
         _hasFetched = true;
         }
     private void TriggerRender ()
@@ -213,6 +264,17 @@
         {
         appState.OnChange -= TriggerRender;
         }
+
+    //calendar
+    private void OnCalendarCellSelected (DateRange range)
+        {
+        if (range.Start.HasValue)
+            {
+            _currentDay = range.Start.Value;
+            Snackbar.Add($"{PersianDate(range.Start.Value).Substring(0, 10)}", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            }
+        }
+
     //convert date
     public string PersianDate (DateTimeOffset? dt)
         {

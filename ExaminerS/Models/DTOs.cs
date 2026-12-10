@@ -310,7 +310,7 @@ namespace ExaminerS.Models
             }
         public int ExamDuration { get; set; } = 0;
         public int ExamNTests { get; set; } = 0;
-        public int ExamTags { get; set; } = 0; //1:active 2:SampleTestMode 4:TrainingMode 8:RealExamMode
+        public int ExamTags { get; set; } = 1; //1:active 2:SampleTestMode 4:TrainingMode 8:RealExamMode
         //wrapper properties for each flag
         public bool IsActive
             {
