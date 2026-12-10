@@ -165,12 +165,14 @@ else
                         </div>
                     </TitleContent>
                     <ChildContent>
-                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay">
+                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected">
                             <CellTemplate>
                                 <div class="d-flex flex-column align-center">
-                                    <MudChip T="string" Size="Size.Small" Color="@context.ItemColor" Label="true">
-                                    @context.Text
-                                    </MudChip>
+                                    <MudTooltip Text="@context.Text" Placement="Placement.Top">
+                                        <MudChip T="string" Size="Size.Small" Color="@context.ItemColor" Label="true">
+                                        @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
+                                        </MudChip>
+                                    </MudTooltip>
                                 </div>
                             </CellTemplate>
                         </MudCalendar>
@@ -365,7 +367,7 @@ else
             {
             calendarEvents.Add(new ColoredCalendarItem
                 {
-                Start = nt.NoteDueDateTime?.DateTime ?? DateTime.Today,
+                Start = nt.NoteDueDateTime?.DateTime.AddHours(3).AddMinutes(30) ?? DateTime.Today,
                 Text = nt.NoteText
                 });
             }
@@ -375,11 +377,11 @@ else
             lstCourseExams = await feService.Read_Exams(crs.CourseId);
             foreach (Exam ex in lstCourseExams)
                 {
-                if((ex.ExamTags & 1) == 0)
+                if ((ex.ExamTags & 1) == 0)
                     {
                     calendarEvents.Add(new ColoredCalendarItem
                         {
-                        Start = ex.ExamDateTime.DateTime,
+                        Start = ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
                         Text = ex.ExamTitle,
                         ItemColor = Color.Dark
                         });
@@ -388,7 +390,7 @@ else
                     {
                     calendarEvents.Add(new ColoredCalendarItem
                         {
-                        Start = ex.ExamDateTime.DateTime,
+                        Start = ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
                         Text = ex.ExamTitle,
                         ItemColor = Color.Warning
                         });
@@ -397,7 +399,14 @@ else
             }
         StateHasChanged();
         }
-
+    private void OnCalendarCellSelected (DateRange range)
+        {
+        if (range.Start.HasValue)
+            {
+            _currentDay = range.Start.Value;
+            Snackbar.Add($"{PersianDate(range.Start.Value).Substring(0, 10)}", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            }
+        }
     //convert date
     public string PersianDate (DateTimeOffset? dt)
         {
