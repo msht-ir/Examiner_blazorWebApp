@@ -12,7 +12,7 @@
 @inject ISnackbar Snackbar
 
 <div style="text-align:center; max-width:500px; margin:0 auto; padding:0 8px; box-sizing:border-box;">
-    <div style="text-align: center;">
+        <div style="text-align: center;">
         <p style="font-size:large;font-style:italic;color:rgb(220,220,220)">@appState.UserNickname</p>
         </div>
     <h4 class="card-title text-center text-secondary">@course.CourseName</h4>
@@ -73,90 +73,97 @@
                 </div>
             }
             <EditForm Model="lstCourseExams" style="max-width:600px; margin: 0 auto;">
-                @foreach (var exam in lstCourseExams)
-                    {
-                        <MudExpansionPanel MaxHeight="250" Expanded="false" Style="background-color:whitesmoke">
-                            <TitleContent>
-                                <div class="d-flex">
-                                <MudIcon Icon="@Icons.Material.Outlined.AutoStories" class="mr-3"></MudIcon>
-                                <MudText><span style="font-weight:normal;color:rgb(86,119,133);font-family:'Segoe UI'; font-size:smaller;">@exam.ExamTitle</span></MudText>
-                                </div>
-                            </TitleContent>
-                            <ChildContent>
-                                @{
-                                int examId = exam.ExamId;
+            @foreach (var exam in lstCourseExams)
+                {
+                    <MudExpansionPanel MaxHeight="250" Expanded="false" Style="background-color:whitesmoke">
+                        <TitleContent>
+                            <div class="d-flex">
+                            @if ((exam.ExamTags & 1) == 1)
+                                {
+                                <MudIcon Icon="@Icons.Material.Outlined.AutoStories" Color="Color.Primary" class="mr-3"></MudIcon>
                                 }
-                                <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                    <MudCard Class="mx-0">
-                                        <MudCardContent Style="background-color:rgb(250,250,250);">
-                                            <div style="text-align:center">
-                                            <span style="color:indianred; font-weight:bold;font-size:small">@PersianDate(exam.ExamDateTime)</span>
-                                            <span style="font-weight:bold;font-size:smaller;"> [@exam.ExamNTests Tests, @exam.ExamDuration min]</span>
-                                            </div>
-                                        <hr style="color:indianred" />
-                                            <table class="table table-light" style="margin:auto; width:100%; max-width:300px; table-layout:fixed;">
-                                                <tr>
-                                                    <td>
-                                                        <button style="border:none" class="btn btn-link" title="edit exam ويرايش آزمون" @onclick="() => BtnEditExam(exam)">
-                                                        <img class="pulse-hover" src="/img/icoRename.png" width="26" />
-                                                        </button>
-                                                    </td>
-                                                    <td>
-                                                        <button style="border:none" class="btn btn-link" title="exam active / inactive آزمون فعال/غيرفعال" @onclick="() => BtnStratStopExam(exam)">
-                                                        @if (exam.IsActive)
-                                                            {
-                                                            <img class="pulse-hover" src="/img/icoOn.png" width="24" />
-                                                            }
-                                                        else
-                                                            {
-                                                            <img class="pulse-hover" src="/img/icoOff.png" width="24" />
-                                                            }
-                                                        </button>
-                                                    </td>
-                                                    <td>
-                                                        <button style="border:none" class="btn btn-link" title="finish the exam and calc points خاتمه آزمون و محاسبه نمرات" @onclick="() => BtnSetExamAsFinishedForAllStudents(exam.ExamId)">
-                                                        <img class="pulse-hover" src="/img/icoClock2.png" width="22" />
-                                                        </button>
-                                                    </td>
-                                                    <td>
-                                                        <button style="border:none" class="btn btn-link" title="delete exam حذف آزمون" @onclick="() => BtnDeleteExam(exam)">
-                                                        <img class="pulse-hover" src="/img/icoDelete1.png" width="20" />
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td>
-                                                        <button style="border:none" class="btn btn-link" title="exam tests گزارش سوالات اين آزمون" @onclick="() => BtnReportExamTests(exam.ExamId)">
-                                                        <img class="pulse-hover" src="/img/icoListT.png" width="32" />
-                                                        </button>
-                                                    </td>
-                                                    <td>
-                                                        <button style="border:none" class="btn btn-link" title="students folder فولدر دانشجويان" @onclick="() => BtnReportStudents(exam.ExamId)">
-                                                        <img class="pulse-hover" src="/img/icoFolderS.png" width="26" />
-                                                        </button>
-                                                    </td>
-                                                    <td>
-                                                        <button style="border:none" class="btn btn-link" title="exam status and points گزارش وضعيت و نمرات آزمون" @onclick="() => BtnReportExamPoints(exam.ExamId)">
-                                                        <img class="pulse-hover" src="/img/icoListE.png" width="32" />
-                                                        </button>
-                                                    </td>
-                                                    <td>
-                                                        <button class="btn btn-link pulse-hover" type="submit" @onclick="() => BtnReportPointsPlain(exam.ExamId)">
-                                                        <img src="/img/icoListP.png" width="32" title="جدول نمرات دانشجويان" />
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            </table>
-                                            <div style="text-align:center;">
-                                            </div>
-                                        </MudCardContent>
-                                    </MudCard>
-                                </MudContainer>
-                            </ChildContent>
-                        </MudExpansionPanel>
-                    }
-                <br />
-                <hr />
+                            else
+                                {
+                                <MudIcon Icon="@Icons.Material.Outlined.AutoStories" Color="Color.Dark" class="mr-3"></MudIcon>
+                                }
+                            <MudText><span style="font-weight:normal;color:rgb(86,119,133);font-family:'Segoe UI'; font-size:smaller;">@PersianDate(exam.ExamDateTime)</span></MudText>
+                            </div>
+                        </TitleContent>
+                        <ChildContent>
+                            @{
+                            int examId = exam.ExamId;
+                            }
+                            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                <MudCard Class="mx-0">
+                                    <MudCardContent Style="background-color:rgb(250,250,250);">
+                                        <div style="text-align:center">
+                                        <span style="color:indianred; font-weight:bold;font-size:small">@exam.ExamTitle</span>
+                                        <span style="font-weight:normal;font-size:smaller;"> [@exam.ExamNTests Tests, @exam.ExamDuration min]</span>
+                                        </div>
+                                    <hr style="color:indianred" />
+                                        <table class="table table-light" style="margin:auto; width:100%; max-width:300px; table-layout:fixed;">
+                                            <tr>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="edit exam ويرايش آزمون" @onclick="() => BtnEditExam(exam)">
+                                                    <img class="pulse-hover" src="/img/icoRename.png" width="26" />
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="exam active / inactive آزمون فعال/غيرفعال" @onclick="() => BtnStratStopExam(exam)">
+                                                    @if (exam.IsActive)
+                                                        {
+                                                        <img class="pulse-hover" src="/img/icoOn.png" width="24" />
+                                                        }
+                                                    else
+                                                        {
+                                                        <img class="pulse-hover" src="/img/icoOff.png" width="24" />
+                                                        }
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="finish the exam and calc points خاتمه آزمون و محاسبه نمرات" @onclick="() => BtnSetExamAsFinishedForAllStudents(exam.ExamId)">
+                                                    <img class="pulse-hover" src="/img/icoClock2.png" width="22" />
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="delete exam حذف آزمون" @onclick="() => BtnDeleteExam(exam)">
+                                                    <img class="pulse-hover" src="/img/icoDelete1.png" width="20" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="exam tests گزارش سوالات اين آزمون" @onclick="() => BtnReportExamTests(exam.ExamId)">
+                                                    <img class="pulse-hover" src="/img/icoListT.png" width="32" />
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="students folder فولدر دانشجويان" @onclick="() => BtnReportStudents(exam.ExamId)">
+                                                    <img class="pulse-hover" src="/img/icoFolderS.png" width="26" />
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="exam status and points گزارش وضعيت و نمرات آزمون" @onclick="() => BtnReportExamPoints(exam.ExamId)">
+                                                    <img class="pulse-hover" src="/img/icoListE.png" width="32" />
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button class="btn btn-link pulse-hover" type="submit" @onclick="() => BtnReportPointsPlain(exam.ExamId)">
+                                                    <img src="/img/icoListP.png" width="32" title="جدول نمرات دانشجويان" />
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                        <div style="text-align:center;">
+                                        </div>
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudContainer>
+                        </ChildContent>
+                    </MudExpansionPanel>
+                }
+            <br />
+            <hr />
                 <div style="text-align: center;">
                     <button class="btn btn-link" @onclick="BtnBack">
                     <img src="/img/icoList.png" width="32" />
@@ -164,7 +171,7 @@
                 </div>
             </EditForm>
         }
-</div>
+    </div>
 @code {
     private ElementReference txtNewExamName;
     private MudTextField<string> refNewExamTitle;
