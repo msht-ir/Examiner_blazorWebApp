@@ -88,7 +88,7 @@ else
                     </div>
                 </div>
             </div>
-            <div class="container" style="max-width:600px; margin: 0 auto; background-color:white;">
+            <div class="container" style="max-width:700px; margin: 0 auto; background-color:white;">
             <hr style="color:red;margin-top:50px;" />
             <br />
             @* DRAWER1 TODO *@
@@ -165,10 +165,10 @@ else
                         </div>
                     </TitleContent>
                     <ChildContent>
-                        <MudCalendar T="CalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay">
+                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay">
                             <CellTemplate>
                                 <div class="d-flex flex-column align-center">
-                                    <MudChip T="string" Size="Size.Small" Color="Color.Primary" Label="true">
+                                    <MudChip T="string" Size="Size.Small" Color="@context.ItemColor" Label="true">
                                     @context.Text
                                     </MudChip>
                                 </div>
@@ -212,7 +212,6 @@ else
                                    Title="exit" />
                     </div>
                 }
-
             </div>
         </body>
     }
@@ -227,7 +226,13 @@ else
     public string _clpsP = ""; //collapse Accardion Projects
     public bool _hasFetched = false;
     private DateTime _currentDay = DateTime.Today; // Must declare and initialize
-    private List<CalendarItem> calendarEvents = new List<CalendarItem>();
+    public List<Course> lstCourses = new();
+    public List<Exam> lstCourseExams = new();
+    public class ColoredCalendarItem : CalendarItem
+        {
+        public Color ItemColor { get; set; } = Color.Primary; // MudBlazor's Color enum
+        }
+    private List<ColoredCalendarItem> calendarEvents = new List<ColoredCalendarItem>();
 
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
@@ -358,13 +363,38 @@ else
         calendarEvents.Clear();
         foreach (Note nt in lstDueNotes)
             {
-            calendarEvents.Add(new CalendarItem
+            calendarEvents.Add(new ColoredCalendarItem
                 {
                 Start = nt.NoteDueDateTime?.DateTime ?? DateTime.Today,
                 Text = nt.NoteText
                 });
             }
-
+        lstCourses = await feService.Read_Courses(user.UserId);
+        foreach (Course crs in lstCourses)
+            {
+            lstCourseExams = await feService.Read_Exams(crs.CourseId);
+            foreach (Exam ex in lstCourseExams)
+                {
+                if((ex.ExamTags & 1) == 0)
+                    {
+                    calendarEvents.Add(new ColoredCalendarItem
+                        {
+                        Start = ex.ExamDateTime.DateTime,
+                        Text = ex.ExamTitle,
+                        ItemColor = Color.Dark
+                        });
+                    }
+                else
+                    {
+                    calendarEvents.Add(new ColoredCalendarItem
+                        {
+                        Start = ex.ExamDateTime.DateTime,
+                        Text = ex.ExamTitle,
+                        ItemColor = Color.Warning
+                        });
+                    }
+                }
+            }
         StateHasChanged();
         }
 
