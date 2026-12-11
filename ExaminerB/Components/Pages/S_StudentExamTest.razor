@@ -40,12 +40,13 @@
                                                   Immediate="true"
                                                   Adornment="Adornment.End"
                                                   AdornmentIcon="@Icons.Material.Filled.Save"
+                                                  AdornmentColor="Color.Secondary"
                                                   OnAdornmentClick="()=>BtnSaveAnswerText(studentExamTest.StudentExamTestId)"
                                                   TextAlign="TextAlign.Right"
                                                   Rtl="true"
-                                                  style="font-family:Tahoma;color:royalblue"
+                                                  style="font-family:Tahoma;color:black"
                                                   Class="my-textfield" />
-                                                  <br />
+                                    <br />
                                     </div>
                                 }
                             else
@@ -60,8 +61,9 @@
                                               Immediate="true"
                                               Adornment="Adornment.End"
                                               AdornmentIcon="@Icons.Material.Filled.Save"
+                                              AdornmentColor="Color.Primary"
                                               OnAdornmentClick="()=>BtnSaveAnswerText(studentExamTest.StudentExamTestId)"
-                                              style="color:royalblue"
+                                              style="color:black"
                                               Class="my-textfield" />
                                 }
                             </div>
@@ -131,43 +133,49 @@
                     }
                 </table>
             }
+        <br />
         <hr style="color:red" />
-            <table class="table table-borderless">
-                <tr>
-                    <td style="text-align:center;">
-                        <button class="btn btn-link" @onclick="BtnBack">
-                        <img src="/img/icoBack3.png" width="40" />
-                        </button>
-                    @if (((appState.ExamTags & 2) == 2) & (studentExamTest.TestOptions.Count >= 2))
-                        {
-                            <button class="btn btn-link" @onclick="() => BtnHelpShowAnswer(studentExamTest)">
-                            <img src="/img/icoInfo1.png" width="30" />
-                            </button>
-                        }
-                    @if ((studentExamTest.StudentExamTestTags & 2) == 2)
-                        {
-                            <button class="btn btn-link" @onclick="() => BtnBookmarkTest(studentExamTest, false)">
-                            <img src="/img/icoBookmark1.png" width="28" />
-                            </button>
-                        }
-                    else
-                        {
-                            <button class="btn btn-link" @onclick="() => BtnBookmarkTest(studentExamTest, true)">
-                            <img src="/img/icoBookmark0.png" width="28" />
-                            </button>
-                        }
-                        <button class="btn btn-link" @onclick="() => BtnClearAnswer(studentExamTest)">
-                        <img src="/img/icoEraser.png" width="30" />
-                        </button>
-                    </td>
-                </tr>
-            </table>
-        <hr style="color:red" />
+            <div style="text-align:center">
+            @if ((studentExamTest.StudentExamTestTags & 2) == 2)
+                {
+                <MudIconButton Icon="@Icons.Material.Filled.BookmarkRemove"
+                               Color="Color.Warning"
+                               Title="remove bookmark حذف بوکمارک"
+                               Size="Size.Large"
+                               OnClick="() => BtnBookmarkTest(studentExamTest, false)" />
+                }
+            else
+                {
+                <MudIconButton Icon="@Icons.Material.Filled.BookmarkAdd"
+                               Color="Color.Success"
+                               Title="add bookmark افزودن بوکمارک"
+                               Size="Size.Large"
+                               OnClick="() => BtnBookmarkTest(studentExamTest, true)" />
+                }
+            @if (((appState.ExamTags & 2) == 2) & (studentExamTest.TestOptions.Count >= 2))
+                {
+                <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
+                               Color="Color.Info"
+                               Title="help کمک"
+                               Size="Size.Large"
+                               OnClick="() => BtnHelpShowAnswer(studentExamTest)" />
+                }
+            <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                           Color="Color.Secondary"
+                           Title="clear answer پاک کردن جواب"
+                           Size="Size.Large"
+                           OnClick="() => BtnClearAnswer(studentExamTest)" />
+            <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                           Color="Color.Dark"
+                           Title="back to list of tests بازگشت به ليست سوالات"
+                           Size="Size.Large"
+                           OnClick="BtnBack" />
+            </div>
         </EditForm>
     </div>
-    <script>
+@* <script>
     window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    </script>
+    </script> *@
 
 @code {
     [Parameter]
@@ -210,13 +218,16 @@
             _hasFetched = true;
             studentExamTest = await feService.Read_StudentExamTest(studentExamTestId, true);
             _answerText = studentExamTest.StudentExamTestAnsText;
-            await JS.InvokeVoidAsync("examLockdown.enable");
             StateHasChanged();
             }
         if (firstRender && !hasScrolled)
             {
             hasScrolled = true;
-            await JS.InvokeVoidAsync("scrollToTop");
+            }
+        if (firstRender)
+            {
+            // Call the JS function to enable copy-paste blocking
+            await JS.InvokeVoidAsync("examLockdown.enable");
             }
         }
     private void TriggerRender ()
@@ -237,8 +248,7 @@
         else
             {
             await feService.Update_StudentExamTestAnswerText(studentExamTestId, _answerText);
-            BtnBack();
-
+            await BtnBack();
             }
         }
     public async Task BtnChooseOptionAsAnswer (long _stdExamTestId, int testOptionId)
@@ -247,7 +257,7 @@
         await feService.Update_StudentExamTestAnswer(_stdExamTestId, testOptionId);
         if (testOptionId != 0)
             {
-            BtnBack();
+            await BtnBack();
             }
         else
             {
@@ -293,9 +303,10 @@
             StateHasChanged();
             }
         }
-    public void BtnBack ()
+    public async Task BtnBack ()
         {
         int studentExamId = Convert.ToInt32(appState.StudentExamId);
+        await JS.InvokeVoidAsync("examLockdown.disable");
         Navman.NavigateTo("/S_StudentExamTests");
         }
 

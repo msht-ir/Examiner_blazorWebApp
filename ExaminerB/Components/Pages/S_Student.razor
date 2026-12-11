@@ -98,41 +98,39 @@
                                             <span style="font-size:small;font-weight:bold;color:royalblue">@strRunningPoint</span>
                                             </div>
                                             <div style="text-align:left">
-                                                <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Secondary" Variant="Variant.Text" Direction="Direction.Right">
-                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.AutoFixHigh"
+                                                <MudIconButton Icon="@Icons.Material.Filled.AutoFixHigh"
                                                                 Color="Color.Dark"
                                                                 Title=@((_help) ? "get a random Test from course" + studentCourse.CourseName : "")
                                                                 OnClick="() => BtnTakeATest(studentCourse.StudentCourseId)" />
                                                 @if ((studentCourse.StudentCourseTags & 5) == 5)
                                                     {
-                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.PlaylistAddCheck"
+                                                    <MudIconButton Icon="@Icons.Material.Filled.PlaylistAddCheck"
                                                                     Color="Color.Primary"
                                                                     Title=@((_help) ? "report " + studentCourse.StudentNickname + " tests answered in course: " + studentCourse.CourseName : "")
                                                                     OnClick="() => BtnReportStudentCourseTests(studentCourse.StudentCourseId, studentCourse.CourseName)" />
                                                     }
                                                 @if ((studentCourse.StudentCourseTags & 3) == 3)
                                                     {
-                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Restore"
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Restore"
                                                                     Color="Color.Primary"
                                                                     Title=@((_help) ? "try correct your answers in course: " + studentCourse.CourseName : "")
                                                                     OnClick="() => BtnTryToCorrect(studentCourse.StudentCourseId)" />
                                                     }
                                                 @if ((studentCourse.StudentCourseTags & 3) == 3)
                                                     {
-                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.FilterAlt"
+                                                    <MudIconButton Icon="@Icons.Material.Filled.FilterAlt"
                                                                     Color="Color.Warning"
                                                                     Title=@((_help) ? "keep tests you have answered incorrectly" : "")
                                                                     OnClick='async () => await BtnFilterStudentCourseTests(studentCourse, "filter")' />
-                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.PlaylistRemove"
+                                                    <MudIconButton Icon="@Icons.Material.Filled.PlaylistRemove"
                                                                     Color="Color.Secondary"
                                                                     Title=@((_help) ? "clear your sheet" : "")
                                                                     OnClick='async () => await BtnFilterStudentCourseTests(studentCourse, "wipeout")' />
-                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Link"
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Link"
                                                                     Color="Color.Primary"
                                                                     Title=@((_help) ? "show links for " + studentCourse.CourseName + " folder(s) online" : "")
                                                                     OnClick='async () => await BtnShowCourseFolders(studentCourse)' />
                                                     }
-                                                </MudFabMenu>
                                             </div>
                                         @* CourseFolders *@
                                         @if ((appState.Cmd == "ShowCourseFolders") & (studentCourse.CourseId == appState.CourseId))
@@ -237,11 +235,11 @@
                                                     <div>time: @studentExam.ExamDuration m</div>
                                                     @if ((studentExam.StudentExamTags & 7) == 1)
                                                         {
-                                                        <MudIconButton Icon="@Icons.Material.Filled.PlayArrow" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="شروع آزمون" />
+                                                        <MudIconButton Icon="@Icons.Material.Filled.PlayCircle" Color="Color.Primary" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="start exam شروع آزمون" />
                                                         }
                                                     else if ((studentExam.StudentExamTags & 7) == 3)
                                                         {
-                                                        <MudIconButton Icon="@Icons.Material.Filled.Edit" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="ادامه آزمون" />
+                                                        <MudIconButton Icon="@Icons.Material.Filled.PlayCircle" Color="Color.Warning" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="continue exam ادامه آزمون" />
                                                         }
                                                     else if ((studentExam.StudentExamTags & 4) == 4)
                                                         {
@@ -253,7 +251,7 @@
                                                         }
                                                     @if ((studentExam.StudentExamTags & 13) == 13)
                                                         {
-                                                        <MudIconButton Icon="@Icons.Material.Filled.Visibility" Size="Size.Small" OnClick="() => BtnReportExam(studentExam)" Title="گزارش آزمون" />
+                                                        <MudIconButton Icon="@Icons.Material.Filled.FactCheck" Size="Size.Small" OnClick="() => BtnReportExam(studentExam)" Title="report exam گزارش آزمون" />
                                                         }
                                                     </MudItem>
                                                 </MudGrid>
@@ -1120,11 +1118,13 @@
     private void BtnTryToCorrect (int studentCourseId)
         {
         appState.SetClps("C");
+        appState.SetStudentCourseId (studentCourseId);
         Navman.NavigateTo($"/S_StudentCourseTest/{student.UserId}/{studentCourseId}/edit");
         }
     private async Task BtnShowCourseFolders (StudentCourse studentCourse)
         {
         appState.SetClps("C");
+        appState.SetStudentCourseId (studentCourse.StudentCourseId);
         // _hasFetched = false;
         appState.SetCmd("ShowCourseFolders");
         appState.SetCourseId(studentCourse.CourseId);
@@ -1138,6 +1138,7 @@
     private void BtnReportStudentCourseTests (int studentCourseId, string courseName)
         {
         appState.SetClps("C");
+        appState.SetStudentCourseId (studentCourseId);
         Navman.NavigateTo($"/S_ReportStudentCourse/{student.UserId}/{studentCourseId}/{courseName}");
         }
     private async Task BtnFilterStudentCourseTests (StudentCourse studentCourse, string mode)
@@ -1147,6 +1148,7 @@
         //     case "filter":{message = $"Filter out correct answers in Course ( {studentCourse.CourseName} ) \n just keep incorrect ones?";break;}
         //     case "wipeout":{message = $"Clear Running Tests in Course ( {studentCourse.CourseName} ) ?";break;}
         //---lambda:
+        appState.SetStudentCourseId (studentCourse.StudentCourseId);
         appState.SetClps("C");
         string msg = mode switch
             {
