@@ -1,12 +1,13 @@
 ﻿@page "/T_CourseTests"
-@using ClosedXML.Excel
-@using Microsoft.Extensions.Hosting
-@using ClosedXML
-@using ExaminerB.Service
+@using System.Globalization
 @using System.Threading.Tasks
+@using ClosedXML
+@using ClosedXML
+@using ClosedXML.Excel
+@using ExaminerB.Service
 @using ExaminerB.Service
 @using Microsoft.Extensions.Hosting
-@using ClosedXML
+@using Microsoft.Extensions.Hosting
 @using Microsoft.VisualBasic
 @inject FeService feService
 @inject NavigationManager Navman
@@ -215,9 +216,11 @@ else
                                 <MudSelectItem Value="0">Select an Exam...</MudSelectItem>
                                 @foreach (Exam exam in lstExams)
                                     {
-                                        <MudSelectItem Value="@exam.ExamId">
+                                    @* <MudSelectItem Value="@exam.ExamId">
                                         <span style="font-size:smaller;font-family:'Segoe UI'">@exam.ExamTitle</span>
-                                        </MudSelectItem>
+                                        </MudSelectItem> *@
+                                    @* notice: ToolTip on each item in list is provided by: title="@exam.ExamTitle" *@
+                                    <MudSelectItem Value="@exam.ExamId"><span style="font-size:small;font-family:Tahoma;" title="@exam.ExamTitle">@(ToPersianDate(exam.ExamDateTime.DateTime.AddHours(3).AddMinutes(30).ToString()))</span></MudSelectItem>
                                     }
                                 </MudSelect>
                             </div>
@@ -254,7 +257,7 @@ else
         </div>
     }
 
-    <script>
+@* <script>
     function showLoading() {
         document.getElementById("loadingOverlay").style.display = "block";
         document.querySelectorAll("button").forEach(btn => btn.disabled = true);
@@ -265,7 +268,7 @@ else
     </script>
     <script>
     window.addEventListener('load', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    </script>
+    </script> *@
 
 @code {
     IBrowserFile? excelFile;
@@ -691,6 +694,36 @@ else
         {
         _cmd = "";
         StateHasChanged();
+        }
+
+    //Persian Calendar
+    public string ToPersianDate (string? dt)
+        {
+        try
+            {
+            //this method converts miladi to shamsi just for display; actual data on db is miladi-date
+            //handle null/empty
+            if (string.IsNullOrWhiteSpace(dt))
+                return "-";
+            //TryParse: prevents error on invalid date formats
+            if (!DateTime.TryParse(dt, out DateTime datetime))
+                {
+                return "-";
+                }
+            //convert to DateTime tehranTime
+            //this line adds 3:300 for local time in Iran?  //datetime = datetime.AddHours (3).AddMinutes (30);
+            PersianCalendar pc = new PersianCalendar();
+            return $"{pc.GetYear(datetime):0000}-" +
+                   $"{pc.GetMonth(datetime):00}-" +
+                   $"{pc.GetDayOfMonth(datetime):00} " +
+                   $"{pc.GetHour(datetime):00}:{pc.GetMinute(datetime):00}";
+
+            }
+        catch (Exception ex)
+            {
+            Console.WriteLine($"Date conversion error \r\n {ex.ToString()}");
+            return "-";
+            }
         }
 
     //Exit

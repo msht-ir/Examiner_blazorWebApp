@@ -1,9 +1,10 @@
 ﻿@page "/T_Students"
-@using ClosedXML.Excel
-@using Microsoft.Extensions.Hosting
-@using ClosedXML
-@using ExaminerB.Service
+@using System.Globalization
 @using System.Threading.Tasks
+@using ClosedXML
+@using ClosedXML.Excel
+@using ExaminerB.Service
+@using Microsoft.Extensions.Hosting
 @inject NavigationManager Navman
 @inject AppState appState
 @inject FeService feService
@@ -529,7 +530,8 @@ else
                                 <MudSelectItem Value="0">select</MudSelectItem>
                                 @foreach (var exam in lstExams)
                                     {
-                                    <MudSelectItem Value="@exam.ExamId"><span style="font-size:small;font-family:Tahoma;">@(exam.ExamTitle?.Substring(0, Math.Min(25, exam.ExamTitle.Length)))</span></MudSelectItem>
+                                    @* notice: ToolTip on each item in list is provided by: title="@exam.ExamTitle" *@
+                                    <MudSelectItem Value="@exam.ExamId"><span style="font-size:small;font-family:Tahoma;" title="@exam.ExamTitle">@(ToPersianDate(exam.ExamDateTime.DateTime.AddHours(3).AddMinutes(30).ToString()))</span></MudSelectItem>
                                     }
                                 </MudSelect>
                             @* E MENU *@
@@ -897,7 +899,7 @@ else
             {
                 <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:flex-start; margin-top:25px; width:100%;">
                 @* max width below is: 880 = 860+20 *@
-                    <MudContainer Class="mt-2 px-0" Style="flex:1 1 100%; min-width:0; max-width:880px; margin:0 auto;">
+                <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0" Style="flex:1 1 430px; min-width:0; max-width:100%;">
                         <MudCard style="min-width:440px; width:100%; min-height:140px;">
                             <MudCardContent Style="background-color:rgba(249,249,249);">
                             <h6 style="text-align:center;color:royalblue">List of students from a <span style="color:indianred;font-size:large">@appState.Message</span></h6>
@@ -1032,9 +1034,9 @@ else
         </div>
     }
 
-    <script>
+@* <script>
     window.addEventListener('load', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    </script>
+    </script> *@
 
 @code {
     IBrowserFile? excelFile;
@@ -2370,6 +2372,36 @@ else
             Snackbar.Add($"{itemx}", Severity.Info);
             }
         }
+    //Persian Calendar
+    public string ToPersianDate (string? dt)
+        {
+        try
+            {
+            //this method converts miladi to shamsi just for display; actual data on db is miladi-date
+            //handle null/empty
+            if (string.IsNullOrWhiteSpace(dt))
+                return "-";
+            //TryParse: prevents error on invalid date formats
+            if (!DateTime.TryParse(dt, out DateTime datetime))
+                {
+                return "-";
+                }
+            //convert to DateTime tehranTime
+            //this line adds 3:300 for local time in Iran?  //datetime = datetime.AddHours (3).AddMinutes (30);
+            PersianCalendar pc = new PersianCalendar();
+            return $"{pc.GetYear(datetime):0000}-" +
+                   $"{pc.GetMonth(datetime):00}-" +
+                   $"{pc.GetDayOfMonth(datetime):00} " +
+                   $"{pc.GetHour(datetime):00}:{pc.GetMinute(datetime):00}";
+
+            }
+        catch (Exception ex)
+            {
+            Console.WriteLine($"Date conversion error \r\n {ex.ToString()}");
+            return "-";
+            }
+        }
+
     //cancel-back
     public void BtnCancelSearchStudent ()
         {
