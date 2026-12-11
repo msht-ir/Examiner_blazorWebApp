@@ -73,68 +73,84 @@
                             <div id="T2">
                             @foreach (StudentCourse studentCourse in lstStudentCourses)
                                 {
-                                    <MudContainer Class="mt-2 px-0">
-                                        <MudCard Class="mx-0" elevation="2">
-                                            <MudCardContent Style="background-color: whitesmoke;">
-                                            @* use (double) to make result decimal not integer *@
-                                                @{
-                                                strRunningPoint = studentCourse.NumberOfTests == 0 ? "---" : $"{studentCourse.CorrectAnswers} / {studentCourse.NumberOfTests} = {((double) studentCourse.CorrectAnswers / studentCourse.NumberOfTests * 20.0):F1}";
-                                                }
-                                                <div style="color:black;font-weight:bold;">
-                                                @studentCourse.CourseName : <span style="font-size:small;font-weight:bold;color:indianred">@strRunningPoint</span>
-                                                </div>
-                                            <hr />
-                                                <button class="btn btn-link" Title=@((_help) ? "get a random Test from course" + studentCourse.CourseName : "") @onclick="() => BtnTakeATest(studentCourse.StudentCourseId)">
-                                                <img class="pulse-animation" src="/img/icoCourse.png" width="22" />
-                                                </button>
-                                            @if ((studentCourse.StudentCourseTags & 5) == 5)
+                                    <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:whitesmoke">
+                                        <TitleContent>
+                                            <div class="d-flex">
+                                            @if (studentCourse.StudentCourseId == Convert.ToInt32(appState.StudentCourseId))
                                                 {
-                                                    <button class="btn btn-link" Title=@((_help) ? "report " + studentCourse.StudentNickname + " tests answered in course: " + studentCourse.CourseName : "") @onclick="() => BtnReportStudentCourseTests(studentCourse.StudentCourseId, studentCourse.CourseName)">
-                                                    <img class="pulse-hover" src="/img/icoReport1.png" width="20" />
-                                                    </button>
-                                                }
-                                            @if ((studentCourse.StudentCourseTags & 3) == 3)
-                                                {
-                                                    <button class="btn btn-link" Title=@((_help) ? "try correct your answers in course: " + studentCourse.CourseName : "") @onclick="() => BtnTryToCorrect(studentCourse.StudentCourseId)">
-                                                    <img class="pulse-hover" src="/img/icoRedo.png" width="24" />
-                                                    </button>
-                                                }
-                                            @if ((studentCourse.StudentCourseTags & 3) == 3)
-                                                {
-                                                    <button class="btn btn-link" Title=@((_help) ? "keep tests you have answered incorrectly" : "") @onclick='async () => await BtnFilterStudentCourseTests(studentCourse, "filter")'>
-                                                    <img class="pulse-hover" src="/img/icoFilter.png" width="24" />
-                                                    </button>
-                                                    <button class="btn btn-link" Title=@((_help) ? "clear your sheet" : "") style="border: none;" @onclick='async () => await BtnFilterStudentCourseTests(studentCourse, "wipeout")'>
-                                                    <img class="pulse-hover" src="/img/icoEraser.png" width="26" />
-                                                    </button>
-                                                }
-                                            @* CourseFolders *@
-                                            @if ((appState.Cmd == "ShowCourseFolders") & (studentCourse.CourseId == appState.CourseId))
-                                                {
-                                                if ((lstCourseFolders.Count > 0))
-                                                    {
-                                                    <hr style="color:indianred" />
-                                                    <h6 style="padding-left:10px;font-size:small;">Links: </h6>
-                                                    @foreach (CourseFolder cf in lstCourseFolders)
-                                                        {
-                                                            <div style="color:indianred;font-size:small;padding-left:15px;">
-                                                            <a href="@cf.CourseFolderUrl" target="_blank" style="color:indianred;text-decoration:none;">@cf.CourseFolderTitle</a>
-                                                            </div>
-                                                        }
-                                                    }
+                                                <MudIcon Icon="@Icons.Material.Filled.ImportContacts" Color="Color.Warning" class="mr-3"></MudIcon>                                               
                                                 }
                                             else
-                                                {
-                                                    <button class="btn btn-link"
-                                                        Title=@((_help) ? "show links for " + studentCourse.CourseName + " folder(s) online" : "")
-                                                        style="padding:15px;border: none;"
-                                                        @onclick='async () => await BtnShowCourseFolders(studentCourse)'>
-                                                    <img class="pulse-hover" src="/img/icoLink.png" width="24" />
-                                                    </button>
+                                                {                                                
+                                                <MudIcon Icon="@Icons.Material.Filled.ImportContacts" Color="Color.Dark" class="mr-3"></MudIcon>                                               
                                                 }
-                                            </MudCardContent>
-                                        </MudCard>
-                                    </MudContainer>
+                                            <MudText>
+                                                <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;">@studentCourse.CourseName</span>
+                                                </MudText>
+                                            </div>
+                                        </TitleContent>
+                                        <ChildContent>
+                                        @* use (double) to make result decimal not integer *@
+                                            @{
+                                            strRunningPoint = studentCourse.NumberOfTests == 0 ? "" : $"( {studentCourse.CorrectAnswers} / {studentCourse.NumberOfTests} = {((double) studentCourse.CorrectAnswers / studentCourse.NumberOfTests * 20.0):F1} )";
+                                            }
+                                            <div style="color:black;font-weight:bold;">
+                                            <span style="font-size:small;font-weight:bold;color:royalblue">@strRunningPoint</span>
+                                            </div>
+                                            <div style="text-align:left">
+                                                <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Secondary" Variant="Variant.Text" Direction="Direction.Right">
+                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.AutoFixHigh"
+                                                                Color="Color.Dark"
+                                                                Title=@((_help) ? "get a random Test from course" + studentCourse.CourseName : "")
+                                                                OnClick="() => BtnTakeATest(studentCourse.StudentCourseId)" />
+                                                @if ((studentCourse.StudentCourseTags & 5) == 5)
+                                                    {
+                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.PlaylistAddCheck"
+                                                                    Color="Color.Primary"
+                                                                    Title=@((_help) ? "report " + studentCourse.StudentNickname + " tests answered in course: " + studentCourse.CourseName : "")
+                                                                    OnClick="() => BtnReportStudentCourseTests(studentCourse.StudentCourseId, studentCourse.CourseName)" />
+                                                    }
+                                                @if ((studentCourse.StudentCourseTags & 3) == 3)
+                                                    {
+                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Restore"
+                                                                    Color="Color.Primary"
+                                                                    Title=@((_help) ? "try correct your answers in course: " + studentCourse.CourseName : "")
+                                                                    OnClick="() => BtnTryToCorrect(studentCourse.StudentCourseId)" />
+                                                    }
+                                                @if ((studentCourse.StudentCourseTags & 3) == 3)
+                                                    {
+                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.FilterAlt"
+                                                                    Color="Color.Warning"
+                                                                    Title=@((_help) ? "keep tests you have answered incorrectly" : "")
+                                                                    OnClick='async () => await BtnFilterStudentCourseTests(studentCourse, "filter")' />
+                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.PlaylistRemove"
+                                                                    Color="Color.Secondary"
+                                                                    Title=@((_help) ? "clear your sheet" : "")
+                                                                    OnClick='async () => await BtnFilterStudentCourseTests(studentCourse, "wipeout")' />
+                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Link"
+                                                                    Color="Color.Primary"
+                                                                    Title=@((_help) ? "show links for " + studentCourse.CourseName + " folder(s) online" : "")
+                                                                    OnClick='async () => await BtnShowCourseFolders(studentCourse)' />
+                                                    }
+                                                </MudFabMenu>
+                                            </div>
+                                        @* CourseFolders *@
+                                        @if ((appState.Cmd == "ShowCourseFolders") & (studentCourse.CourseId == appState.CourseId))
+                                            {
+                                            if ((lstCourseFolders.Count > 0))
+                                                {
+                                                @* <hr style="color:indianred" /> *@
+                                                <h6 style="padding-left:10px;font-size:small;">Links: </h6>
+                                                @foreach (CourseFolder cf in lstCourseFolders)
+                                                    {
+                                                        <div style="color:indianred;font-size:small;padding-left:15px;">
+                                                        <a href="@cf.CourseFolderUrl" target="_blank" style="color:indianred;text-decoration:none;">@cf.CourseFolderTitle</a>
+                                                        </div>
+                                                    }
+                                                }
+                                            }
+                                        </ChildContent>
+                                    </MudExpansionPanel>
                                 }
                             </div>
                         </div>
@@ -842,16 +858,16 @@
                                                 <hr>
                                                 @* TodoNotes Buttons *@
                                                     <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                        @* <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                    @* <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex.NoteId)" />
                                                         </MudFabMenu> *@
-                                                        <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" Title = "edit this note" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
-                                                        <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Dark" Title = "show this note in full text" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
-                                                        <MudIconButton Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" Title = "remove reminder of this note" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
-                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Secondary" Title = "delete" OnClick="() => BtnDeleteNote(dueNotex.NoteId)" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" Title="edit this note" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Dark" Title="show this note in full text" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" Title="remove reminder of this note" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Secondary" Title="delete" OnClick="() => BtnDeleteNote(dueNotex.NoteId)" />
                                                     </div>
                                                 </MudCardContent>
                                             </MudCard>
@@ -980,7 +996,7 @@
 @code {
     User student = new User();
     private MudTextField<string> reftxtSearch;
-    string strSearch = "";
+    public string strSearch = "";
     public List<StudentCourse> lstStudentCourses = new List<StudentCourse>();
     public List<CourseFolder> lstCourseFolders = new List<CourseFolder>();
     public List<StudentExam> lstStudentExams = new List<StudentExam>();
@@ -994,7 +1010,7 @@
     private bool _hasFetched = false;
     private bool hasScrolled = false;
     private int unreadMessageCount = 0;
-    Chatroom chatroom = new Chatroom();
+    private Chatroom chatroom = new Chatroom();
     private int unreadChatCount = 0;
     private int mateId = 0;
     bool _help = true;
@@ -1098,6 +1114,7 @@
     private void BtnTakeATest (int studentCourseId)
         {
         appState.SetClps("C");
+        appState.SetStudentCourseId (studentCourseId);
         Navman.NavigateTo($"/S_StudentCourseTest/{student.UserId}/{studentCourseId}/new");
         }
     private void BtnTryToCorrect (int studentCourseId)
@@ -1554,7 +1571,7 @@
                 calendarEvents.Add(new ColoredCalendarItem
                     {
                     Start = sx.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
-                    Text = sx.ExamTitle,
+                    Text = sx.ExamTitle + " ( -> " + PersianDate(sx.ExamDateTime.DateTime.AddHours(3).AddMinutes(30)) + " )",
                     ItemColor = Color.Dark
                     });
                 }
@@ -1563,7 +1580,7 @@
                 calendarEvents.Add(new ColoredCalendarItem
                     {
                     Start = sx.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
-                    Text = sx.ExamTitle,
+                    Text = sx.ExamTitle + " ( -> " + PersianDate(sx.ExamDateTime.DateTime.AddHours(3).AddMinutes(30)) + " )",
                     ItemColor = Color.Error
                     });
                 }

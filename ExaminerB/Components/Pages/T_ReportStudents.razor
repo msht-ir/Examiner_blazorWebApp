@@ -112,33 +112,27 @@ else
                                                         {
                                                             <div class="d-flex gap-1" style="color:indianred; font-weight:bold;">
                                                             @stCrs.CourseName
-                                                            <span style="color:Black; font-weight:normal; font-size:small">( @stCrs.CorrectAnswers / @stCrs.NumberOfTests )</span>
+                                                            <span style="color:Black; font-weight:normal; font-size:small"> ( @stCrs.CorrectAnswers / @stCrs.NumberOfTests )</span>
                                                             </div>
-                                                            <div class="d-flex gap-1 juctity-content:center align-items:center">
-                                                                <button class="btn btn-link" style="border:none" title="Report Tests ( + answeres )" @onclick='() => BtnReviewStudentTestsSheet(stCrs.StudentCourseId, "studentcoursetests")'>
-                                                                <img src="/img/icoReport1.png" width="20" />
-                                                                </button>
+                                                            <div class="d-flex flex-nowrap align-items-center gap-1">
                                                             <MudCheckBox @bind-Value="stCrs.IsActive"
                                                                          Label="act"
                                                                          Dense="true"
-                                                                         Color="Color.Success"
+                                                                         Color="Color.Primary"
                                                                          Style="margin-right:10px;" />
                                                             <MudCheckBox @bind-Value="stCrs.Retry"
                                                                          Label="ret"
                                                                          Dense="true"
-                                                                         Color="Color.Success"
+                                                                         Color="Color.Primary"
                                                                          Style="margin-right:10px;" />
                                                             <MudCheckBox @bind-Value="stCrs.Review"
                                                                          Label="rev"
                                                                          Dense="true"
-                                                                         Color="Color.Success"
+                                                                         Color="Color.Primary"
                                                                          Style="margin-right:10px;" />
-                                                                <button class="btn btn-link" style="border:none;" title="Remove student from this Course" @onclick="() => BtnDeleteStudentCourse(stCrs.StudentCourseId)">
-                                                                <img src="/img/icoDelete1.png" width="22" />
-                                                                </button>
-                                                                <button class="btn btn-link" style="border:none;" title="Save Accesses" @onclick="() => BtnUpdateStudentCourseTags(stCrs)">
-                                                                <img src="/img/icoSave2.png" width="22" />
-                                                                </button>
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Save" Color="Color.Dark" Title="save changes (is active / can retry / can review)" OnClick="() => BtnUpdateStudentCourseTags(stCrs)" />
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Primary" Title="view student course sample tests" OnClick='() => BtnReviewStudentTestsSheet(stCrs.StudentCourseId, "studentcoursetests")' />
+                                                            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Dark" Title="delete student course sample tests" OnClick="() => BtnDeleteStudentCourse(stCrs.StudentCourseId)" />
                                                             </div>
                                                         <hr />
                                                         }
@@ -151,7 +145,7 @@ else
                             @* Student Exams *@
                             @if (student.StudentExams.Count > 0)
                                 {
-                                    <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:whitesmoke">
+                                    <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
                                         <TitleContent>
                                             <div class="d-flex">
                                             <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
@@ -160,76 +154,67 @@ else
                                         </TitleContent>
                                         <ChildContent>
                                             <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                                        @foreach (StudentExam exm in student.StudentExams)
-                                                            {
-                                                                <MudContainer Class="mt-2 px-0">
-                                                                    <MudCard Class="mx-0">
-                                                                        <MudCardContent Style="background-color:rgb(238,238,238);">
-                                                                            <table class="table table-borderless">
-                                                                                <tr style="align-content:center">
-                                                                                    <td style="color:indianred;font-weight:bold;">
-                                                                                    <span style="color:gray;font-weight:bold;padding:0px;">@exm.CourseName</span>
-                                                                                    <br /> @exm.ExamTitle
-                                                                                    <br /> <span style="color:black;font-weight:normal;padding:0px;">@PersianDate(exm.ExamDateTime)</span>
-                                                                                    <br />
-                                                                                    @if ((exm.StudentExamTags & 4) == 4)
-                                                                                        {
-                                                                                            <button class="btn btn-link" style="border:none" @onclick="() => BtnResetStudentExam(exm)">
-                                                                                            <img src="/img/icoClock2.png" width="24" />
-                                                                                            </button>
-                                                                                        }
-                                                                                    else if ((exm.StudentExamTags & 6) == 2)
-                                                                                        {
-                                                                                            <button class="btn btn-link" style="border:none" @onclick="() => BtnSetStudentExamAsFinished(exm)">
-                                                                                            <img src="/img/icoEditPen.png" width="24" />
-                                                                                            </button>
-                                                                                        }
-                                                                                    else if ((exm.StudentExamTags & 2) == 0)
-                                                                                        {
-                                                                                            <button class="btn btn-link" style="border:none" @onclick="() => BtnSetStudentExamAsFinished(exm)">
-                                                                                            <img src="/img/icoGo1.png" width="24" />
-                                                                                            </button>
-                                                                                        }
-                                                                                        <button class="btn btn-link" style="border:none" @onclick='() => BtnReviewStudentTestsSheet(exm.StudentExamId, "studentexamtests")'>
-                                                                                        <img src="/img/icoReport1.png" width="22" />
-                                                                                        </button>
-                                                                                        <button class="btn btn-link" style="border:none" @onclick="() => BtnDeleteStudentExam(exm.StudentExamId)">
-                                                                                        <img src="/img/icoDelete1.png" width="24" />
-                                                                                        </button>
-                                                                                        <button class="btn btn-link" style="border:none" @onclick="() => BtnUpdateStudentExam(exm)">
-                                                                                        <img src="/img/icoSave2.png" width="22" />
-                                                                                        </button>
-                                                                                    </td>
-                                                                                    <td style="width:140px">
-                                                                                    @if (exm.StudentExamTags >= 2)
-                                                                                        {
-                                                                                            <span style="text-align:left;padding:0px;">
-                                                                                            Tests: @exm.ExamNTests <span style="font-weight:bold;font-size:smaller">(@exm.ExamDuration m)</span><br /> <span style="color:indianred">Point: @exm.StudentExamPoint.ToString("F2") /20 </span>
-                                                                                            </span>
-                                                                                        }
-                                                                                    else if (exm.StudentExamTags == 1)
-                                                                                        {
-                                                                                            <span style="text-align:left;padding:0px;">
-                                                                                            Tests: @exm.ExamNTests <span style="font-weight:bold;font-size:smaller">(@exm.ExamDuration m)</span><br /> <span style="color:Green">satrted </span>
-                                                                                            </span>
-                                                                                        }
-                                                                                    else
-                                                                                        {
-                                                                                            <span style="text-align:left;padding:0px;">
-                                                                                            Tests: @exm.ExamNTests <span style="font-weight:bold;font-size:smaller">(@exm.ExamDuration m)</span><br /><span style="color:royalblue">new </span>
-                                                                                            </span>
-                                                                                        }
-                                                                                        <div style="margin:0; padding:0;">
-                                                                                        <MudCheckBox @bind-Value="exm.Active" Label="active" Color="Color.Dark" />
-                                                                                        <MudCheckBox @bind-Value="exm.Review" Label="review" Color="Color.Dark" />
-                                                                                        </div>
-                                                                                    </td>
-                                                                                </tr>
-                                                                            </table>
-                                                                        </MudCardContent>
-                                                                    </MudCard>
-                                                                </MudContainer>
-                                                            }
+                                            @foreach (StudentExam exm in student.StudentExams)
+                                                {
+                                                    <MudContainer Class="mt-2 px-0">
+                                                        <MudCard Class="mx-0">
+                                                            <MudCardContent Style="background-color:rgb(238,238,238);">
+                                                                <table class="table table-borderless">
+                                                                    <tr style="align-content:center">
+                                                                        <td style="color:indianred;font-weight:bold;">
+                                                                            <div style="color:indianred;font-weight:bold;padding:0px;">
+                                                                            @PersianDate(exm.ExamDateTime)
+                                                                            <span style="color:gray;font-size:small;font-weight:normal;padding:0px;">[ @exm.CourseName ]</span>
+                                                                            </div>
+                                                                        <div style="color:Royalblue;font-weight:normal;padding:0px;">@exm.ExamTitle</div>
+                                                                        @* cmd menu *@
+                                                                        @if ((exm.StudentExamTags & 4) == 4)
+                                                                            {
+                                                                            <MudIconButton Icon="@Icons.Material.Filled.ReplayCircleFilled" Color="Color.Dark" Title="exam has finished. click to re-activate exam sheet" OnClick="() => BtnResetStudentExam(exm)" />
+                                                                            }
+                                                                        else if ((exm.StudentExamTags & 6) == 2)
+                                                                            {
+                                                                            <MudIconButton Icon="@Icons.Material.Filled.PauseCircle" Color="Color.Warning" Title="exam is running. click to set the exam shit as terminated" OnClick="() => BtnSetStudentExamAsFinished(exm)" />
+                                                                            }
+                                                                        else if ((exm.StudentExamTags & 2) == 0)
+                                                                            {
+                                                                            <MudIconButton Icon="@Icons.Material.Filled.PlayCircle" Color="Color.Success" Title="exam is not started. click to set the exam shit as terminated" OnClick="() => BtnSetStudentExamAsFinished(exm)" />
+                                                                            }
+                                                                        <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Primary" Title="view student exam sheet" OnClick='() => BtnReviewStudentTestsSheet(exm.StudentExamId, "studentexamtests")' />
+                                                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Dark" Title="delete this exam sheet" OnClick="() => BtnDeleteStudentExam(exm.StudentExamId)" />
+                                                                        <MudIconButton Icon="@Icons.Material.Filled.Save" Color="Color.Dark" Title="save changes (is active / can review)" OnClick="() => BtnUpdateStudentExam(exm)" />
+
+                                                                        </td>
+                                                                        <td style="width:140px">
+                                                                        @if (exm.StudentExamTags >= 4)
+                                                                            {
+                                                                                <span style="text-align:left;padding:0px;">
+                                                                                Tests: @exm.ExamNTests <span style="font-weight:bold;font-size:smaller">(@exm.ExamDuration m)</span><br /> <span style="color:indianred">Point: @exm.StudentExamPoint.ToString("F2") /20 </span>
+                                                                                </span>
+                                                                            }
+                                                                        else if (exm.StudentExamTags == 2)
+                                                                            {
+                                                                                <span style="text-align:left;padding:0px;">
+                                                                                Tests: @exm.ExamNTests <span style="font-weight:bold;font-size:smaller">(@exm.ExamDuration m)</span><br /> <span style="color:Green">started </span>
+                                                                                </span>
+                                                                            }
+                                                                        else
+                                                                            {
+                                                                                <span style="text-align:left;padding:0px;">
+                                                                                Tests: @exm.ExamNTests <span style="font-weight:bold;font-size:smaller">(@exm.ExamDuration m)</span><br /><span style="color:royalblue">new </span>
+                                                                                </span>
+                                                                            }
+                                                                            <div class="d-flex" style="margin:0; padding:0;">
+                                                                            <MudCheckBox Dense="true" @bind-Value="exm.Active" Label="active" Color="Color.Dark" Style="margin-right: 10px" />
+                                                                            <MudCheckBox Dense="true" @bind-Value="exm.Review" Label="rev" Color="Color.Dark" />
+                                                                            </div>
+                                                                        </td>
+                                                                    </tr>
+                                                                </table>
+                                                            </MudCardContent>
+                                                        </MudCard>
+                                                    </MudContainer>
+                                                }
                                             </MudContainer>
                                         </ChildContent>
                                     </MudExpansionPanel>
