@@ -1,5 +1,4 @@
 ﻿using ClosedXML.Excel;
-using DocumentFormat.OpenXml.EMMA;
 using ExaminerS.Models;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -1838,7 +1837,7 @@ namespace ExaminerB.Service
                 }
             catch (Exception ex)
                 {
-                Console.WriteLine ($"Date conversion error \r\n {ex.ToString()}");
+                Console.WriteLine ($"Date conversion error \r\n {ex.ToString ()}");
                 return "-";
                 }
             }
