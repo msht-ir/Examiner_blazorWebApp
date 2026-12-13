@@ -69,7 +69,7 @@
                     </button>
                 </div>
             <hr />
-                @* DRAWER2 Calendar *@
+                @* DRAWER Calendar *@
                     <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
                         <TitleContent>
                             <div class="d-flex">
@@ -95,7 +95,6 @@
                         </ChildContent>
                     </MudExpansionPanel>
             }
-                @* DRAWER2 Calendar *@
             <EditForm Model="lstCourseExams" style="max-width:800px; margin: 0 auto;">
             @foreach (var exam in lstCourseExams)
                 {
@@ -104,11 +103,11 @@
                             <div class="d-flex">
                             @if ((exam.ExamTags & 1) == 1)
                                 {
-                                <MudIcon Icon="@Icons.Material.Outlined.AutoStories" Color="Color.Primary" class="mr-3"></MudIcon>
+                                <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary" class="mr-3"></MudIcon>
                                 }
                             else
                                 {
-                                <MudIcon Icon="@Icons.Material.Outlined.AutoStories" Color="Color.Dark" class="mr-3"></MudIcon>
+                                <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
                                 }
                             <MudText><span style="font-weight:normal;color:rgb(86,119,133);font-family:'Segoe UI'; font-size:smaller;">@PersianDate(exam.ExamDateTime)</span></MudText>
                             </div>
@@ -145,18 +144,6 @@
                                                     </button>
                                                 </td>
                                                 <td>
-                                                    <button style="border:none" class="btn btn-link" title="finish the exam and calc points خاتمه آزمون و محاسبه نمرات" @onclick="() => BtnSetExamAsFinishedForAllStudents(exam.ExamId)">
-                                                    <img class="pulse-hover" src="/img/icoClock2.png" width="22" />
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button style="border:none" class="btn btn-link" title="delete exam حذف آزمون" @onclick="() => BtnDeleteExam(exam)">
-                                                    <img class="pulse-hover" src="/img/icoDelete1.png" width="20" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>
                                                     <button style="border:none" class="btn btn-link" title="exam tests گزارش سوالات اين آزمون" @onclick="() => BtnReportExamTests(exam.ExamId)">
                                                     <img class="pulse-hover" src="/img/icoListT.png" width="32" />
                                                     </button>
@@ -166,14 +153,27 @@
                                                     <img class="pulse-hover" src="/img/icoFolderS.png" width="26" />
                                                     </button>
                                                 </td>
+                                            </tr>
+
+                                            <tr>
                                                 <td>
-                                                    <button style="border:none" class="btn btn-link" title="exam status and points گزارش وضعيت و نمرات آزمون" @onclick="() => BtnReportExamPoints(exam.ExamId)">
-                                                    <img class="pulse-hover" src="/img/icoListE.png" width="32" />
+                                                    <button style="border:none" class="btn btn-link" title="exam status وضعيت جلسه آزمون" @onclick="() => BtnReportExamPoints(exam.ExamId)">
+                                                    <img class="pulse-hover" src="/img/icoFolderE.png" width="26" />
                                                     </button>
                                                 </td>
                                                 <td>
                                                     <button class="btn btn-link pulse-hover" type="submit" @onclick="() => BtnReportPointsPlain(exam.ExamId)">
                                                     <img src="/img/icoListP.png" width="32" title="جدول نمرات دانشجويان" />
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="finish the exam and calc points خاتمه آزمون و محاسبه نمرات" @onclick="() => BtnSetExamAsFinishedForAllStudents(exam.ExamId)">
+                                                    <img class="pulse-hover" src="/img/icoClock2.png" width="22" />
+                                                    </button>
+                                                </td>
+                                                <td>
+                                                    <button style="border:none" class="btn btn-link" title="delete exam حذف آزمون" @onclick="() => BtnDeleteExam(exam)">
+                                                    <img class="pulse-hover" src="/img/icoDelete1.png" width="20" />
                                                     </button>
                                                 </td>
                                             </tr>

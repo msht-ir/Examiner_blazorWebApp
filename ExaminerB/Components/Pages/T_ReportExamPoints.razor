@@ -18,71 +18,74 @@ else
     //Page-Header
         <div style="text-align:center; padding:10px;">
         <h6 style="color:gray;">@course.CourseName</h6>
-        <h5 style="color:royalblue"><span style="color:darkgray;font-style:italic;">Exam </span>@exam.ExamTitle</h5>
+        <h6 style="color:royalblue"><span style="color:darkgray;font-style:italic;">Exam </span>@exam.ExamTitle</h6>
         <h6>@PersianDate(exam.ExamDateTime) <span style="font-size:small;color:indianred"> /@exam.ExamDuration min </span><span style="font-size:small;color:gray"> /students: @lstStudentsExams.Count</span></h6>
         </div>
     <hr />
         <div style="text-align:center">
             <button class="btn btn-link" type="submit" @onclick="BtnBack">
-            <img src="/img/icoBack3.png" width="40" />
+            <img src="/img/icoBack3.png" width="36" />
             </button>
             <button class="btn btn-link align-items-center" Title="refresh بروز رساني" @onclick="RefreshPageData">
-            <img src="/img/gifUserLogin.gif" width="36" />
+            <img src="/img/gifUserLogin.gif" width="32" />
             </button>
             <button class="btn btn-link align-items-center" Title="inject a message to exam session ارسال پيام به جلسه امتحان" @onclick="SendMessageToExamStudents">
-            <img src="/img/icoEnvelopSend.png" width="30" />
+            <img src="/img/icoEnvelopSend.png" width="26" />
             </button>
             <button class="btn btn-link align-items-center" Title="delete injected messages to exam session حذف پيام هاي ارسال شده به جلسه امتحان" @onclick="ClearMessagesInjectedToExamSession">
-            <img src="/img/icoEraser.png" width="30" />
+            <img src="/img/icoEraser.png" width="26" />
             </button>
             <button class="btn btn-link pulse-hover" type="submit" @onclick="BtnReportPointsPlain">
-            <img src="/img/icoListP.png" width="42" title="جدول نمرات دانشجويان" />
+            <img src="/img/icoListP.png" width="32" title="جدول نمرات دانشجويان" />
             </button>
         </div>
         <EditForm Model="lstStudentsExams" style="max-width:600px; margin: 0 auto;">
         @if (_cmd == "sendmessagetoexamstudents")
             {
-            <hr />
-            <h6 style="text-align:center;font-weight:bold; padding-bottom:10px;color:indianred">Send a short message ارسال پيام به جلسه امتحان</h6>
-                <div class="d-flex mb-3" style="max-width:600px; margin: 0 auto;">
-                <MudTextField ref="refNewExamTitle"
-                              @bind-Value="_txtNewExamSessionNote"
-                              Label=""
-                              Variant="Variant.Outlined"
-                              Margin="Margin.Dense"
-                              Autocomplete="off"
-                              Adornment="Adornment.End"
-                              AdornmentIcon="@Icons.Material.Filled.Send"
-                              OnAdornmentClick="BtnInjectMessageToExamSession"
-                              Style="font-family:tahoma;margin-left:20px;margin-right:20px;"
-                              Lines="2"
-                              Class="my-textfield" />
-                    <button class="btn btn-link" name="btnNewCourse" @onclick="BtnCancel">
-                    <img src="/img/icoCancel.png" width="20" />
-                    </button>
-                </div>
-            }
-        @if (_cmd == "listexamstudentsmessages")
-            {
-
-            }
-            @{
-            i = 0;
-            }
-        @foreach (var studentExam in lstStudentsExams)
-            {
-            i++;
                 <div class="container mt-2">
                     <div class="card">
                         <div class="card-body" style="background-color:whitesmoke">
-                            <div style="font-weight:bold;">
-                                <button class="btn btn-link" Title="student folder فولدر دانشجو" @onclick='() => BtnReportStudent(studentExam.StudentId)'>
-                                <img src="/img/icoFolderS.png" width="22" />
-                                </button>
-                            @i: @studentExam.StudentName - @studentExam.StudentNickname
+                        <h6 style="text-align:center;font-weight:normal; padding-bottom:10px;color:indianred">Send a short message ارسال پيام به جلسه امتحان</h6>
+                            <div class="d-flex mb-3" style="max-width:600px; margin: 0 auto;">
+                            <MudTextField ref="refNewExamTitle"
+                                          @bind-Value="_txtNewExamSessionNote"
+                                          Label=""
+                                          Variant="Variant.Text"
+                                          Margin="Margin.Dense"
+                                          Autocomplete="off"
+                                          Adornment="Adornment.End"
+                                          AdornmentIcon="@Icons.Material.Filled.InstallDesktop"
+                                          OnAdornmentClick="BtnInjectMessageToExamSession"
+                                          Style="font-family:tahoma;margin-left:20px;margin-right:20px;"
+                                          Lines="2"
+                                          Class="my-textfield" />
+                            <MudIconButton Icon="@Icons.Material.Filled.Cancel"
+                                           Color="Color.Dark"
+                                           Size="Size.Medium"
+                                           OnClick="@(() => BtnCancel())"
+                                           Title="exit" />
                             </div>
-                        @if (!(studentExam.DateTimeStart.ToString().Contains("1/1/1900")))
-                            {
+                        </div>
+                    </div>
+                </div>
+            }
+        @if (_cmd == "listexamstudentsmessages")
+            i = 0;
+            <hr />
+        @foreach (var studentExam in lstStudentsExams)
+            {
+            i++;
+            @if (!(studentExam.DateTimeStart.ToString().Contains("1/1/1900")))
+                {
+                    <div class="container mt-2">
+                        <div class="card">
+                            <div class="card-body" style="background-color:whitesmoke">
+                                <div style="font-weight:bold;">
+                                    <button class="btn btn-link" Title="student folder فولدر دانشجو" @onclick='() => BtnReportStudent(studentExam.StudentId)'>
+                                    <img src="/img/icoFolderS.png" width="22" />
+                                    </button>
+                                @i: @studentExam.StudentName - @studentExam.StudentNickname
+                                </div>
                             <hr style="color:burlywood" />
                                 <div style="font-weight:normal;">
                                 <span style="color:green">start: </span> <span style="font-size:small">@(studentExam.DateTimeStart.ToString().Contains("1/1/1900") ? " - " : @PersianDate(studentExam.DateTimeStart))</span> /
@@ -105,10 +108,21 @@ else
                                     <span style="color:darkgoldenrod">@(Math.Abs(studentExam.StudentExamPoint).ToString("F2"))</span> <span style="font-size:x-small;color:dimgray"> /20</span>
                                     }
                                 </div>
-                            }
+                            </div>
                         </div>
                     </div>
-                </div>
+                }
+            else
+                {
+                    <div class="container mt-2">
+                        <div style="font-weight:bold;">
+                            @* <button class="btn btn-link" Title="student folder فولدر دانشجو" @onclick='() => BtnReportStudent(studentExam.StudentId)'>
+                            <img src="/img/icoFolderS.png" width="22" />
+                            </button> *@
+                        @i: <span style="font-size:small;color:rgb(160,160,210);"> @studentExam.StudentName - @studentExam.StudentNickname </span>
+                        </div>
+                    </div>
+                }
             }
             <div style="text-align: center;">
                 <button class="btn btn-link" type="submit" @onclick="BtnBack">
@@ -277,6 +291,16 @@ else
                     Snackbar.Add($"  {_ts.Hours:D2} : {_ts.Minutes:D2} : {_ts.Seconds:D2} (to finish)", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
                     }
                 }
+            //exam session notes
+            List<Note> lstExamSessionNotes = await feService.Read_Notes(lstStudentsExams [0].StudentExamId, 17, 0);
+            foreach (Note _note in lstExamSessionNotes)
+                {
+                if (_note.ReferenceId == lstStudentsExams [0].StudentExamId)
+                    {
+                    Snackbar.Add($"msg: {_note.NoteText}", Severity.Info, opt => { opt.VisibleStateDuration = 2500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                    }
+                }
+
             }
         else
             {

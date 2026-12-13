@@ -897,18 +897,16 @@ else
         @* SECTION 2/2 ---- LIST STUDENTS RESULTS *@
         @if (lstStudents.Count > 0)
             {
-                <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:flex-start; margin-top:25px; width:100%;">
+                <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:flex-start; margin-top:25px; width:100%;max-width:860px">
                 @* max width below is: 880 = 860+20 *@
-                <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0" Style="flex:1 1 430px; min-width:0; max-width:100%;">
+                    <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0" Style="flex:1 1 430px; min-width:0; max-width:100%;">
                         <MudCard style="min-width:440px; width:100%; min-height:140px;">
                             <MudCardContent Style="background-color:rgba(249,249,249);">
-                            <h6 style="text-align:center;color:royalblue">List of students from a <span style="color:indianred;font-size:large">@appState.Message</span></h6>
-                            <hr style="color:indianred" />
                             @if (_cmd == "SendQuickMessageToSelectedStudents")
                                 {
                                     <MudCard style="min-width:400px; width:100%; min-height:140px;">
                                         <MudCardContent Style="background-color:rgba(242,242,242);">
-                                            <div class="d-flex gap-2" style="min-width:0; flex-wrap:wrap;margin-top:5px;">
+                                            <div class="d-flex gap-2" style="min-width:0; margin-top:5px;">
                                             <MudTextField T="string"
                                                           @ref="reftxtQuickMessage"
                                                           @bind-Value="strQuickMessage"
@@ -918,7 +916,7 @@ else
                                                           Adornment="Adornment.End"
                                                           AdornmentIcon="@Icons.Material.Filled.Edit"
                                                           Dense="true"
-                                                          Style="font-family:Tahoma;max-width:680px"
+                                                          Style="font-family:Tahoma;"
                                                           Class="my-textfield" />
                                             <MudIconButton Icon="@Icons.Material.Filled.Cancel"
                                                            Color="Color.Dark"
@@ -927,28 +925,69 @@ else
                                                            OnClick="BtnCancel"
                                                            Title="Cancel انصراف" />
                                             </div>
-                                            <div class="d-flex gap-2" style="min-width:0; flex-wrap:wrap;margin-top:5px;margin-bottom:15px">
+                                            <div class="d-flex gap-2 justify-content-center align-content-center" style="min-width:0; flex-wrap:wrap;margin-top:5px;margin-bottom:15px">
                                                 <MudCheckBox Label="feedback"
                                                          @bind-Value="requestFeedback"
                                                          Style="font-size:x-small;margin-top:10px;"
                                                          Color="Color.Primary">
                                                 </MudCheckBox>
-                                                <button @onclick="() => BtnSendQuickMessageToSelectedStudents()"
-                                                    style="margin-left:10px;margin-top:10px;"
-                                                    class="btn btn-link" Title=@((_help) ? "send selected messages to: selected students" : "")>
-                                                <img class="pulse-animation" src="/img/icoEnvelopSend.png" width="22" />
-                                                </button>
+                                            <MudIconButton OnClick="() => BtnSendQuickMessageToSelectedStudents()"
+                                                           Icon="@Icons.Material.Filled.ForwardToInbox"
+                                                           Title=@((_help) ? "send selected messages to: selected students" : "")
+                                                           Color="Color.Primary" />
+                                            </div>
+                                        </MudCardContent>
+                                    </MudCard>
+                                }
+                            @if (_cmd == "SendTodoNoteToSelectedStudents")
+                                {
+                                    <MudCard style="min-width:400px; width:100%; min-height:140px; margin-bottom:20px">
+                                        <MudCardContent Style="background-color:rgba(242,242,242);">
+                                        <h6 style="color: indianred;text-align: center;">add ToDo note for selected student(s)</h6>
+                                            <div class="d-flex gap-2 justify-content-center" style="min-width:0; margin-top:5px;">
+                                            <MudTextField T="string"
+                                                          @ref="reftxtTodoNote"
+                                                          @bind-Value="strStudentTodoNote"
+                                                          Immediate="true"
+                                                          Label="@($"{strStudentTodoNote.Length} / 4000")"
+                                                          Lines="5"
+                                                          Variant="Variant.Text"
+                                                          Margin="Margin.Dense" 0
+                                                          Dense="true"
+                                                          Style=@($"width:100%;direction:{(_IsRtl ? "rtl" : "ltr")};font-size:13px;font-family:{(_IsRtl ? "'Segoe UI'" : "'Courier New', Courier, monospace")};color:black;")
+                                                          Class="my-textfield" />
+                                            </div>
+                                            <div class="d-flex gap-4 justify-content-left align-content-center align-items-center" style="min-width:0; margin-top:5px;">
+                                                <MudCheckBox @bind-Value="_IsRtl"
+                                                         Label="right to left"
+                                                         Color="Color.Primary">
+                                                </MudCheckBox>
+                                            <MudIconButton Icon="@Icons.Material.Filled.PlaylistAdd"
+                                                           Color="Color.Primary"
+                                                           Size="Size.Medium"
+                                                           Style="margin-top:10px;"
+                                                           OnClick="() => BtnSendTodoNoteToSelectedStudents()"
+                                                           Title="ToDo note for selected student(s) ايجاد يادداشت جديد براي دانشجويان انتخاب شده" />
+                                            <MudIconButton Icon="@Icons.Material.Filled.Cancel"
+                                                           Color="Color.Dark"
+                                                           Size="Size.Medium"
+                                                           Style="margin-top:10px;"
+                                                           OnClick="BtnCancel"
+                                                           Title="Cancel انصراف" />
                                             </div>
                                         </MudCardContent>
                                     </MudCard>
                                 }
                             else
                                 {
+                                <h6 style="text-align:center;color:royalblue">List of students from a <span style="color:indianred;font-size:large">@appState.Message</span></h6>
+                                <hr style="color:indianred" />
                                     <div class="d-flex gap-2" style="min-width:0; flex-wrap:wrap;margin-top:25px;margin-bottom:5px">
                                         <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
                                         <MudFabMenuItem Title="Select all انتخاب همه" StartIcon="@Icons.Material.Filled.DoneAll" Color="Color.Primary" OnClick="BtnSelectAllStudents" />
                                         <MudFabMenuItem Title="Invert Selection انتخاب ها برعکس شود" StartIcon="@Icons.Material.Filled.Rule" Color="Color.Warning" OnClick="BtnInvertSelection" />
-                                        <MudFabMenuItem Title="list of notes for selected students گزارش يادداشت هاي داشجويان انتخاب شده" StartIcon="@Icons.Material.Filled.MenuBook" Color="Color.Secondary" OnClick="BtnReportStudentsNotesOfSelectedStudentsAsPdf" />
+                                        <MudFabMenuItem Title="list of notes for selected students گزارش يادداشت هاي داشجويان انتخاب شده" StartIcon="@Icons.Material.Filled.ContentPasteSearch" Color="Color.Secondary" OnClick="BtnReportStudentsNotesOfSelectedStudentsAsPdf" />
+                                        <MudFabMenuItem Title="send a todo note to selected students ارسال يادداشت انجام کارها به داشجويان انتخاب شده" StartIcon="@Icons.Material.Filled.EditCalendar" Color="Color.Warning" OnClick="BtnNewStudentTodoNote" />
                                         <MudFabMenuItem Title="send a quick message to selected students ارسال پيام سريع و کوتاه به داشجويان انتخاب شده" StartIcon="@Icons.Material.Filled.ForwardToInbox" Color="Color.Primary" OnClick="BtnNewQuickMessage" />
                                         </MudFabMenu>
                                     </div>
@@ -1048,6 +1087,7 @@ else
     private MudTextField<string> refNewPass;
     private MudTextField<string> reftxtSearch;
     private MudTextField<string> reftxtQuickMessage;
+    private MudTextField<string> reftxtTodoNote;
     private MudNumericField<int> txtPageNumber;
     private MudTextField<string> reftxtNewGroup;
     private MudTextField<string> reftxtNewMessageTitle;
@@ -1055,6 +1095,8 @@ else
     string txtNewStudentName = "";
     string strSearch = "";
     string strQuickMessage = "";
+    string strStudentTodoNote = "";
+    bool _IsRtl = false;
     int intPageNumber = 0;
     private MudSelect<string> refWorksheets;
     private MudSelect<int> refGroups;
@@ -1373,6 +1415,65 @@ else
             {
             Snackbar.Add($"large message ({message.MessageBody.Length}), max: 120 (for quick message)", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             }
+        }
+    private async Task BtnNewStudentTodoNote ()
+        {
+        strQuickMessage = "";
+        _cmd = "SendTodoNoteToSelectedStudents";
+        StateHasChanged();
+        }
+    private async Task BtnSendTodoNoteToSelectedStudents ()
+        {
+        //0 guard against empty message & zero students selected
+        if (strStudentTodoNote.Trim().Length == 0)
+            {
+            Snackbar.Add($"empty message!", Severity.Warning);
+            return;
+            }
+        int _countS = 0;
+        foreach (User student in lstStudents)
+            {
+            if (student.IsSelected)
+                {
+                _countS++;
+                }
+            }
+        if (_countS == 0)
+            {
+            Snackbar.Add($"select some students", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            return;
+            }
+        if (strStudentTodoNote.Length < 4000)
+            {
+            //create note
+            //ReferenceTypes 1:quicknote(s) 2:SectNote(s) 11:quicknote(t) 12:SectNote(t) 13:StudentNote(t) 14:GroupNote(t) 15:CourseNote(t) 16:ExamNote(t) 17:StudentExamNote(t)
+            Note note = new Note();
+            DateTime? _date = DateTime.Now;
+            TimeSpan? _time = DateTime.Now.TimeOfDay;
+            DateTime _dt1 = _date.Value.Date + _time.Value;
+            note.NoteText = strStudentTodoNote;
+            note.NoteDateTime = _dt1.ToUniversalTime();   //convert time to utc
+            note.NoteDueDateTime = _dt1.ToUniversalTime();
+            note.NoteTags = _IsRtl ? 3 : 2; //tags 1:rtl 2:Todo
+            //send to selected students
+            foreach (User student in lstStudents)
+                {
+                if (student.IsSelected)
+                    {
+                    note.ReferenceType = 1;
+                    note.CreatorId = student.UserId; //Convert.ToInt32(appState.UserId);
+                    note.ReferenceId = student.UserId;
+                    //send
+                    int result = await feService.Create_Note(note);
+                    }
+                }
+            Snackbar.Add($"Done!", Severity.Success, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            }
+        else
+            {
+            Snackbar.Add($"large note!", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            }
+        _cmd = "";
         }
     public void BtnGotoPageReportMessages (User student)
         {

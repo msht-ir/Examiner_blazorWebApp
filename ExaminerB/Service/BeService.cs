@@ -2118,6 +2118,7 @@ namespace ExaminerB.Services2Backend
             using SqlConnection cnn = new (connString);
             await cnn.OpenAsync ();
             using SqlCommand cmd = new SqlCommand (sql, cnn);
+            cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue ("@testid", testOption.TestId);
             cmd.Parameters.AddWithValue ("@testoptiontitle", testOption.TestOptionTitle);
             cmd.Parameters.AddWithValue ("@testoptiontags", testOption.TestOptionTags);
