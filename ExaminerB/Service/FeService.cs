@@ -1728,9 +1728,9 @@ namespace ExaminerB.Service
                 }
             }
 
-        public async Task<List<Note>> Read_DueNotes (int userId, int nDays)
+        public async Task<List<Note>> Read_DueNotes (int userId, int userTags)
             {
-            var response = await _http.PostAsJsonAsync ($"api/Read_DueNotes?nDays={nDays}", userId);
+            var response = await _http.PostAsJsonAsync ($"api/Read_DueNotes?userTags={userTags}", userId);
             if (response.IsSuccessStatusCode)
                 {
                 List<Note>? lstDueNotes = await response.Content.ReadFromJsonAsync<List<Note>> ();

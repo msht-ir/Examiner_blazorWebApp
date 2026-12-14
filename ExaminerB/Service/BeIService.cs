@@ -292,7 +292,7 @@ namespace ExaminerB.Services2Backend
 
         Task<int> Create_NoteAsync (Note note);
         Task<List<Note>> Read_NotesAsync (int referenceId, int referenceType, int teacherId);
-        Task<List<Note>> Read_DueNotesAsync (int userId, int nDays);
+        Task<List<Note>> Read_DueNotesAsync (int userId, int userTags);
         Task<List<Note>> Read_NotesBySearchKeyAsync (string searchKey, int referenceId, int mode);
         Task<List<User>> Read_StudentsNotesAsync (List<int> lstStudentsIds, int teacherId);
         Task<Note> Read_NoteAsync (int referenceId);

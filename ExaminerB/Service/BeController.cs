@@ -1258,9 +1258,9 @@ namespace ExaminerB.Backend
             }
 
         [HttpPost ("Read_DueNotes")]
-        public async Task<ActionResult<List<Note>>> Read_DueNotes ([FromBody] int userid, [FromQuery] int nDays)
+        public async Task<ActionResult<List<Note>>> Read_DueNotes ([FromBody] int userid, [FromQuery] int userTags)
             {
-            var result = await _BeService.Read_DueNotesAsync (userid, nDays);
+            var result = await _BeService.Read_DueNotesAsync (userid, userTags);
             return Ok (result);
             }
 

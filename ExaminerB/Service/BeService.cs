@@ -4351,7 +4351,7 @@ namespace ExaminerB.Services2Backend
             return lstNotes;
             }
 
-        public async Task<List<Note>> Read_DueNotesAsync (int userId, int nDays)
+        public async Task<List<Note>> Read_DueNotesAsync (int userId, int userTags)
             {
             //ReferenceTypes 1:quicknote(s) 2:SectNote(s) 11:quicknote(t) 12:SectNote(t) 13:StudentNote(t) 14:GroupNote(t) 15:CourseNote(t) 16:ExamNote(t) 17:StudentExamNote(t)
             string sql = "dbo.sp_ReadNotesDue";
@@ -4362,7 +4362,7 @@ namespace ExaminerB.Services2Backend
             SqlCommand cmd = new SqlCommand (sql, cnn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue ("@creatorid", userId);
-            cmd.Parameters.AddWithValue ("@days", nDays);
+            cmd.Parameters.AddWithValue ("@usertags", userTags);
             SqlDataReader reader = await cmd.ExecuteReaderAsync ();
             lstDueNotes.Clear ();
             while (await reader.ReadAsync ())

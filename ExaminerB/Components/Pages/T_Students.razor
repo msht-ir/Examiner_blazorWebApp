@@ -957,7 +957,25 @@ else
                                                           Style=@($"width:100%;direction:{(_IsRtl ? "rtl" : "ltr")};font-size:13px;font-family:{(_IsRtl ? "'Segoe UI'" : "'Courier New', Courier, monospace")};color:black;")
                                                           Class="my-textfield" />
                                             </div>
+                                        <hr style="color:red;" />
                                             <div class="d-flex gap-4 justify-content-left align-content-center align-items-center" style="min-width:0; margin-top:5px;">
+                                            <MudDatePicker Label="due date"
+                                                           @bind-Date="_dueDate"
+                                                           Culture="@_persianCulture"
+                                                           DateFormat="yyyy-MM-dd"
+                                                           Variant="Variant.Text"
+                                                           Elevation="12"
+                                                           Margin="Margin.Dense"
+                                                           Modal="true" />
+                                            <MudTimePicker Label="due time"
+                                                           @bind-Time="_dueTime"
+                                                           TimeFormat="HH:mm"
+                                                           Variant="Variant.Text"
+                                                           PickerVariant="PickerVariant.Dialog"
+                                                           Dense="true" />
+                                            </div>
+                                            <div class="d-flex gap-4 justify-content-left align-content-center align-items-center" style="min-width:0; margin-top:5px;">
+
                                                 <MudCheckBox @bind-Value="_IsRtl"
                                                          Label="right to left"
                                                          Color="Color.Primary">
@@ -1131,6 +1149,16 @@ else
     public bool _hasFetched = false;
     public bool requestFeedback { get; set; } = false;
     private bool showActiveMessages = false;
+
+    private CultureInfo _persianCulture = new CultureInfo("fa-IR");
+    private DateTime? _date = DateTime.Now;
+    private DateTime? _dueDate = DateTime.Now;
+    private TimeSpan? _time = DateTime.Now.TimeOfDay;
+    private TimeSpan? _dueTime = DateTime.Now.TimeOfDay;
+    int _PersianYear = 0;
+    int _PersianMonth = 0;
+    int _PersianDay = 0;
+
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
         {
@@ -1443,17 +1471,16 @@ else
             Snackbar.Add($"select some students", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             return;
             }
-        if (strStudentTodoNote.Length < 4000)
+        //create note
+        if ((strStudentTodoNote.Length <= 3995) && (strStudentTodoNote.Trim() != ""))
             {
-            //create note
             //ReferenceTypes 1:quicknote(s) 2:SectNote(s) 11:quicknote(t) 12:SectNote(t) 13:StudentNote(t) 14:GroupNote(t) 15:CourseNote(t) 16:ExamNote(t) 17:StudentExamNote(t)
             Note note = new Note();
-            DateTime? _date = DateTime.Now;
-            TimeSpan? _time = DateTime.Now.TimeOfDay;
+            note.NoteText = "...\r\n" + strStudentTodoNote;
             DateTime _dt1 = _date.Value.Date + _time.Value;
-            note.NoteText = strStudentTodoNote;
+            DateTime _dt2 = _dueDate.Value.Date + _dueTime.Value;
             note.NoteDateTime = _dt1.ToUniversalTime();   //convert time to utc
-            note.NoteDueDateTime = _dt1.ToUniversalTime();
+            note.NoteDueDateTime = _dt2.ToUniversalTime();
             note.NoteTags = _IsRtl ? 3 : 2; //tags 1:rtl 2:Todo
             //send to selected students
             foreach (User student in lstStudents)
@@ -1467,11 +1494,18 @@ else
                     int result = await feService.Create_Note(note);
                     }
                 }
+
+            //teacher's carbonCopy
+            note.NoteText = "...\r\n" + strStudentTodoNote;
+            note.ReferenceType = 11;
+            note.CreatorId = user.UserId; //Convert.ToInt32(appState.UserId);
+            note.ReferenceId = user.UserId;
+            int result2 = await feService.Create_Note(note);
             Snackbar.Add($"Done!", Severity.Success, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             }
         else
             {
-            Snackbar.Add($"large note!", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            Snackbar.Add($"check note text!", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
             }
         _cmd = "";
         }
@@ -2473,6 +2507,10 @@ else
             Snackbar.Add($"{itemx}", Severity.Info);
             }
         }
+    public async Task BtnCreateTodoNote ()
+        {
+        }
+
     //Persian Calendar
     public string ToPersianDate (string? dt)
         {
