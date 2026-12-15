@@ -49,7 +49,7 @@
                                                   Lines="18"
                                                   AutoResize="true"
                                                   Style=@($"width:100%;direction:{(note.IsRtl ? "rtl" : "ltr")};font-size:13px;font-family:{(note.IsRtl ? "'Segoe UI'" : "'Courier New', Courier, monospace")};color:black;") />
-                                            <div class="d-flex gap-4 justify-content-center" style="text-align:center;">
+                                        <div class="d-flex gap-4 justify-content-center" style="text-align:center;">
                                             <MudCheckBox @bind-Value="note.IsTodo"
                                                      Label="reminder"
                                                      Color="Color.Secondary"
@@ -113,10 +113,17 @@
                                                 </MudButton>
                                                 <MudButton Variant="Variant.Outlined"
                                                        Size="Size.Small"
-                                                       Color="Color.Secondary"
+                                                       Color="Color.Dark"
                                                        StartIcon="@Icons.Material.Filled.Cancel"
                                                        @onclick="BtnCancel">
                                                 Cancel
+                                                </MudButton>
+                                                <MudButton Variant="Variant.Outlined"
+                                                       Size="Size.Small"
+                                                       Color="Color.Secondary"
+                                                       StartIcon="@Icons.Material.Filled.Delete"
+                                                       @onclick="BtnDelete">
+                                                Delete
                                                 </MudButton>
                                             </div>
                                         }
@@ -242,7 +249,7 @@
             DateTime _dt1 = _date.Value.Date + _time.Value;
             DateTime _dt2 = _dueDate.Value.Date + _dueTime.Value;
             note.NoteDateTime = _dt1.ToUniversalTime();   //convert time to utc
-            note.NoteDueDateTime = (note.IsTodo) ? _dt2.ToUniversalTime () : null;
+            note.NoteDueDateTime = (note.IsTodo) ? _dt2.ToUniversalTime() : null;
             // _hasFetched = false;
             int result = await feService.Create_Note(note);
             if (result > 0)
@@ -299,9 +306,31 @@
             }
         }
     //calendar
-    public void BtnCancel ()
+    public async Task BtnCancel ()
         {
         appState.SetCmd("");
-        Close();
+        await Close();
+        }
+    public async Task BtnDelete ()
+        {
+        note.NoteId = Convert.ToInt32(appState.SelectedNoteId);
+        appState.SetClps("SN");
+        var message = new MarkupString($"<hr><span style='color:indianred'>Delete</span> note? Are you sure?<br><br> <div style='text-align:center'><img src='/img/icoDelete1.png' width='40'/></div><br><hr>");
+        bool? confirmResult = await DialogService.ShowMessageBoxAsync(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+        if (confirmResult == true)
+            {
+            bool result = await feService.Delete_Note(note.NoteId);
+            if (result)
+                {
+                Snackbar.Add($"deleted", Severity.Warning, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                appState.SetCmd("");
+                StateHasChanged();
+                await Close();
+                }
+            else
+                {
+                Snackbar.Add($"failed to delete note", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                }
+            }
         }
     }
