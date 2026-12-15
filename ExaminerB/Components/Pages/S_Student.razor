@@ -40,40 +40,60 @@
         {
             <div class="accordion" id="accordionStudent" style="max-width:500px; margin: 0 auto;">
             <hr style="color:red" />
-            @* --- STUDENT COURSES *@
-                <div class="accordion-item mb-1">
-                    <h4 class="accordion-header">
-                        <button class="accordion-button @(appState.Cmd == "ShowCourseFolders" ? "" : "collapsed")"
-                            type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#CollapseId2"
-                            aria-expanded="false"
-                            aria-controls="CollapseId2" style="background-color:WhiteSmoke">
-                            <h5>
-                            <img class="pulse-hover" src="/img/icoCourse.png" width="24" style="margin-right:10px;" title="درس ها" />
-                            <span style="color:rgb(82, 109, 117)">courses</span> <span style="font-weight:bold;font-size:x-small;color:forestgreen">( @lstStudentCourses.Count )</span>
-                            </h5>
-                        </button>
-                    </h4>
-                @if (appState.Clps == "C")
-                    {
-                    _clps = "collapse show";
-                    }
-                else
-                    {
-                    _clps = "collapse";
-                    }
-                    <div id="CollapseId2" class="accordion-collapse @_clps" data-bs-parent="#accordionStudent">
-                        <div class="accordion-body" style="background-color:white">
-                            <div style="text-align:center">
-                                <button class="btn btn-link align-items-center" Title=@((_help) ? "refresh courses بروز رساني درس ها" : "") @onclick="ReadCourseList">
-                                <img src="/img/gifUserLogin.gif" width="30" />
-                                </button>
-                            </div>
-                            <div id="T2">
-                            @foreach (StudentCourse studentCourse in lstStudentCourses)
+            @* @if (appState.Clps == "CH") *@
+            @* --- 1/9 Calendar *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        @* SE_Tags 1:active 2:started 4:finished 8:review *@
+                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <MudCalendar T="ColoredCalendarItem"
+                                 Items="@calendarEvents"
+                                 Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay"
+                                 CellRangeSelected="OnCalendarCellSelected">
+                            <CellTemplate>
+                                <div class="d-flex flex-column align-center">
+                                    <MudTooltip Text="@context.Text" Placement="Placement.Top">
+                                        <MudChip T="string"
+                                             Size="Size.Small"
+                                             Color="@context.ItemColor"
+                                        @* OnClick="@(() => BtnCalendarItemClicked(context))" *@
+                                             ondblclick="@(() => BtnCalendarItemDblClicked(context))"
+                                             Label="true">
+                                        @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
+                                        </MudChip>
+                                    </MudTooltip>
+                                </div>
+                            </CellTemplate>
+                        </MudCalendar>
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* --- 2/9 COURSES *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        <MudIcon Icon="@Icons.Material.Filled.ImportContacts" Color="@(appState.Clps == "C" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> courses <span style="font-size:x-small;color:indianred;">( @lstStudentCourses.Count() )</span> </span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <div style="text-align:center; background-color:rgb(254,254,254);">
+                            <button class="btn btn-link align-items-center" Title=@((_help) ? "refresh courses بروز رساني درس ها" : "") @onclick="ReadCourseList">
+                            <img src="/img/gifUserLogin.gif" width="30" />
+                            </button>
+                        </div>
+                        <div id="T1">
+                        @foreach (StudentCourse studentCourse in lstStudentCourses)
                                 {
-                                    <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:whitesmoke">
+                                    <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:rgb(254,254,254)">
                                         <TitleContent>
                                             <div class="d-flex">
                                             @if (studentCourse.StudentCourseId == Convert.ToInt32(appState.StudentCourseId))
@@ -96,209 +116,182 @@
                                             }
                                             <div style="color:black;font-weight:bold;">
                                             <span style="font-size:small;font-weight:bold;color:royalblue">@strRunningPoint</span>
-                                            </div>
-                                            <div style="text-align:left">
-                                            <MudIconButton Icon="@Icons.Material.Filled.AutoFixHigh"
-                                                           Color="Color.Dark"
-                                                           Title=@((_help) ? "get a random Test from course" + studentCourse.CourseName : "")
-                                                           OnClick="() => BtnTakeATest(studentCourse.StudentCourseId)" />
-                                            @if ((studentCourse.StudentCourseTags & 5) == 5)
-                                                {
-                                                <MudIconButton Icon="@Icons.Material.Filled.PlaylistAddCheck"
-                                                               Color="Color.Primary"
-                                                               Title=@((_help) ? "report " + studentCourse.StudentNickname + " tests answered in course: " + studentCourse.CourseName : "")
-                                                               OnClick="() => BtnReportStudentCourseTests(studentCourse.StudentCourseId, studentCourse.CourseName)" />
-                                                }
-                                            @if ((studentCourse.StudentCourseTags & 3) == 3)
-                                                {
-                                                <MudIconButton Icon="@Icons.Material.Filled.Restore"
-                                                               Color="Color.Primary"
-                                                               Title=@((_help) ? "try correct your answers in course: " + studentCourse.CourseName : "")
-                                                               OnClick="() => BtnTryToCorrect(studentCourse.StudentCourseId)" />
-                                                }
-                                            @if ((studentCourse.StudentCourseTags & 3) == 3)
-                                                {
-                                                <MudIconButton Icon="@Icons.Material.Filled.FilterAlt"
-                                                               Color="Color.Warning"
-                                                               Title=@((_help) ? "keep tests you have answered incorrectly" : "")
-                                                               OnClick='async () => await BtnFilterStudentCourseTests(studentCourse, "filter")' />
-                                                <MudIconButton Icon="@Icons.Material.Filled.PlaylistRemove"
-                                                               Color="Color.Secondary"
-                                                               Title=@((_help) ? "clear your sheet" : "")
-                                                               OnClick='async () => await BtnFilterStudentCourseTests(studentCourse, "wipeout")' />
-                                                <MudIconButton Icon="@Icons.Material.Filled.Link"
-                                                               Color="Color.Primary"
-                                                               Title=@((_help) ? "show links for " + studentCourse.CourseName + " folder(s) online" : "")
-                                                               OnClick='async () => await BtnShowCourseFolders(studentCourse)' />
-                                                }
-                                            </div>
-                                        @* CourseFolders *@
-                                        @if ((appState.Cmd == "ShowCourseFolders") & (studentCourse.CourseId == appState.CourseId))
-                                            {
-                                            if ((lstCourseFolders.Count > 0))
-                                                {
-                                                @* <hr style="color:indianred" /> *@
-                                                <h6 style="padding-left:10px;font-size:small;">Links: </h6>
-                                                @foreach (CourseFolder cf in lstCourseFolders)
+                                                <div style="text-align:left">
+                                                <MudIconButton Icon="@Icons.Material.Filled.AutoFixHigh"
+                                                               Color="Color.Dark"
+                                                               Title=@((_help) ? "get a random Test from course" + studentCourse.CourseName : "")
+                                                               OnClick="() => BtnTakeATest(studentCourse.StudentCourseId)" />
+                                                @if ((studentCourse.StudentCourseTags & 5) == 5)
                                                     {
-                                                        <div style="color:indianred;font-size:small;padding-left:15px;">
-                                                        <a href="@cf.CourseFolderUrl" target="_blank" style="color:indianred;text-decoration:none;">@cf.CourseFolderTitle</a>
-                                                        </div>
+                                                    <MudIconButton Icon="@Icons.Material.Filled.PlaylistAddCheck"
+                                                                   Color="Color.Primary"
+                                                                   Title=@((_help) ? "report " + studentCourse.StudentNickname + " tests answered in course: " + studentCourse.CourseName : "")
+                                                                   OnClick="() => BtnReportStudentCourseTests(studentCourse.StudentCourseId, studentCourse.CourseName)" />
                                                     }
-                                                }
-                                            }
+                                                @if ((studentCourse.StudentCourseTags & 3) == 3)
+                                                    {
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Restore"
+                                                                   Color="Color.Primary"
+                                                                   Title=@((_help) ? "try correct your answers in course: " + studentCourse.CourseName : "")
+                                                                   OnClick="() => BtnTryToCorrect(studentCourse.StudentCourseId)" />
+                                                    }
+                                                @if ((studentCourse.StudentCourseTags & 3) == 3)
+                                                    {
+                                                    <MudIconButton Icon="@Icons.Material.Filled.FilterAlt"
+                                                                   Color="Color.Warning"
+                                                                   Title=@((_help) ? "keep tests you have answered incorrectly" : "")
+                                                                   OnClick='async () => await BtnFilterStudentCourseTests(studentCourse, "filter")' />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.PlaylistRemove"
+                                                                   Color="Color.Secondary"
+                                                                   Title=@((_help) ? "clear your sheet" : "")
+                                                                   OnClick='async () => await BtnFilterStudentCourseTests(studentCourse, "wipeout")' />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.Link"
+                                                                   Color="Color.Primary"
+                                                                   Title=@((_help) ? "show links for " + studentCourse.CourseName + " folder(s) online" : "")
+                                                                   OnClick='async () => await BtnShowCourseFolders(studentCourse)' />
+                                                    }
+                                                @* CourseFolders *@
+                                                @if ((appState.Cmd == "ShowCourseFolders") & (studentCourse.CourseId == appState.CourseId))
+                                                    {
+                                                    if ((lstCourseFolders.Count > 0))
+                                                        {
+                                                        @* <hr style="color:indianred" /> *@
+                                                        <h6 style="padding-left:10px;font-size:small;">Links: </h6>
+                                                        @foreach (CourseFolder cf in lstCourseFolders)
+                                                            {
+                                                                <div style="color:indianred;font-size:small;padding-left:15px;">
+                                                                <a href="@cf.CourseFolderUrl" target="_blank" style="color:indianred;text-decoration:none;">@cf.CourseFolderTitle</a>
+                                                                </div>
+                                                            }
+                                                        }
+                                                    }
+                                                <hr />
+                                                </div>
+                                            </div>
                                         </ChildContent>
                                     </MudExpansionPanel>
                                 }
-                            </div>
                         </div>
-                    </div>
-                </div>
-            @* --- STUDENT EXAMS *@
-                <div class="accordion-item mb-1">
-                    <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#CollapseId1"
-                            aria-expanded="false"
-                            aria-controls="CollapseId1" style="background-color:whitesmoke">
-                            <h5>
-                            <img class="pulse-hover" src="/img/icoEditPen.png" width="22" style="margin-right:10px;" title="آزمون ها" />
-                            <span style="color:rgb(82, 109, 117)">exams </span><span style="font-weight:bold;font-size:x-small;color:forestgreen">( @lstStudentExams.Count )</span>
-                            </h5>
-                        </button>
-                    </h4>
-                @if (appState.Clps == "E")
-                    {
-                    _clps = "collapse show";
-                    }
-                else
-                    {
-                    _clps = "collapse";
-                    }
-                    <div id="CollapseId1" class="accordion-collapse @_clps" data-bs-parent="#accordionStudent">
-                        <div class="accordion-body" style="background-color:white">
-                            <div style="text-align:center">
-                                <button class="btn btn-link align-items-center" Title=@((_help) ? "refresh exams بروز رساني آزمون ها" : "") @onclick="ReadExamList">
-                                <img src="/img/gifUserLogin.gif" width="30" />
-                                </button>
-                            </div>
-                            <div id="T1">
-                                <table class="table table-borderless">
-                                @foreach (StudentExam studentExam in lstStudentExams)
-                                    {
-                                        <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:whitesmoke">
-                                            <TitleContent>
-                                                <div class="d-flex">
-                                                @* SE_Tags 1:active 2:started 4:finished 8:review *@
-                                                @if ((studentExam.StudentExamTags & 4) == 4)
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* --- 3/9 EXAMS *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="@(appState.Clps == "E" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> exams <span style="font-size:x-small;color:indianred;">( @lstStudentExams.Count() )</span> </span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <div style="text-align:center; background-color:rgb(254,254,254);">
+                            <button class="btn btn-link align-items-center" Title=@((_help) ? "refresh exams بروز رساني آزمون ها" : "") @onclick="ReadExamList">
+                            <img src="/img/gifUserLogin.gif" width="30" />
+                            </button>
+                        </div>
+                        <div id="T1">
+                            <table class="table table-borderless">
+                            @foreach (StudentExam studentExam in lstStudentExams)
+                                {
+                                    <MudExpansionPanel MaxHeight="550" Expanded="false" Style="background-color:rgb(254,254,254)">
+                                        <TitleContent>
+                                            <div class="d-flex">
+                                            @* SE_Tags 1:active 2:started 4:finished 8:review *@
+                                            @if ((studentExam.StudentExamTags & 4) == 4)
+                                                {
+                                                <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
+                                                }
+                                            else if ((studentExam.StudentExamTags & 2) == 2)
+                                                {
+                                                <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Warning" class="mr-3"></MudIcon>
+                                                }
+                                            else
+                                                {
+                                                <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary" class="mr-3"></MudIcon>
+                                                }
+                                                <MudText>
+                                                <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;">@PersianDate(studentExam.ExamDateTime)</span>
+                                                <span style="color: indianred; font-size:x-small"> [ @studentExam.CourseName ]</span>
+                                                </MudText>
+                                            </div>
+                                        </TitleContent>
+                                        <ChildContent>
+                                            <MudGrid>
+                                            <!-- Left column -->
+                                                <MudItem xs="8">
+                                                @* SE_Tags 1:active 2:started 4:finished 8:review? *@
+                                                @if ((studentExam.StudentExamTags & 5) == 1)
                                                     {
-                                                    <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
-                                                    }
-                                                else if ((studentExam.StudentExamTags & 2) == 2)
-                                                    {
-                                                    <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Warning" class="mr-3"></MudIcon>
+                                                        <div style="color:black; font-weight:normal;">
+                                                        <div><span style="font-size:smaller">[@studentExam.CourseName]</span></div>
+                                                        <div><span style="color:royalblue; font-weight:normal;">@studentExam.ExamTitle</span></div>
+                                                        </div>
                                                     }
                                                 else
                                                     {
-                                                    <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary" class="mr-3"></MudIcon>
+                                                        <div style="color:black; font-weight:normal;">
+                                                        <div><span style="font-size:smaller">[@studentExam.CourseName]</span></div>
+                                                        <div><span style="color:dimgray; font-weight:normal;">@studentExam.ExamTitle</span></div>
+                                                        </div>
                                                     }
-                                                    <MudText>
-                                                    <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;">@PersianDate(studentExam.ExamDateTime)</span>
-                                                    <span style="color: indianred; font-size:x-small"> [ @studentExam.CourseName ]</span>
-                                                    </MudText>
-                                                </div>
-                                            </TitleContent>
-                                            <ChildContent>
-                                                <MudGrid>
-                                                <!-- Left column -->
-                                                    <MudItem xs="8">
-                                                    @* SE_Tags 1:active 2:started 4:finished 8:review? *@
-                                                    @if ((studentExam.StudentExamTags & 5) == 1)
-                                                        {
-                                                            <div style="color:black; font-weight:normal;">
-                                                            <div><span style="font-size:smaller">[@studentExam.CourseName]</span></div>
-                                                            <div><span style="color:royalblue; font-weight:normal;">@studentExam.ExamTitle</span></div>
-                                                            </div>
-                                                        }
-                                                    else
-                                                        {
-                                                            <div style="color:black; font-weight:normal;">
-                                                            <div><span style="font-size:smaller">[@studentExam.CourseName]</span></div>
-                                                            <div><span style="color:dimgray; font-weight:normal;">@studentExam.ExamTitle</span></div>
-                                                            </div>
-                                                        }
-                                                    </MudItem>
-                                                <!-- Right column -->
-                                                    <MudItem xs="4">
-                                                    <div>tests: @studentExam.ExamNTests</div>
-                                                    <div>time: @studentExam.ExamDuration m</div>
-                                                    @if ((studentExam.StudentExamTags & 7) == 1)
-                                                        {
-                                                        <MudIconButton Icon="@Icons.Material.Filled.PlayCircle" Color="Color.Primary" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="start exam شروع آزمون" />
-                                                        }
-                                                    else if ((studentExam.StudentExamTags & 7) == 3)
-                                                        {
-                                                        <MudIconButton Icon="@Icons.Material.Filled.PlayCircle" Color="Color.Warning" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="continue exam ادامه آزمون" />
-                                                        }
-                                                    else if ((studentExam.StudentExamTags & 4) == 4)
-                                                        {
-                                                            <div>
-                                                                <span style="color:indianred;font-size:small;font-weight:bold;">
-                                                                Pnt @studentExam.StudentExamPoint.ToString("F2")/20
-                                                                </span>
-                                                            </div>
-                                                        }
-                                                    @if ((studentExam.StudentExamTags & 13) == 13)
-                                                        {
-                                                        <MudIconButton Icon="@Icons.Material.Filled.FactCheck" Size="Size.Small" OnClick="() => BtnReportExam(studentExam)" Title="report exam گزارش آزمون" />
-                                                        }
-                                                    </MudItem>
-                                                </MudGrid>
-                                            </ChildContent>
-                                        </MudExpansionPanel>
-                                    }
-                                </table>
-                            </div>
+                                                </MudItem>
+                                            <!-- Right column -->
+                                                <MudItem xs="4">
+                                                <div>tests: @studentExam.ExamNTests</div>
+                                                <div>time: @studentExam.ExamDuration m</div>
+                                                @if ((studentExam.StudentExamTags & 7) == 1)
+                                                    {
+                                                    <MudIconButton Icon="@Icons.Material.Filled.PlayCircle" Color="Color.Primary" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="start exam شروع آزمون" />
+                                                    }
+                                                else if ((studentExam.StudentExamTags & 7) == 3)
+                                                    {
+                                                    <MudIconButton Icon="@Icons.Material.Filled.PlayCircle" Color="Color.Warning" Size="Size.Small" OnClick="async () => await BtnStartExam(studentExam)" Title="continue exam ادامه آزمون" />
+                                                    }
+                                                else if ((studentExam.StudentExamTags & 4) == 4)
+                                                    {
+                                                        <div>
+                                                            <span style="color:indianred;font-size:small;font-weight:bold;">
+                                                            Pnt @studentExam.StudentExamPoint.ToString("F2")/20
+                                                            </span>
+                                                        </div>
+                                                    }
+                                                @if ((studentExam.StudentExamTags & 13) == 13)
+                                                    {
+                                                    <MudIconButton Icon="@Icons.Material.Filled.FactCheck" Size="Size.Small" OnClick="() => BtnReportExam(studentExam)" Title="report exam گزارش آزمون" />
+                                                    }
+                                                </MudItem>
+                                            </MudGrid>
+                                        </ChildContent>
+                                    </MudExpansionPanel>
+                                }
+                            </table>
                         </div>
-                    </div>
-                </div>
-            @* --- 3/8 STUDENT MESSAGES *@
-                <div class="accordion-item mb-1">
-                    <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#CollapseId3"
-                            aria-expanded="false"
-                            aria-controls="CollapseId3" style="background-color:WhiteSmoke">
-                            <h5>
-                            <img class="pulse-animation" src="/img/icoListM.png" width="28" style="margin-right:10px;" title="پيام ها" />
-                            <span style="color:rgb(82, 109, 117)">messages </span> <span style="font-weight:bold;font-size:x-small;color:indianred">( @unreadMessageCount <span style="color:blue">/@lstStudentMessages.Count</span> )</span>
-                            </h5>
-                        </button>
-                    </h4>
-                @if (appState.Clps == "M")
-                    {
-                    _clps = "collapse show";
-                    }
-                else
-                    {
-                    _clps = "collapse";
-                    }
-                    <div id="CollapseId3" class="accordion-collapse @_clps" data-bs-parent="#accordionStudent">
-                        <div class="accordion-body" style="background-color:white">
-                            <div id="T3">
-                            @* UPDATE *@
-                                <div style="text-align:center; margin-top:5px;">
-                                    <button class="btn btn-link align-items-center" Title=@((_help) ? "refresh chats بروز رساني" : "") @onclick="ReadMessageList">
-                                    <img src="/img/gifUserLogin.gif" width="30" />
-                                    </button>
-                                </div>
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* --- 4/9 MESSAGES *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        <MudIcon Icon="@Icons.Material.Filled.Announcement" Color="@(appState.Clps == "M" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> messages <span style="font-size:x-small;color:indianred;">( @unreadMessageCount / @lstStudentMessages.Count() )</span></span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <div id="T3">
+                        @* UPDATE *@
+                            <div style="text-align:center; margin-top:5px; background-color:rgb(255,255,255)">
+                                <button class="btn btn-link align-items-center" Title=@((_help) ? "refresh chats بروز رساني" : "") @onclick="ReadMessageList">
+                                <img src="/img/gifUserLogin.gif" width="30" />
+                                </button>
+                            <hr style="color:indianred" />
                             @* List messages *@
-                                <MudExpansionPanels Class="gap-4 mt-6">
+                                <MudExpansionPanels Class="gap-4">
                                 @foreach (StudentMessage studentMessage in lstStudentMessages)
                                     {
-                                        <MudExpansionPanel MaxHeight="500" Expanded="false" Style="background-color:rgb(240,240,240)">
+                                        <MudExpansionPanel MaxHeight="500" Expanded="false" Style="background-color:rgb(255,255,255)">
                                             <TitleContent>
                                                 <div class="d-flex">
                                                 @if ((studentMessage.StudentMessageTags & 1) == 1)
@@ -328,7 +321,7 @@
                                                 @if ((studentMessage.StudentMessageTags & 1) == 1)
                                                     {
                                                         <MudCard Class="mx-0">
-                                                            <MudCardContent Style="background-color:whitesmoke;">
+                                                            <MudCardContent Style="background-color:rgb(251,251,251);">
                                                                 <div style="font-size:smaller; font-weight:bold;color:indianred;text-align:center; margin-top:10px;">
                                                                 @PersianDate(studentMessage.DateTimeSent)
                                                                 </div>
@@ -421,560 +414,455 @@
                                 </MudExpansionPanels>
                             </div>
                         </div>
-                    </div>
-                </div>
-            @* --- 4/8 STUDENT CHATS *@
-                <div class="accordion-item mb-1">
-                    <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#CollapseId4"
-                            aria-expanded="false"
-                            aria-controls="CollapseId4" style="background-color:WhiteSmoke">
-                            <h5>
-                            <img class="pulse-hover" src="/img/icoChat.png" width="30" style="margin-right:10px;" title="چت هاي من" />
-                            <span style="color:rgb(82, 109, 117)">chat </span><span style="font-weight:bold;font-size:x-small;color:indianred"><span style="color:forestgreen"> ( @lstChats.Count ) </span></span>
-                            </h5>
-                        </button>
-                    </h4>
-                @if (appState.Clps == "CH")
-                    {
-                    _clps = "collapse show";
-                    }
-                else
-                    {
-                    _clps = "collapse";
-                    }
-                    <div id="CollapseId4" class="accordion-collapse @_clps" data-bs-parent="#accordionStudent">
-                        <div class="accordion-body" style="background-color:white;margin-bottom:20px;">
-                            <div id="T3">
-                            @* SEARCH PEOPLE *@
-                                <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                    <MudCard Class="mx-auto">
-                                        <MudCardContent Style="background-color:rgba(249,249,249);">
-                                            <div class="d-flex">
-                                            <MudTextField @ref="reftxtSearch"
-                                                          @bind-Value="strSearch"
-                                                          OnKeyDown="HandleKey_Searchbox"
-                                                          Label="search people"
-                                                          Variant="Variant.Text"
-                                                          Margin="Margin.Dense"
-                                                          Immediate="true"
-                                                          Autocomplete="off"
-                                                          Adornment="Adornment.End"
-                                                          AdornmentIcon="@Icons.Material.Filled.Search"
-                                                          OnAdornmentClick="BtnReadStudentsBySearch"
-                                                          Style="font-family:Tahoma;"
-                                                          Class="my-textfield" />
-                                            </div>
-                                        @* SHOW SEARCH RESULTS *@
-                                        @if (lstStudents.Count > 0)
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* --- 5/9 CHATS *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        <MudIcon Icon="@Icons.Material.Filled.Forum" Color="@(appState.Clps == "CH" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> chats <span style="font-size:x-small;color:indianred;">( @lstChats.Count() )</span> </span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <div id="T3">
+                        @* SEARCH PEOPLE *@
+                            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                <MudCard Class="mx-auto">
+                                    <MudCardContent Style="background-color:rgb(255,255,255);">
+                                        <div style="background-color:rgb(255,255,255);text-align:center; margin-top:3px;">
+                                            <button class="btn btn-link align-items-center"
+                                                Title=@((_help) ? "refresh chats بروز رساني" : "")
+                                                @onclick="ReadChatList">
+                                            <img src="/img/gifUserLogin.gif" width="30" />
+                                            </button>
+                                        </div>
+                                        <div class="d-flex">
+                                        <MudTextField @ref="reftxtSearch"
+                                                      @bind-Value="strSearch"
+                                                      OnKeyDown="HandleKey_Searchbox"
+                                                      Label="search people"
+                                                      Variant="Variant.Text"
+                                                      Margin="Margin.Dense"
+                                                      Immediate="true"
+                                                      Autocomplete="off"
+                                                      Adornment="Adornment.End"
+                                                      AdornmentIcon="@Icons.Material.Filled.Search"
+                                                      OnAdornmentClick="BtnReadStudentsBySearch"
+                                                      Style="font-family:Tahoma;"
+                                                      Class="my-textfield" />
+                                        </div>
+                                    @* SHOW SEARCH RESULTS *@
+                                    @if (lstStudents.Count > 0)
+                                        {
+                                        @foreach (User stdnt in lstStudents)
                                             {
-                                            @foreach (User stdnt in lstStudents)
-                                                {
-                                                    <div class="d-flex align-items-center mb-1" style="font-size:smaller">
-                                                        <button class="btn btn-link"
-                                                            style="text-decoration:none;"
-                                                            Title=@((_help) ? "Open/Start chat with this friend" : "")
-                                                            @onclick="() => BtnStartNewChat(stdnt.UserId)">
-                                                        <img src="/img/icoUser.png" width="20" />
-                                                        <span style="color:darkslategray">@stdnt.UserName - @stdnt.UserNickname</span>
-                                                        </button>
-                                                    </div>
-                                                }
-                                            }
-                                        </MudCardContent>
-                                    </MudCard>
-                                </MudContainer>
-                                <div style="text-align:center; margin-top:15px;">
-                                    <button class="btn btn-link align-items-center"
-                                        Title=@((_help) ? "refresh chats بروز رساني" : "")
-                                        @onclick="ReadChatList">
-                                    <img src="/img/gifUserLogin.gif" width="30" />
-                                    </button>
-                                </div>
-                            @* LIST OF CHATS *@
-                            @foreach (Chat chat in lstChats)
-                                {
-                                    <MudContainer Class="mt-2 px-0">
-                                        <MudCard Class="mx-0">
-                                            <MudCardContent Style="background-color:whitesmoke;">
-                                                <div class="d-flex align-items-center">
+                                                <div class="d-flex align-items-center mb-1" style="font-size:smaller">
                                                     <button class="btn btn-link"
                                                         style="text-decoration:none;"
-                                                        @onclick="() => BtnOpenThisChat(chat)">
-                                                    @if (chat.IsRead)
-                                                        {
-                                                        @if (chat.FromId == student.UserId)
-                                                            {
-                                                            <img class="pulse-hover" src="/img/icoEnvelopOpen_Out.png" width="20" style="margin-right:10px;" Title=@((_help) ? "sent message is read" : "") />
-                                                            }
-                                                        else
-                                                            {
-                                                            <img class="pulse-hover" src="/img/icoEnvelopOpen_In.png" width="20" style="margin-right:10px;" Title=@((_help) ? "message is read" : "") />
-                                                            }
-                                                        }
-                                                    else
-                                                        {
-                                                        @if (chat.FromId == student.UserId)
-                                                            {
-                                                            <img class="pulse-hover" src="/img/icoEnvelopClosedOut.png" width="22" style="margin-right:10px;" Title=@((_help) ? "sent chat message is unread" : "") />
-                                                            }
-                                                        else
-                                                            {
-                                                            <img class="pulse-hover" src="/img/icoEnvelopClosedIn.png" width="22" style="margin-right:10px;" Title=@((_help) ? "new chat message received" : "") />
-                                                            }
-                                                        }
-                                                    @if (chat.FromId == student.UserId)
-                                                        {
-                                                        <span style="font-size:x-small; font-weight:bold;color:gray;"> @PersianDate(chat.DateTimeSent) </span>
-                                                        <span style="font-size:x-small; font-weight:normal;color:gray;padding-left:10px;"> @chat.ToName </span>
-                                                        }
-                                                    else
-                                                        {
-                                                        <span style="font-size:x-small; font-weight:bold;color:indianred;"> @PersianDate(chat.DateTimeSent) </span>
-                                                        <span style="font-size:x-small; font-weight:bold;color:Indianred;padding-left:10px;"> @chat.FromName </span>
-                                                        }
+                                                        Title=@((_help) ? "Open/Start chat with this friend" : "")
+                                                        @onclick="() => BtnStartNewChat(stdnt.UserId)">
+                                                    <img src="/img/icoUser.png" width="20" />
+                                                    <span style="color:darkslategray">@stdnt.UserName - @stdnt.UserNickname</span>
                                                     </button>
                                                 </div>
-                                                <div>
-                                                @if (chat.ChatText.Length == 20)
+                                            }
+                                        }
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudContainer>
+                        @* LIST OF CHATS *@
+                        @foreach (Chat chat in lstChats)
+                            {
+                                <MudContainer Class="mt-2 px-0">
+                                    <MudCard Class="mx-0">
+                                        <MudCardContent Style="background-color:rgb(255,255,255);">
+                                            <div class="d-flex align-items-center">
+                                                <button class="btn btn-link"
+                                                    style="text-decoration:none;"
+                                                    @onclick="() => BtnOpenThisChat(chat)">
+                                                @if (chat.IsRead)
                                                     {
-                                                    <span style="font-size:small; font-weight:normal;color:black;padding-left:10px;"> @chat.ChatText<span>...</span></span>
+                                                    @if (chat.FromId == student.UserId)
+                                                        {
+                                                        <img class="pulse-hover" src="/img/icoEnvelopOpen_Out.png" width="20" style="margin-right:10px;" Title=@((_help) ? "sent message is read" : "") />
+                                                        }
+                                                    else
+                                                        {
+                                                        <img class="pulse-hover" src="/img/icoEnvelopOpen_In.png" width="20" style="margin-right:10px;" Title=@((_help) ? "message is read" : "") />
+                                                        }
                                                     }
                                                 else
                                                     {
-                                                    <span style="font-size:small; font-weight:normal;color:black;padding-left:10px;"> @chat.ChatText</span>
-                                                    }
-                                                </div>
-                                            </MudCardContent>
-                                        </MudCard>
-                                    </MudContainer>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @* --- 5/8 FORUMS *@
-                <div class="accordion-item mb-1">
-                    <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#CollapseId5"
-                            aria-expanded="false"
-                            aria-controls="CollapseId5" style="background-color:WhiteSmoke">
-                            <h5>
-                            <img class="pulse-hover" src="/img/icoSwitchBoardStudents.png" width="32" style="margin-right:10px;" title="چت گروهي" />
-                            <span style="color:rgb(82, 109, 117)">forums </span><span style="font-weight:bold;font-size:x-small;color:indianred"><span style="color:forestgreen"> ( @lstChatrooms.Count ) </span></span>
-                            </h5>
-                        </button>
-                    </h4>
-                @if (appState.Clps == "CHR")
-                    {
-                    _clps = "collapse show";
-                    }
-                else
-                    {
-                    _clps = "collapse";
-                    }
-                    <div id="CollapseId5" class="accordion-collapse @_clps" data-bs-parent="#accordionStudent">
-                        <div class="accordion-body" style="background-color:white">
-                            <div id="T3">
-                                <div>
-                                    <p style="text-align:center;font-size:x-small;">
-                                    ايجاد يک انجمن براي طرح موضوع، تبادل نظر و گفتگو
-                                    <br />
-                                    ادمين مي تواند انجمن خود و هر دانشجو مي تواند پست هاي خودش را حذف کند
-                                    <br />
-                                    انجمن ها و پست ها بايد در مورد موضوعات درسي باشند
-                                    <br />
-                                    Forums for discussion and exchange of ideas
-                                    </p>
-                                </div>
-                                <div style="text-align:center">
-                                    <button class="btn btn-link align-items-center" Title=@((_help) ? "refresh forums بروز رساني" : "") @onclick="ReadChatroomList">
-                                    <img src="/img/gifUserLogin.gif" width="34" />
-                                    </button>
-                                </div>
-                            @if (_cmd == "AddNewChatroom")
-                                {
-                                <hr />
-                                    <MudContainer>
-                                    <h5 style="color:darkgoldenrod;text-align:center;margin-top:20px">new forum</h5>
-                                        <MudCard Class="mx-0">
-                                            <MudCardContent Style="background-color:whitesmoke;">
-                                            <MudTextField @bind-Value="chatroom.ChatroomName"
-                                                          Label="forum name"
-                                                          Variant="Variant.Text"
-                                                          Margin="Margin.Dense"
-                                                          Autocomplete="off"
-                                                          Class="my-textfield"
-                                                          Adornment="Adornment.End"
-                                                          AdornmentIcon="@Icons.Material.Filled.Save"
-                                                          OnAdornmentClick="BtnCreateChatroom"
-                                                          Style="font-family:Tahoma" />
-                                            <MudTextField @bind-Value="chatroom.ChatroomTerms"
-                                                          Label="about forum"
-                                                          Variant="Variant.Text"
-                                                          Margin="Margin.Dense"
-                                                          Autocomplete="off"
-                                                          Class="my-textfield"
-                                                          Lines="4"
-                                                          Style="font-family:Tahoma" />
-                                                <div class="align-content-center align-items-center justify-content-center" style="text-align:center">
-                                                    <button class="btn btn-link" name="btnNewCourse" title="Cancel انصراف" @onclick="BtnCancel">
-                                                    <img src="/img/icoCancel.png" width="20" />
-                                                    </button>
-                                                </div>
-                                            </MudCardContent>
-                                        </MudCard>
-                                    </MudContainer>
-                                <br />
-                                }
-                            else
-                                {
-                                @* list chatrooms *@
-                                @foreach (Chatroom chatroom in lstChatrooms)
-                                    {
-                                        <MudContainer Class="mt-2 px-0">
-                                            <MudCard Class="mx-0">
-                                                <MudCardContent Style="background-color:whitesmoke;">
-                                                    <div>
-                                                        <button class="btn btn-link" style="text-decoration: none;" Title=@((_help) ? "enter forum" : "") @onclick="() => BtnOpenThisChatroom(chatroom)">
-                                                        <img class="pulse-animation" src="/img/icoGo1.png" width="22" />
-                                                        <span style="color:indianred;margin-left:10px;">join </span><span style="font-weight:bold;color:gray;margin-left:5px;"> @chatroom.ChatroomName </span>
-                                                        </button>
-                                                    <hr />
-                                                    <div style="font-style:italic;font-size:small; font-weight:normal;color:gray;padding-left:10px;">admin: <span style="color:royalblue;">@chatroom.ChatroomAdminName</span></div>
-                                                    <div style="font-style:italic;font-size:small; font-weight:normal;color:gray;padding-left:10px;">subject: <span style="color:indianred;">@chatroom.ChatroomTerms</span></div>
-                                                    </div>
-                                                @if (chatroom.ChatroomAdminId == student.UserId)
-                                                    {
-                                                        <div style="text-align:right">
-                                                            <button class="btn btn-link" @onclick="() => BtnDeleteChatroom(chatroom.ChatroomId)">
-                                                            <img src="/img/icoDelete1.png" width="20" title="Delete forum" />
-                                                            </button>
-                                                        </div>
-                                                    }
-                                                </MudCardContent>
-                                            </MudCard>
-                                        </MudContainer>
-                                    }
-                                    <div style="text-align:center; margin-top:15px;margin-bottom:15px;">
-                                        <button class="btn btn-link" @onclick="BtnAddNewChatroom" title="create new forum">
-                                        <img class="pulse-hover" src="/img/icoEditPenNew.png" width="26" />
-                                        </button>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @* --- 6/8 NOTEBOOK *@
-                <div class="accordion-item mb-1">
-                    <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#CollapseId6"
-                            aria-expanded="false"
-                            aria-controls="CollapseId6" style="background-color:WhiteSmoke">
-                            <h5>
-                            <img class="pulse-hover" src="/img/icoNote1.png" width="26" style="margin-right:10px;" title="دفترچه يادداشت" />
-                            <span style="color:rgb(82, 109, 117)">notebook </span><span style="font-weight:bold;font-size:x-small;color:indianred"><span style="color:forestgreen"> ( @lstNotes.Count ) </span></span>
-                            </h5>
-                        </button>
-                    </h4>
-                @if (appState.Clps == "SN")
-                    {
-                    _clps = "collapse show";
-                    }
-                else
-                    {
-                    _clps = "collapse";
-                    }
-                    <div id="CollapseId6" class="accordion-collapse @_clps" data-bs-parent="#accordionStudent">
-                        <div class="accordion-body" style="background-color:white">
-                            <div id="T3">
-                                <div style="text-align:center">
-                                    <button class="btn btn-link align-items-center" Title="add quick note افزودن يادداشت جديد" @onclick="CreateNote">
-                                    <img class="pulse-animation" src="/img/icoEditPenNew.png" width="24" />
-                                    </button>
-                                    <button class="btn btn-link pulse-hover" @onclick="GotoNotebooks">
-                                    <img src="/img/icoNoteBook.png" width="38" title="notebooks دفترچه يادداشت" />
-                                    </button>
-                                </div>
-                            @* LIST NOTES *@
-                            @if (lstNotes.Count > 0)
-                                {
-                                <h6 style="text-align:left;color:forestgreen;margin:10px;">sticky notes</h6>
-                                }
-                            @foreach (Note notex in lstNotes)
-                                {
-                                @if ((notex.NoteTags & 1) == 1)
-                                    {
-                                        <div class="mt-3 text-end">
-                                            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                                <MudCard Class="mx-0">
-                                                    <MudCardContent Style="background-color:whitesmoke;">
-                                                        <span class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold; font-size:smaller;margin:0px; ">
-                                                        @if (notex.IsTodo)
-                                                            {
-                                                            <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
-                                                            @PersianDate(notex.NoteDueDateTime)
-                                                            }
-                                                        else
-                                                            {
-                                                            @PersianDate(notex.NoteDateTime)
-                                                            }
-                                                        </span>
-                                                    <hr />
-                                                        <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
-                                                        @if (notex.NoteText.Length > 100)
-                                                            {
-                                                            <div> @notex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span></div>
-                                                            }
-                                                        else
-                                                            {
-                                                            <div style="font-weight:normal;font-family:'Segoe UI'"> @notex.NoteText</div>
-                                                            }
-                                                        </div>
-                                                    <hr />
-                                                        <div class="d-flex gap-2 align-items-center justify-content-Left">
-                                                            <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
-                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" />
-                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Success" OnClick="() => BtnShowNoteInDialog(notex)" />
-                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" />
-                                                            </MudFabMenu>
-                                                        </div>
-                                                    </MudCardContent>
-                                                </MudCard>
-                                            </MudContainer>
-                                        </div>
-                                    }
-                                else
-                                    {
-                                        <div class="mt-3 text-start">
-                                            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                                <MudCard Class="mx-0">
-                                                    <MudCardContent Style="background-color:whitesmoke;">
-                                                        <span class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:smaller;margin:0px;">
-                                                        @if (notex.IsTodo)
-                                                            {
-                                                            <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
-                                                            @PersianDate(notex.NoteDueDateTime)
-                                                            }
-                                                        else
-                                                            {
-                                                            @PersianDate(notex.NoteDateTime)
-                                                            }
-                                                        </span>
-                                                    <hr />
-                                                        <div style="white-space: pre-wrap; font-family:Courier New, Courier, monospace;font-size:small">
-                                                        @if (notex.NoteText.Length > 100)
-                                                            {
-                                                            <div style="font-weight:bold;"> @notex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span></div>
-                                                            }
-                                                        else
-                                                            {
-                                                            <div style="font-weight:bold;"> @notex.NoteText</div>
-                                                            }
-                                                        </div>
-                                                    <hr />
-                                                        <div class="d-flex gap-2 align-items-center justify-content-Left">
-                                                            <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
-                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" />
-                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Primary" OnClick="() => BtnShowNoteInDialog(notex)" />
-                                                            <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" />
-                                                            </MudFabMenu>
-                                                        </div>
-                                                    </MudCardContent>
-                                                </MudCard>
-                                            </MudContainer>
-                                        </div>
-                                    }
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @* --- 7/8 Reminer/ToDoNotes *@
-                <div class="accordion-item mb-1">
-                    <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#CollapseId7"
-                            aria-expanded="false"
-                            aria-controls="CollapseId7" style="background-color:WhiteSmoke">
-                            <h5>
-                            <img class="pulse-hover" src="/img/icoReminders.png" width="28" style="margin-right:10px;" title="يادآوري" />
-                            <span style="color:mediumslateblue"><span style="color:indianred;font-size:x-small;">@(lstDueNotes.Count > 0 ? lstDueNotes.Count : "")</span> reminders <span style="font-size:x-small;color:indianred">@((student.UserTags & 32) == 32 ? "(\u00B1 7 days)" : "(\u00B1 3 days)")</span></span>
-                            </h5>
-                        </button>
-                    </h4>
-                @if (appState.Clps == "TD")
-                    {
-                    _clps = "collapse show";
-                    }
-                else
-                    {
-                    _clps = "collapse";
-                    }
-                    <div id="CollapseId7" class="accordion-collapse @_clps" data-bs-parent="#accordionStudent">
-                        <div class="accordion-body" style="background-color:white">
-                            <div id="T3">
-                            @foreach (Note dueNotex in lstDueNotes)
-                                {
-                                var _noteDirection = ((dueNotex.NoteTags & 1) == 1) ? "text-end" : "text-start";
-                                    <div class="mt-3 @_noteDirection">
-                                        <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                            <MudCard Class="mx-0">
-                                                <MudCardContent Style="background-color:whitesmoke;">
-                                                    <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                    @if (dueNotex.IsTodo)
+                                                    @if (chat.FromId == student.UserId)
                                                         {
-                                                        @* <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" /> *@
-                                                        @PersianDate(dueNotex.NoteDueDateTime)
+                                                        <img class="pulse-hover" src="/img/icoEnvelopClosedOut.png" width="22" style="margin-right:10px;" Title=@((_help) ? "sent chat message is unread" : "") />
                                                         }
                                                     else
                                                         {
-                                                        @PersianDate(dueNotex.NoteDateTime)
+                                                        <img class="pulse-hover" src="/img/icoEnvelopClosedIn.png" width="22" style="margin-right:10px;" Title=@((_help) ? "new chat message received" : "") />
+                                                        }
+                                                    }
+                                                @if (chat.FromId == student.UserId)
+                                                    {
+                                                    <span style="font-size:x-small; font-weight:bold;color:gray;"> @PersianDate(chat.DateTimeSent) </span>
+                                                    <span style="font-size:x-small; font-weight:normal;color:gray;padding-left:10px;"> @chat.ToName </span>
+                                                    }
+                                                else
+                                                    {
+                                                    <span style="font-size:x-small; font-weight:bold;color:indianred;"> @PersianDate(chat.DateTimeSent) </span>
+                                                    <span style="font-size:x-small; font-weight:bold;color:Indianred;padding-left:10px;"> @chat.FromName </span>
+                                                    }
+                                                </button>
+                                            </div>
+                                            <div>
+                                            @if (chat.ChatText.Length == 20)
+                                                {
+                                                <span style="font-size:small; font-weight:normal;color:black;padding-left:10px;"> @chat.ChatText<span>...</span></span>
+                                                }
+                                            else
+                                                {
+                                                <span style="font-size:small; font-weight:normal;color:black;padding-left:10px;"> @chat.ChatText</span>
+                                                }
+                                            </div>
+                                        </MudCardContent>
+                                    </MudCard>
+                                </MudContainer>
+                            }
+                        </div>
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* --- 6/9 FORUMS *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        <MudIcon Icon="@Icons.Material.Filled.Diversity3" Color="@(appState.Clps == "CHR" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> forums </span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <div id="T3">
+                            <div>
+                                <p style="text-align:center;font-size:x-small;">
+                                ايجاد يک انجمن براي طرح موضوع، تبادل نظر و گفتگو
+                                <br />
+                                ادمين مي تواند انجمن خود و هر دانشجو مي تواند پست هاي خودش را حذف کند
+                                <br />
+                                انجمن ها و پست ها بايد در مورد موضوعات درسي باشند
+                                <br />
+                                Forums for discussion and exchange of ideas
+                                </p>
+                            </div>
+                            <div style="text-align:center">
+                                <button class="btn btn-link align-items-center" Title=@((_help) ? "refresh forums بروز رساني" : "") @onclick="ReadChatroomList">
+                                <img src="/img/gifUserLogin.gif" width="34" />
+                                </button>
+                            </div>
+                        @if (_cmd == "AddNewChatroom")
+                            {
+                            <hr />
+                                <MudContainer>
+                                <h5 style="color:darkgoldenrod;text-align:center;margin-top:20px">new forum</h5>
+                                    <MudCard Class="mx-0">
+                                        <MudCardContent Style="background-color:rgb(255,255,255);">
+                                        <MudTextField @bind-Value="chatroom.ChatroomName"
+                                                      Label="forum name"
+                                                      Variant="Variant.Text"
+                                                      Margin="Margin.Dense"
+                                                      Autocomplete="off"
+                                                      Class="my-textfield"
+                                                      Adornment="Adornment.End"
+                                                      AdornmentIcon="@Icons.Material.Filled.Save"
+                                                      OnAdornmentClick="BtnCreateChatroom"
+                                                      Style="font-family:Tahoma" />
+                                        <MudTextField @bind-Value="chatroom.ChatroomTerms"
+                                                      Label="about forum"
+                                                      Variant="Variant.Text"
+                                                      Margin="Margin.Dense"
+                                                      Autocomplete="off"
+                                                      Class="my-textfield"
+                                                      Lines="4"
+                                                      Style="font-family:Tahoma" />
+                                            <div class="align-content-center align-items-center justify-content-center" style="text-align:center">
+                                                <button class="btn btn-link" name="btnNewCourse" title="Cancel انصراف" @onclick="BtnCancel">
+                                                <img src="/img/icoCancel.png" width="20" />
+                                                </button>
+                                            </div>
+                                        </MudCardContent>
+                                    </MudCard>
+                                </MudContainer>
+                            <br />
+                            }
+                        else
+                            {
+                            @* list chatrooms *@
+                            @foreach (Chatroom chatroom in lstChatrooms)
+                                {
+                                    <MudContainer Class="mt-2 px-0">
+                                        <MudCard Class="mx-0">
+                                            <MudCardContent Style="background-color:rgb(255,255,255);">
+                                                <div>
+                                                    <button class="btn btn-link" style="text-decoration: none;" Title=@((_help) ? "enter forum" : "") @onclick="() => BtnOpenThisChatroom(chatroom)">
+                                                    <img class="pulse-animation" src="/img/icoGo1.png" width="22" />
+                                                    <span style="color:indianred;margin-left:10px;">join </span><span style="font-weight:bold;color:gray;margin-left:5px;"> @chatroom.ChatroomName </span>
+                                                    </button>
+                                                <hr />
+                                                <div style="font-style:italic;font-size:small; font-weight:normal;color:gray;padding-left:10px;">admin: <span style="color:royalblue;">@chatroom.ChatroomAdminName</span></div>
+                                                <div style="font-style:italic;font-size:small; font-weight:normal;color:gray;padding-left:10px;">subject: <span style="color:indianred;">@chatroom.ChatroomTerms</span></div>
+                                                </div>
+                                            @if (chatroom.ChatroomAdminId == student.UserId)
+                                                {
+                                                    <div style="text-align:right">
+                                                        <button class="btn btn-link" @onclick="() => BtnDeleteChatroom(chatroom.ChatroomId)">
+                                                        <img src="/img/icoDelete1.png" width="20" title="Delete forum" />
+                                                        </button>
+                                                    </div>
+                                                }
+                                            </MudCardContent>
+                                        </MudCard>
+                                    </MudContainer>
+                                }
+                                <div style="text-align:center; margin-top:15px;margin-bottom:15px;">
+                                    <button class="btn btn-link" @onclick="BtnAddNewChatroom" title="create new forum">
+                                    <img class="pulse-hover" src="/img/icoEditPenNew.png" width="26" />
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* --- 7/9 NOTEBOOK *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        <MudIcon Icon="@Icons.Material.Filled.EditNote" Color="@(appState.Clps == "SN" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> notebooks </span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <div id="T3">
+                            <div style="text-align:center">
+                                <button class="btn btn-link align-items-center" Title="add quick note افزودن يادداشت جديد" @onclick="CreateNote">
+                                <img class="pulse-animation" src="/img/icoEditPenNew.png" width="24" />
+                                </button>
+                                <button class="btn btn-link pulse-hover" @onclick="GotoNotebooks">
+                                <img src="/img/icoNoteBook.png" width="38" title="notebooks دفترچه يادداشت" />
+                                </button>
+                            </div>
+                        @* LIST NOTES *@
+                        @if (lstNotes.Count > 0)
+                            {
+                            <h6 style="text-align:left;color:forestgreen;margin:10px;">sticky notes</h6>
+                            }
+                        @foreach (Note notex in lstNotes)
+                            {
+                            @if ((notex.NoteTags & 1) == 1)
+                                {
+                                    <div class="mt-3 text-end">
+                                        <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                            <MudCard Class="mx-0">
+                                                <MudCardContent Style="background-color:rgb(255,255,255);">
+                                                    <span class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold; font-size:smaller;margin:0px; ">
+                                                    @if (notex.IsTodo)
+                                                        {
+                                                        <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
+                                                        @PersianDate(notex.NoteDueDateTime)
+                                                        }
+                                                    else
+                                                        {
+                                                        @PersianDate(notex.NoteDateTime)
+                                                        }
+                                                    </span>
+                                                <hr />
+                                                    <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
+                                                    @if (notex.NoteText.Length > 100)
+                                                        {
+                                                        <div> @notex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span></div>
+                                                        }
+                                                    else
+                                                        {
+                                                        <div style="font-weight:normal;font-family:'Segoe UI'"> @notex.NoteText</div>
                                                         }
                                                     </div>
                                                 <hr />
-                                                    <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
-                                                    @if (dueNotex.NoteText.Length > 100)
+                                                    <div class="d-flex gap-2 align-items-center justify-content-Left">
+                                                        <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" />
+                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Success" OnClick="() => BtnShowNoteInDialog(notex)" />
+                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" />
+                                                        </MudFabMenu>
+                                                    </div>
+                                                </MudCardContent>
+                                            </MudCard>
+                                        </MudContainer>
+                                    </div>
+                                }
+                            else
+                                {
+                                    <div class="mt-3 text-start">
+                                        <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                            <MudCard Class="mx-0">
+                                                <MudCardContent Style="background-color:rgb(255,255,255);">
+                                                    <span class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:smaller;margin:0px;">
+                                                    @if (notex.IsTodo)
                                                         {
-                                                            <div>
-                                                            @dueNotex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span>
-                                                            </div>
+                                                        <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" />
+                                                        @PersianDate(notex.NoteDueDateTime)
                                                         }
                                                     else
                                                         {
-                                                        <div style="font-weight:normal;font-family:'Segoe UI'"> @dueNotex.NoteText</div>
+                                                        @PersianDate(notex.NoteDateTime)
+                                                        }
+                                                    </span>
+                                                <hr />
+                                                    <div style="white-space: pre-wrap; font-family:Courier New, Courier, monospace;font-size:small">
+                                                    @if (notex.NoteText.Length > 100)
+                                                        {
+                                                        <div style="font-weight:bold;"> @notex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span></div>
+                                                        }
+                                                    else
+                                                        {
+                                                        <div style="font-weight:bold;"> @notex.NoteText</div>
                                                         }
                                                     </div>
-                                                <hr>
-                                                @* TodoNotes Buttons *@
-                                                    <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                    @* <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                <hr />
+                                                    <div class="d-flex gap-2 align-items-center justify-content-Left">
+                                                        <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
+                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" />
+                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Primary" OnClick="() => BtnShowNoteInDialog(notex)" />
+                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" />
+                                                        </MudFabMenu>
+                                                    </div>
+                                                </MudCardContent>
+                                            </MudCard>
+                                        </MudContainer>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* --- 8/9 Reminders *@
+                <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        <MudIcon Icon="@Icons.Material.Filled.AlarmOn" Color="@(appState.Clps == "TD" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
+                            <MudText>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> reminders <span style="font-size:x-small;color:indianred;">( @lstDueNotes.Count() )</span></span>
+                            </MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        <div id="T3">
+                        @foreach (Note dueNotex in lstDueNotes)
+                            {
+                            var _noteDirection = ((dueNotex.NoteTags & 1) == 1) ? "text-end" : "text-start";
+                                <div class="mt-3 @_noteDirection">
+                                    <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                        <MudCard Class="mx-0">
+                                            <MudCardContent Style="background-color:rgb(255,255,255);">
+                                                <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                                                @if (dueNotex.IsTodo)
+                                                    {
+                                                    @* <img class="pulse-hover" src="/img/icoClock2.png" width="20" style="margin-right:7px" /> *@
+                                                    @PersianDate(dueNotex.NoteDueDateTime)
+                                                    }
+                                                else
+                                                    {
+                                                    @PersianDate(dueNotex.NoteDateTime)
+                                                    }
+                                                </div>
+                                            <hr />
+                                                <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
+                                                @if (dueNotex.NoteText.Length > 100)
+                                                    {
+                                                        <div>
+                                                        @dueNotex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span>
+                                                        </div>
+                                                    }
+                                                else
+                                                    {
+                                                    <div style="font-weight:normal;font-family:'Segoe UI'"> @dueNotex.NoteText</div>
+                                                    }
+                                                </div>
+                                            <hr>
+                                            @* TodoNotes Buttons *@
+                                                <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                                                @* <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(dueNotex.NoteId)" />
                                                         </MudFabMenu> *@
-                                                    <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" Title="edit this note" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
-                                                    <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Dark" Title="show this note in full text" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
-                                                    <MudIconButton Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" Title="remove reminder of this note" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
-                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Secondary" Title="delete" OnClick="() => BtnDeleteNote(dueNotex.NoteId)" />
-                                                    </div>
-                                                </MudCardContent>
-                                            </MudCard>
-                                        </MudContainer>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            @* --- 8/8 GAMES *@
-                <div class="accordion-item mb-1">
-                    <h4 class="accordion-header">
-                        <button class="accordion-button collapsed" type="button"
-                            data-bs-toggle="collapse"
-                            data-bs-target="#CollapseId8"
-                            aria-expanded="false"
-                            aria-controls="CollapseId8" style="background-color:WhiteSmoke">
-                            <h5>
-                            <img class="pulse-hover" src="/img/icoCalcs.png" width="30" style="margin-right:10px;" title="سرگرمي بازي با اعداد" />
-                            <span style="color:rgb(82, 109, 117)">entertainment </span><span style="font-weight:bold;font-size:x-small;color:indianred"></span>
-                            </h5>
-                        </button>
-                    </h4>
-                @if (appState.Clps == "GM")
-                    {
-                    _clps = "collapse show";
-                    }
-                else
-                    {
-                    _clps = "collapse";
-                    }
-                    <div id="CollapseId8" class="accordion-collapse @_clps" data-bs-parent="#accordionStudent">
-                        <div class="accordion-body" style="background-color:white">
-                            <div id="T3">
-                                <div style="text-align:center">
-                                    <div style="text-align:center;margin:30px;">
-                                        <p style="text-align:center;font-size:smaller;">
-                                        Calculate!
-                                        محاسبه کنيد
-                                        <br />
-                                        </p>
-                                        <MudButton Variant="Variant.Filled"
-                                               EndIcon="@Icons.Material.Outlined.Games"
-                                               Color="Color.Primary"
-                                               Size="Size.Medium"
-                                               OnClick='@(() => BtnGame("GameCalculation"))'
-                                               Style="margin-left:20px;width:150px;">
-                                        Calculate
-                                        </MudButton>
-                                    </div>
-                                <hr />
-                                    <div style="text-align:center;margin:30px;">
-                                        <p style="text-align:center;font-size:smaller;">
-                                        Find the pattern!
-                                        الگو را پيدا کنيد
-                                        <br />
-                                        </p>
-                                        <MudButton Variant="Variant.Filled"
-                                               EndIcon="@Icons.Material.Outlined.Games"
-                                               Color="Color.Primary"
-                                               Size="Size.Medium"
-                                               OnClick='@(() => BtnGame("GamePattern"))'
-                                               Style="margin-left:20px;width:150px;">
-                                        Patterns
-                                        </MudButton>
-                                    </div>
+                                                <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" Title="edit this note" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
+                                                <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Dark" Title="show this note in full text" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
+                                                <MudIconButton Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" Title="remove reminder of this note" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
+                                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Secondary" Title="delete" OnClick="() => BtnDeleteNote(dueNotex.NoteId)" />
+                                                </div>
+                                            </MudCardContent>
+                                        </MudCard>
+                                    </MudContainer>
                                 </div>
-                            </div>
+                            }
                         </div>
-                    </div>
-                </div>
-            </div>
-        @* <div class="container" style="max-width:600px; margin: 0 auto; background-color:white; margin-top:20px;"> *@
-            <div class="accordion" id="accordionStudent" style="max-width:500px; margin: 0 auto;">
-            @* <hr style="color:red;margin-top:10px;" /> *@
-            @* DRAWER Calendar *@
+                    </ChildContent>
+                </MudExpansionPanel>
+            @* --- 9/9 GAMES *@
                 <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
                     <TitleContent>
                         <div class="d-flex">
-                        @* SE_Tags 1:active 2:started 4:finished 8:review *@
-                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
+                        <MudIcon Icon="@Icons.Material.Filled.Calculate" Color="@(appState.Clps == "GM" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
                             <MudText>
-                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
+                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> games </span>
                             </MudText>
                         </div>
                     </TitleContent>
                     <ChildContent>
-                        <MudCalendar T="ColoredCalendarItem"
-                                 Items="@calendarEvents"
-                                 Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay"
-                                 CellRangeSelected="OnCalendarCellSelected">
-                            <CellTemplate>
-                                <div class="d-flex flex-column align-center">
-                                    <MudTooltip Text="@context.Text" Placement="Placement.Top">
-                                        <MudChip T="string"
-                                             Size="Size.Small"
-                                             Color="@context.ItemColor"
-                                        @* OnClick="@(() => BtnCalendarItemClicked(context))" *@
-                                             ondblclick="@(() => BtnCalendarItemDblClicked(context))"
-                                             Label="true">
-                                        @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
-                                        </MudChip>
-                                    </MudTooltip>
+                        <div id="T3">
+                            <div style="text-align:center">
+                                <div style="text-align:center;margin:30px;">
+                                    <p style="text-align:center;font-size:smaller;">
+                                    Calculate!
+                                    محاسبه کنيد
+                                    <br />
+                                    </p>
+                                    <MudButton Variant="Variant.Filled"
+                                           EndIcon="@Icons.Material.Outlined.Games"
+                                           Color="Color.Primary"
+                                           Size="Size.Medium"
+                                           OnClick='@(() => BtnGame("GameCalculation"))'
+                                           Style="margin-left:20px;width:150px;">
+                                    Calculate
+                                    </MudButton>
                                 </div>
-                            </CellTemplate>
-                        </MudCalendar>
+                            <hr />
+                                <div style="text-align:center;margin:30px;">
+                                    <p style="text-align:center;font-size:smaller;">
+                                    Find the pattern!
+                                    الگو را پيدا کنيد
+                                    <br />
+                                    </p>
+                                    <MudButton Variant="Variant.Filled"
+                                           EndIcon="@Icons.Material.Outlined.Games"
+                                           Color="Color.Primary"
+                                           Size="Size.Medium"
+                                           OnClick='@(() => BtnGame("GamePattern"))'
+                                           Style="margin-left:20px;width:150px;">
+                                    Patterns
+                                    </MudButton>
+                                </div>
+                            </div>
+                        </div>
                     </ChildContent>
                 </MudExpansionPanel>
+            </div>
+            <div class="accordion" id="accordionStudent" style="max-width:500px; margin: 0 auto;">
             @* <MudSwitch @bind-Value="_help" Label="help" Color="Color.Primary" Dense="true" title="هنگام عبور ماوس، راهنمايي کن"></MudSwitch> *@
                 <div class="d-flex gap-4 justify-content-center" style="text-align:center; margin-top:30px;">
                     <MudButton Variant="Variant.Filled"
@@ -1730,6 +1618,7 @@
         {
         appState.SetReturnPage("/S_Student");
         Navman.NavigateTo("/E_NoteBooks");
+        appState.SetClps ("SN");
         }
     private void BtnCancel ()
         {

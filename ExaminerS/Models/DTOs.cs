@@ -30,7 +30,7 @@ namespace ExaminerS.Models
             4:  CalendarFa
             8:  DontExpireAcc
            16:  ShowReminders
-           32:  RemindNotesDays 7->14
+           32:  RemindNotesDays 30->60
            64:  IsSelected
           128:  Admin
           256:  SuperUser
@@ -165,7 +165,7 @@ namespace ExaminerS.Models
         public string GroupName { get; set; } = "";
         public string StudentName { get; set; } = "";
         public string StudentNickname { get; set; } = "";
-        public int StudentTags { get; set; } = 0; //1:IsActive 2:CanChangePass 4:CalendarFa 8:DontExpire 16:ShowReminder 32:Days7-14 64:IsSelected 128: 256:
+        public int StudentTags { get; set; } = 0; //1:IsActive 2:CanChangePass 4:CalendarFa 8:DontExpire 16:ShowReminder 32:Days30-60 64:IsSelected 128: 256:
         }
     //C
     public class Course
