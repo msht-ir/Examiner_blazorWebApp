@@ -8,7 +8,7 @@
 
 <PageTitle>Examiner — Game Pattern</PageTitle>
 <div class="gp-wrapper">
-        <div class="gp-card">
+        <div class="gp-card" style="height:760px;">
             <div class="gp-header">
             <h5>Patterns</h5>
             <div class="player">@(string.IsNullOrEmpty(appState.UserName) ? "" : "👤 " + appState.UserName + " - " + appState.UserNickname)</div>
@@ -55,9 +55,23 @@
                     </div>
                 </div>
             <!-- Actions -->
-                <div class="gp-actions">
-                <button class="gp-btn gp-btn-ghost" type="button" @onclick="HelpClicked"> Help</button>
-                <button class="gp-btn gp-btn-danger" type="button" @onclick="ExitClicked"> Back</button>
+                <div class="d-flex gap-4 justify-content-center" style="text-align:center; margin-top:30px;">
+                    <MudButton Variant="Variant.Filled"
+                           EndIcon="@Icons.Material.Filled.VpnKey"
+                           Size="Size.Small"
+                           OnClick="@(() => HelpClicked())"
+                           title="Help کمک"
+                           FullWidth>
+                    Help 
+                    </MudButton>
+                    <MudButton Variant="Variant.Filled"
+                           EndIcon="@Icons.Material.Filled.Logout"
+                           Size="Size.Small"
+                           OnClick="@(() => ExitClicked())"
+                           style="color:indianred"
+                           Fullwidth>
+                    Back 
+                    </MudButton>
                 </div>
             <!-- Results -->
                 <table class="gp-table">
@@ -77,7 +91,7 @@
                             <td>@r.Index</td>
                             <td>@r.Pattern</td>
                             <td>@r.Answer</td>
-                            <td>@r.Yours</td>
+                            <td style="font-weight:bold;color:indianred">@r.Yours</td>
                                 <td style="@(r.Correct ? "color:#059669;font-weight:600;" : "color:#dc2626;font-weight:600;")">
                                 @(r.Correct ? "✓ Correct" : "✕ Incorrect")
                                 </td>

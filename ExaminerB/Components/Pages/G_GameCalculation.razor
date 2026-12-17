@@ -8,7 +8,7 @@
 
 <PageTitle>Examiner — Calculation</PageTitle>
     <div class="gc-wrapper">
-        <div class="gc-card">
+        <div class="gc-card" style="height:840px;">
             <div class="gc-header">
             <h5>Calculate </h5>
             <div class="player">@(string.IsNullOrEmpty(appState.UserName) ? "" : "👤 " + appState.UserName + " - "+appState.UserNickname)</div>
@@ -42,10 +42,14 @@
                     <span class="gc-label">⏱ Time</span>
                     <input type="number" class="gc-input gc-input-md" placeholder="sec" max="200" @bind="TmInput">
                     <span style="color:#94a3b8;font-size:.85rem;">secs</span>
-                        <button class="gc-btn gc-btn-success" style="width:100px;margin-left:30px;"
-                            type="button" @onclick="StartClicked" disabled="@running">
-                        ▶ Start
-                        </button>
+                        <MudButton Variant="Variant.Filled"
+                               EndIcon="@Icons.Material.Filled.DirectionsRun"
+                               Size="Size.Small"
+                               OnClick="@(() => StartClicked())"
+                               disabled="@running"
+                               style="color:black; margin-left:20px;padding-right:20px;padding-left:20px;">
+                        Start
+                        </MudButton>
                     </div>
                 </div>
             @* RUN *@
@@ -61,16 +65,26 @@
                            @bind:event="oninput"
                            @onkeyup="AnswerKeyUp"
                            disabled="@(!running || Tm <= 0)" />
-                        <button class="gc-btn gc-btn-primary" type="button"
-                            @onclick="AnswerClicked"
-                            disabled="@(!running || Tm <= 0)">
+                        <MudButton Variant="Variant.Filled"
+                               EndIcon="@Icons.Material.Filled.DirectionsRun"
+                               Size="Size.Small"
+                               OnClick="@(() => AnswerClicked())"
+                               disabled="@(!running || Tm <= 0)"
+                               style="color:forestgreen; margin-left:20px;padding-right:20px;padding-left:20px;">
                         Answer
-                        </button>
+                        </MudButton>
                     </div>
                 </div>
             @* ACTIONS *@
-                <div class="gc-actions">
-                <button class="gc-btn gc-btn-danger" type="button" @onclick="ExitClicked">Back</button>
+                <div class="d-flex gap-4 justify-content-center" style="text-align:center; margin-top:30px;">
+                    <MudButton Variant="Variant.Filled"
+                           EndIcon="@Icons.Material.Filled.Logout"
+                           Size="Size.Small"
+                           OnClick="@(() => ExitClicked())"
+                           style="color:indianred"
+                           Fullwidth>
+                    Back
+                    </MudButton>
                 </div>
             @* RESULTS *@
                 <table class="gc-table">

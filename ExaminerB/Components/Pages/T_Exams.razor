@@ -27,174 +27,151 @@
         }
     else
         {
-        @if (appState.Cmd == "AddNewExam")
-            {
-                <MudPaper Class="pa-4" style="background-color:whiteSmoke; max-width:800px; margin: 0 auto;">
-                <h6 style="text-align:center;font-weight:bold;color:royalblue">New Exam</h6>
-                <hr style="color:indianred" />
-                    <div class="d-flex mb-3" style="max-width:580px; margin: 0 auto;">
-                    <MudTextField ref="refNewExamTitle"
-                                  @bind-Value="txtNewExamTitle"
-                                  Label="exam title"
-                                  Variant="Variant.Text"
-                                  Margin="Margin.Dense"
-                                  Autocomplete="off"
-                                  Adornment="Adornment.End"
-                                  AdornmentIcon="@Icons.Material.Filled.Save"
-                                  OnAdornmentClick="BtnCreateExam"
-                                  Style="font-family:tahoma"
-                                  Class="my-textfield" />
-                        <button class="btn btn-link" name="btnNewCourse" style="margin-left:20px;margin-top:15px;" @onclick="BtnCancel">
-                        <img src="/img/icoCancel.png" width="20" />
-                        </button>
+            <div style="text-align: center; margin:15px;">
+                <button class="btn btn-link" @onclick="BtnBack">
+                <img src="/img/icoList.png" width="32" />
+                </button>
+                <button class="btn btn-link" @onclick='() => BtnGotoPage("C")'>
+                <img src="/img/icoSwitchBoardCourses.png" width="36" />
+                </button>
+                <button class="btn btn-link" @onclick='() => BtnGotoPage("S")'>
+                <img src="/img/icoSwitchBoardStudents.png" width="36" />
+                </button>
+            </div>
+        <hr />
+        @* DRAWER Calendar *@
+            <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
+                <TitleContent>
+                    <div class="d-flex">
+                    @* SE_Tags 1:active 2:started 4:finished 8:review *@
+                    <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
+                        <MudText>
+                        <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
+                        </MudText>
                     </div>
-                </MudPaper>
-
-            <br />
-            }
-        else
-            {
-                <div style="text-align: center; margin:15px;">
-                    <button class="btn btn-link" @onclick="BtnAddNewExam">
-                    <img src="/img/icoAdd0.png" width="24" title="add new exam افزودن آزمون جديد" />
-                    </button>
-                    <button class="btn btn-link" @onclick="BtnBack">
-                    <img src="/img/icoList.png" width="32" />
-                    </button>
-                    <button class="btn btn-link" @onclick='() => BtnGotoPage("C")'>
-                    <img src="/img/icoSwitchBoardCourses.png" width="36" />
-                    </button>
-                    <button class="btn btn-link" @onclick='() => BtnGotoPage("S")'>
-                    <img src="/img/icoSwitchBoardStudents.png" width="36" />
-                    </button>
-                </div>
-            <hr />
-                @* DRAWER Calendar *@
-                    <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
-                        <TitleContent>
-                            <div class="d-flex">
-                            @* SE_Tags 1:active 2:started 4:finished 8:review *@
-                            <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
-                                <MudText>
-                                <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
-                                </MudText>
+                </TitleContent>
+                <ChildContent>
+                    <MudCalendar T="ColoredCalendarItem"
+                             Items="@calendarEvents"
+                             Culture="@(new CultureInfo("fa-IR"))"
+                             @bind-CurrentDay="_currentDay"
+                             CellRangeSelected="OnCalendarCellSelected">
+                        <CellTemplate>
+                            <div class="d-flex flex-column align-center">
+                                <MudTooltip Text="@context.Text" Placement="Placement.Top">
+                                    <MudChip T="string" 
+                                        Size="Size.Small" 
+                                        Color="@context.ItemColor" 
+                                         ondblclick="@(() => BtnCalendarItemDblClicked(context))"
+                                         Label="true">
+                                    @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
+                                    </MudChip>
+                                </MudTooltip>
                             </div>
-                        </TitleContent>
-                        <ChildContent>
-                            <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected">
-                                <CellTemplate>
-                                    <div class="d-flex flex-column align-center">
-                                        <MudTooltip Text="@context.Text" Placement="Placement.Top">
-                                            <MudChip T="string" Size="Size.Small" Color="@context.ItemColor" Label="true">
-                                            @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
-                                            </MudChip>
-                                        </MudTooltip>
-                                    </div>
-                                </CellTemplate>
-                            </MudCalendar>
-                        </ChildContent>
-                    </MudExpansionPanel>
-            }
-            <EditForm Model="lstCourseExams" style="max-width:800px; margin: 0 auto;">
-            @foreach (var exam in lstCourseExams)
-                {
-                    <MudExpansionPanel MaxHeight="250" Expanded="false" Style="background-color:whitesmoke">
-                        <TitleContent>
-                            <div class="d-flex">
-                            @if ((exam.ExamTags & 1) == 1)
-                                {
-                                <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary" class="mr-3"></MudIcon>
-                                }
-                            else
-                                {
-                                <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
-                                }
-                            <MudText><span style="font-weight:normal;color:rgb(86,119,133);font-family:'Segoe UI'; font-size:smaller;">@PersianDate(exam.ExamDateTime)</span></MudText>
-                            </div>
-                        </TitleContent>
-                        <ChildContent>
-                            @{
-                            int examId = exam.ExamId;
-                            }
-                            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                <MudCard Class="mx-0">
-                                    <MudCardContent Style="background-color:rgb(250,250,250);">
-                                        <div style="text-align:center">
-                                        <span style="color:indianred; font-weight:bold;font-size:small">@exam.ExamTitle</span>
-                                        <span style="font-weight:normal;font-size:smaller;"> [@exam.ExamNTests Tests, @exam.ExamDuration min]</span>
-                                        </div>
-                                    <hr style="color:indianred" />
-                                        <table class="table table-light" style="margin:auto; width:100%; max-width:300px; table-layout:fixed;">
-                                            <tr>
-                                                <td>
-                                                    <button style="border:none" class="btn btn-link" title="edit exam ويرايش آزمون" @onclick="() => BtnEditExam(exam)">
-                                                    <img class="pulse-hover" src="/img/icoRename.png" width="26" />
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button style="border:none" class="btn btn-link" title="exam active / inactive آزمون فعال/غيرفعال" @onclick="() => BtnStratStopExam(exam)">
-                                                    @if (exam.IsActive)
-                                                        {
-                                                        <img class="pulse-hover" src="/img/icoOn.png" width="24" />
-                                                        }
-                                                    else
-                                                        {
-                                                        <img class="pulse-hover" src="/img/icoOff.png" width="24" />
-                                                        }
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button style="border:none" class="btn btn-link" title="exam tests گزارش سوالات اين آزمون" @onclick="() => BtnReportExamTests(exam.ExamId)">
-                                                    <img class="pulse-hover" src="/img/icoListT.png" width="32" />
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button style="border:none" class="btn btn-link" title="students folder فولدر دانشجويان" @onclick="() => BtnReportStudents(exam.ExamId)">
-                                                    <img class="pulse-hover" src="/img/icoFolderS.png" width="26" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-
-                                            <tr>
-                                                <td>
-                                                    <button style="border:none" class="btn btn-link" title="exam status وضعيت جلسه آزمون" @onclick="() => BtnReportExamPoints(exam.ExamId)">
-                                                    <img class="pulse-hover" src="/img/icoFolderE.png" width="26" />
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button class="btn btn-link pulse-hover" type="submit" @onclick="() => BtnReportPointsPlain(exam.ExamId)">
-                                                    <img src="/img/icoListP.png" width="32" title="جدول نمرات دانشجويان" />
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button style="border:none" class="btn btn-link" title="finish the exam and calc points خاتمه آزمون و محاسبه نمرات" @onclick="() => BtnSetExamAsFinishedForAllStudents(exam.ExamId)">
-                                                    <img class="pulse-hover" src="/img/icoClock2.png" width="22" />
-                                                    </button>
-                                                </td>
-                                                <td>
-                                                    <button style="border:none" class="btn btn-link" title="delete exam حذف آزمون" @onclick="() => BtnDeleteExam(exam)">
-                                                    <img class="pulse-hover" src="/img/icoDelete1.png" width="20" />
-                                                    </button>
-                                                </td>
-                                            </tr>
-                                        </table>
-                                        <div style="text-align:center;">
-                                        </div>
-                                    </MudCardContent>
-                                </MudCard>
-                            </MudContainer>
-                        </ChildContent>
-                    </MudExpansionPanel>
-                }
-            <br />
-            <hr />
-                <div style="text-align: center;">
-                    <button class="btn btn-link" @onclick="BtnBack">
-                    <img src="/img/icoList.png" width="32" />
-                    </button>
-                </div>
-            </EditForm>
+                        </CellTemplate>
+                    </MudCalendar>
+                </ChildContent>
+            </MudExpansionPanel>
         }
+        <EditForm Model="lstCourseExams" style="max-width:800px; margin: 0 auto;">
+        @foreach (var exam in lstCourseExams)
+            {
+                <MudExpansionPanel MaxHeight="250" Expanded="false" Style="background-color:whitesmoke">
+                    <TitleContent>
+                        <div class="d-flex">
+                        @if ((exam.ExamTags & 1) == 1)
+                            {
+                            <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary" class="mr-3"></MudIcon>
+                            }
+                        else
+                            {
+                            <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
+                            }
+                        <MudText><span style="font-weight:normal;color:rgb(86,119,133);font-family:'Segoe UI'; font-size:smaller;">@PersianDate(exam.ExamDateTime)</span></MudText>
+                        </div>
+                    </TitleContent>
+                    <ChildContent>
+                        @{
+                        int examId = exam.ExamId;
+                        }
+                        <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                            <MudCard Class="mx-0">
+                                <MudCardContent Style="background-color:rgb(250,250,250);">
+                                    <div style="text-align:center">
+                                    <span style="color:indianred; font-weight:bold;font-size:small">@exam.ExamTitle</span>
+                                    <span style="font-weight:normal;font-size:smaller;"> [@exam.ExamNTests Tests, @exam.ExamDuration min]</span>
+                                    </div>
+                                <hr style="color:indianred" />
+                                    <table class="table table-light" style="margin:auto; width:100%; max-width:300px; table-layout:fixed;">
+                                        <tr>
+                                            <td>
+                                                <button style="border:none" class="btn btn-link" title="edit exam ويرايش آزمون" @onclick="() => BtnEditExam(exam.ExamId)">
+                                                <img class="pulse-hover" src="/img/icoRename.png" width="26" />
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button style="border:none" class="btn btn-link" title="exam active / inactive آزمون فعال/غيرفعال" @onclick="() => BtnStratStopExam(exam)">
+                                                @if (exam.IsActive)
+                                                    {
+                                                    <img class="pulse-hover" src="/img/icoOn.png" width="24" />
+                                                    }
+                                                else
+                                                    {
+                                                    <img class="pulse-hover" src="/img/icoOff.png" width="24" />
+                                                    }
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button style="border:none" class="btn btn-link" title="exam tests گزارش سوالات اين آزمون" @onclick="() => BtnReportExamTests(exam.ExamId)">
+                                                <img class="pulse-hover" src="/img/icoListT.png" width="32" />
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button style="border:none" class="btn btn-link" title="students folder فولدر دانشجويان" @onclick="() => BtnReportStudents(exam.ExamId)">
+                                                <img class="pulse-hover" src="/img/icoFolderS.png" width="26" />
+                                                </button>
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td>
+                                                <button style="border:none" class="btn btn-link" title="exam status وضعيت جلسه آزمون" @onclick="() => BtnReportExamPoints(exam.ExamId)">
+                                                <img class="pulse-hover" src="/img/icoFolderE.png" width="26" />
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-link pulse-hover" type="submit" @onclick="() => BtnReportPointsPlain(exam.ExamId)">
+                                                <img src="/img/icoListP.png" width="32" title="جدول نمرات دانشجويان" />
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button style="border:none" class="btn btn-link" title="finish the exam and calc points خاتمه آزمون و محاسبه نمرات" @onclick="() => BtnSetExamAsFinishedForAllStudents(exam.ExamId)">
+                                                <img class="pulse-hover" src="/img/icoClock2.png" width="22" />
+                                                </button>
+                                            </td>
+                                            <td>
+                                                <button style="border:none" class="btn btn-link" title="delete exam حذف آزمون" @onclick="() => BtnDeleteExam(exam)">
+                                                <img class="pulse-hover" src="/img/icoDelete1.png" width="20" />
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                    <div style="text-align:center;">
+                                    </div>
+                                </MudCardContent>
+                            </MudCard>
+                        </MudContainer>
+                    </ChildContent>
+                </MudExpansionPanel>
+            }
+        <br />
+        <hr />
+            <div style="text-align: center;">
+                <button class="btn btn-link" @onclick="BtnBack">
+                <img src="/img/icoList.png" width="32" />
+                </button>
+            </div>
+        </EditForm>
     </div>
 @code {
     private ElementReference txtNewExamName;
@@ -211,8 +188,10 @@
     public class ColoredCalendarItem : CalendarItem
         {
         public Color ItemColor { get; set; } = Color.Primary; // MudBlazor's Color enum
+        public int ItemType { get; set; } = 0; // types: 1: Exam 2:-
+        public int ItemId { get; set; } = 0;   // Id of the selected Item
         }
-    private List<ColoredCalendarItem> calendarEvents = new List<ColoredCalendarItem>();
+    private List<ColoredCalendarItem> calendarEvents = new();
     private DateTime _currentDay = DateTime.Today; // Must declare and initialize
 
     //LifeCycleEvents
@@ -229,31 +208,7 @@
         user.UserPass = appState.UserPass;
         user.UserRole = "-";
         user.UserTags = 0;
-        //
-        course.CourseId = Convert.ToInt32(appState.CourseId);
-        course.CourseName = appState.CourseName ?? "";
-        lstCourseExams = await feService.Read_Exams(course.CourseId);
-        foreach (Exam ex in lstCourseExams)
-            {
-            if ((ex.ExamTags & 1) == 0)
-                {
-                calendarEvents.Add(new ColoredCalendarItem
-                    {
-                    Start = ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
-                    Text = ex.ExamTitle + " ( -> " + PersianDate(ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30)) + " )",
-                    ItemColor = Color.Dark
-                    });
-                }
-            else
-                {
-                calendarEvents.Add(new ColoredCalendarItem
-                    {
-                    Start = ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
-                    Text = ex.ExamTitle + " ( -> " + PersianDate(ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30)) + " )",
-                    ItemColor = Color.Warning
-                    });
-                }
-            }
+        await UpdateExamCalendar();
         _hasFetched = true;
         }
     private void TriggerRender ()
@@ -264,18 +219,7 @@
         {
         appState.OnChange -= TriggerRender;
         }
-
     //calendar
-    private void OnCalendarCellSelected (DateRange range)
-        {
-        if (range.Start.HasValue)
-            {
-            _currentDay = range.Start.Value;
-            Snackbar.Add($"{PersianDate(range.Start.Value).Substring(0, 10)}", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            }
-        }
-
-    //convert date
     public string PersianDate (DateTimeOffset? dt)
         {
         if ((Convert.ToInt32(appState.UserTags) & 4) == 4)
@@ -287,26 +231,83 @@
             return dt?.ToString("yyyy-MM-dd HH:mm");
             }
         }
-    //AddNew Exam
-    public async Task BtnAddNewExam ()
+    private async Task UpdateExamCalendar ()
         {
-        appState.SetCmd("AddNewExam");
-        StateHasChanged();
-        await Task.Delay(1);
-        //await refNewExamTitle.FocusAsync ();
-        }
-    public async Task BtnCreateExam ()
-        {
-        Exam newExam = new Exam() { CourseId = course.CourseId, ExamTitle = txtNewExamTitle, ExamDateTime = DateTime.UtcNow, ExamDuration = 10 };
-        int result = await feService.Create_Exam(newExam);
-        if (result > 0)
+        course.CourseId = Convert.ToInt32(appState.CourseId);
+        course.CourseName = appState.CourseName ?? "";
+        lstCourseExams = await feService.Read_Exams(course.CourseId);
+        calendarEvents.Clear ();
+        foreach (Exam ex in lstCourseExams)
             {
-            appState.SetCmd("");
-            lstCourseExams = await feService.Read_Exams(course.CourseId);
+            if ((ex.ExamTags & 1) == 0)
+                {
+                calendarEvents.Add(new ColoredCalendarItem
+                    {
+                    Start = ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
+                    Text = ex.ExamTitle + " ( -> " + PersianDate(ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30)) + " )",
+                    ItemColor = Color.Dark,
+                    ItemType = 1,
+                    ItemId = ex.ExamId
+                    });
+                }
+            else
+                {
+                calendarEvents.Add(new ColoredCalendarItem
+                    {
+                    Start = ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30),
+                    Text = ex.ExamTitle + " ( -> " + PersianDate(ex.ExamDateTime.DateTime.AddHours(3).AddMinutes(30)) + " )",
+                    ItemColor = Color.Warning,
+                    ItemType = 1,
+                    ItemId = ex.ExamId
+                    });
+                }
+            }
+        StateHasChanged ();
+        }
+    private async Task OnCalendarCellSelected (DateRange range)
+        {
+        if (range.Start.HasValue)
+            {
+            _currentDay = range.Start.Value;
+            var message = new MarkupString($"<hr>CREATE <span style='color:indianred'> new EXAM </span> on <span style='font-weight:bold'>{PersianDate(_currentDay).Substring(0, 10)} </span> ?<br><br><div style='text-align:center'><img src='/img/icoReport0.png' width='60'/></div><br><hr>");
+            bool? confirmResult = await DialogService.ShowMessageBoxAsync(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "Cancel");
+            if (confirmResult == true)
+                {
+                await BtnCreateExam(_currentDay);
+                appState.SetClps("");
+                }
+            await UpdateExamCalendar ();
             StateHasChanged();
             }
         }
+    private async Task BtnCalendarItemDblClicked (ColoredCalendarItem _item)
+        {
+        switch (_item.ItemType)
+            {
+            case 1:
+                    {
+                    //exam
+                    BtnEditExam (_item.ItemId);
+                    break;
+                    }
+            case 2:
+                    {
+                    //-
+                    break;
+                    }
+            }
+        }
     //btns
+    public async Task BtnCreateExam (DateTime dt)
+        {
+        Exam newExam = new Exam() { CourseId = course.CourseId, ExamTitle = "New Exam", ExamDateTime = dt, ExamDuration = 20 };
+        int result = await feService.Create_Exam(newExam);
+        if (result > 0)
+            {
+            await UpdateExamCalendar ();
+            StateHasChanged();
+            }
+        }
     public async Task BtnStratStopExam (Exam exam)
         {
         exam.IsActive = (exam.IsActive) ? false : true;
@@ -327,9 +328,9 @@
             StateHasChanged();
             }
         }
-    public void BtnEditExam (Exam exam)
+    public void BtnEditExam (int examid)
         {
-        Navman.NavigateTo($"/T_Exam/{exam.ExamId}");
+        Navman.NavigateTo($"/T_Exam/{examid}");
         }
     public void BtnReportStudents (int examId)
         {
@@ -345,9 +346,9 @@
         }
     public void BtnReportExamPoints (int examId)
         {
+        appState.SetExamId(examId);
         appState.SetReturnPage("/T_Exams");
         appState.SetCmd("reportexampoints");
-        appState.SetExamId(examId);
         Navman.NavigateTo($"/T_ReportExamPoints");
         }
     public async Task BtnDeleteExam (Exam exam)
@@ -362,6 +363,7 @@
                 appState.SetCmd("");
                 lstCourseExams = await feService.Read_Exams(course.CourseId);
                 Snackbar.Add("exam deleted", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+                await UpdateExamCalendar ();
                 StateHasChanged();
                 }
             }

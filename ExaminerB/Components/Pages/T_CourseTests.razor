@@ -97,7 +97,7 @@ else
                     </MudFabMenu>
                 </div>
             <h3>@course.CourseName</h3>
-                <div class="d-flex gap-4 mb-3 align-items-center align-content-center" tabindex="1">
+                <div class="d-flex gap-3 mb-3 align-items-center align-content-center" tabindex="1">
                 @* SEARCH *@
                 <MudTextField @ref="txtSearch"
                               @bind-Value="strSearch"
@@ -108,6 +108,7 @@ else
                               Immediate="true"
                               Adornment="Adornment.End"
                               AdornmentIcon="@Icons.Material.Filled.Search"
+                              AdornmentColor="Color.Primary"
                               OnAdornmentClick="BtnReadTestsBySearch"
                               Style="font-family:tahoma"
                               Class="my-textfield" />
@@ -122,10 +123,12 @@ else
                                  Margin="Margin.Dense"
                                  Adornment="Adornment.End"
                                  AdornmentIcon="@Icons.Material.Filled.List"
+                                 AdornmentColor="Color.Primary"
                                  OnAdornmentClick="ReadCourseTopicTests"
-                                 style="font-family:tahoma;text-align:right;font-size:small;color:royalblue;">
+                                 MaxItems="60"
+                                 style="font-family:tahoma;text-align:left;font-size:smaller;color:royalblue;">
                         <ItemTemplate Context="courseTopicId">
-                            <span style="font-family:tahoma; font-size:small; text-align:right; display:block;">
+                            <span style="font-family:tahoma; font-size:smaller; text-align:left; display:block;">
                             @GetCourseTopicName(courseTopicId)
                             </span>
                         </ItemTemplate>
@@ -141,8 +144,9 @@ else
                                      Adornment="Adornment.End"
                                      AdornmentIcon="@Icons.Material.Filled.List"
                                      OnAdornmentClick="async () => await BtnReadTestsPaginated(intPendingPageNumber)"
+                                     AdornmentColor="Color.Warning"
                                      Class="my-textfield"
-                                     style="padding-left:10px;padding-right:20px;max-width:150px; "
+                                     style="padding-left:20px;padding-right:20px;max-width:150px; "
                                      Min="1"
                                      Max="@(totalNumberOfTests / 50 + 1)" />
                     </div>
