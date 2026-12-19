@@ -28,15 +28,21 @@
     else
         {
             <div style="text-align: center; margin:15px;">
-                <button class="btn btn-link" @onclick="BtnBack">
-                <img src="/img/icoList.png" width="32" />
-                </button>
-                <button class="btn btn-link" @onclick='() => BtnGotoPage("C")'>
-                <img src="/img/icoSwitchBoardCourses.png" width="36" />
-                </button>
-                <button class="btn btn-link" @onclick='() => BtnGotoPage("S")'>
-                <img src="/img/icoSwitchBoardStudents.png" width="36" />
-                </button>
+            <MudIconButton Icon="@Icons.Material.Filled.List"
+                           Color="Color.Dark"
+                           Size="Size.Large"
+                           OnClick="BtnBack"
+                           Title="students" />
+            <MudIconButton Icon="@Icons.Material.Filled.PeopleAlt"
+                           Color="Color.Dark"
+                           Size="Size.Large"
+                           OnClick='() => BtnGotoPage("S")'
+                           Title="students" />
+            <MudIconButton Icon="@Icons.Material.Filled.ImportContacts"
+                           Color="Color.Dark"
+                           Size="Size.Large"
+                           OnClick='() => BtnGotoPage("C")'
+                           Title="courses" />
             </div>
         <hr />
         @* DRAWER Calendar *@
@@ -59,9 +65,9 @@
                         <CellTemplate>
                             <div class="d-flex flex-column align-center">
                                 <MudTooltip Text="@context.Text" Placement="Placement.Top">
-                                    <MudChip T="string" 
-                                        Size="Size.Small" 
-                                        Color="@context.ItemColor" 
+                                    <MudChip T="string"
+                                         Size="Size.Small"
+                                         Color="@context.ItemColor"
                                          ondblclick="@(() => BtnCalendarItemDblClicked(context))"
                                          Label="true">
                                     @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
@@ -74,18 +80,18 @@
             </MudExpansionPanel>
         }
         <EditForm Model="lstCourseExams" style="max-width:800px; margin: 0 auto;">
-        @foreach (var exam in lstCourseExams)
+        @foreach (Exam exam in lstCourseExams)
             {
                 <MudExpansionPanel MaxHeight="250" Expanded="false" Style="background-color:whitesmoke">
                     <TitleContent>
                         <div class="d-flex">
                         @if ((exam.ExamTags & 1) == 1)
                             {
-                            <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Primary" class="mr-3"></MudIcon>
+                            <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color= "@((exam.ExamId==_examId) ? Color.Warning : Color.Primary)" class="mr-3"></MudIcon>
                             }
                         else
                             {
-                            <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
+                            <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="@((exam.ExamId == _examId) ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
                             }
                         <MudText><span style="font-weight:normal;color:rgb(86,119,133);font-family:'Segoe UI'; font-size:smaller;">@PersianDate(exam.ExamDateTime)</span></MudText>
                         </div>
@@ -193,7 +199,7 @@
         }
     private List<ColoredCalendarItem> calendarEvents = new();
     private DateTime _currentDay = DateTime.Today; // Must declare and initialize
-
+    private int _examId = 0;
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
         {
@@ -208,6 +214,7 @@
         user.UserPass = appState.UserPass;
         user.UserRole = "-";
         user.UserTags = 0;
+        _examId = Convert.ToInt32 (appState.ExamId);
         await UpdateExamCalendar();
         _hasFetched = true;
         }
@@ -236,7 +243,7 @@
         course.CourseId = Convert.ToInt32(appState.CourseId);
         course.CourseName = appState.CourseName ?? "";
         lstCourseExams = await feService.Read_Exams(course.CourseId);
-        calendarEvents.Clear ();
+        calendarEvents.Clear();
         foreach (Exam ex in lstCourseExams)
             {
             if ((ex.ExamTags & 1) == 0)
@@ -262,7 +269,7 @@
                     });
                 }
             }
-        StateHasChanged ();
+        StateHasChanged();
         }
     private async Task OnCalendarCellSelected (DateRange range)
         {
@@ -276,7 +283,7 @@
                 await BtnCreateExam(_currentDay);
                 appState.SetClps("");
                 }
-            await UpdateExamCalendar ();
+            await UpdateExamCalendar();
             StateHasChanged();
             }
         }
@@ -287,7 +294,7 @@
             case 1:
                     {
                     //exam
-                    BtnEditExam (_item.ItemId);
+                    BtnEditExam(_item.ItemId);
                     break;
                     }
             case 2:
@@ -304,7 +311,7 @@
         int result = await feService.Create_Exam(newExam);
         if (result > 0)
             {
-            await UpdateExamCalendar ();
+            await UpdateExamCalendar();
             StateHasChanged();
             }
         }
@@ -363,7 +370,7 @@
                 appState.SetCmd("");
                 lstCourseExams = await feService.Read_Exams(course.CourseId);
                 Snackbar.Add("exam deleted", Severity.Warning, opt => { opt.VisibleStateDuration = 1000; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-                await UpdateExamCalendar ();
+                await UpdateExamCalendar();
                 StateHasChanged();
                 }
             }

@@ -28,7 +28,7 @@ else
             <div style="text-align: center;">
             <p style="font-size:large;font-style:italic;color:rgb(220,220,220)">@appState.UserNickname</p>
             </div>
-        <h2 style="color:royalblue; font-style:italic">Students</h2>
+        <h4 style="color:royalblue; font-style:italic">Students</h4>
         @* SECTION 1/2 ---- SOURCES *@
         @* ROW-1 *@
             <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:flex-start; margin-bottom:25px;">
@@ -860,7 +860,7 @@ else
                                                    Color="Color.Dark"
                                                    OnClick="() => BtnShowHideMessage(MessageId)"
                                                    Title=@((_help) ? "show/hide message body" : "") />
-                                    <MudCheckBox Label="show active only"
+                                    <MudCheckBox Label="active only"
                                                  @bind-Value="showActiveMessages"
                                                  @bind-Value:after="OnShowActiveMessageChanged"
                                                  Color="Color.Warning"
@@ -897,7 +897,7 @@ else
         @* SECTION 2/2 ---- LIST STUDENTS RESULTS *@
         @if (lstStudents.Count > 0)
             {
-                <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:flex-start; margin-top:25px; width:100%;max-width:860px">
+                <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:flex-start; margin-top:25px; width:100%;max-width:900px">
                 @* max width below is: 880 = 860+20 *@
                     <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0" Style="flex:1 1 430px; min-width:0; max-width:100%;">
                         <MudCard style="min-width:440px; width:100%; min-height:140px;">
@@ -914,7 +914,9 @@ else
                                                           Variant="Variant.Text"
                                                           Margin="Margin.Dense"
                                                           Adornment="Adornment.End"
-                                                          AdornmentIcon="@Icons.Material.Filled.Edit"
+                                                          AdornmentIcon="@Icons.Material.Filled.ForwardToInbox"
+                                                          OnAdornmentClick="() => BtnSendQuickMessageToSelectedStudents()"
+                                                          Title=@((_help) ? "send selected messages to: selected students" : "")
                                                           Dense="true"
                                                           Style="font-family:Tahoma;"
                                                           Class="my-textfield" />
@@ -929,12 +931,9 @@ else
                                                 <MudCheckBox Label="feedback"
                                                          @bind-Value="requestFeedback"
                                                          Style="font-size:x-small;margin-top:10px;"
+                                                         Dense="true"
                                                          Color="Color.Primary">
                                                 </MudCheckBox>
-                                            <MudIconButton OnClick="() => BtnSendQuickMessageToSelectedStudents()"
-                                                           Icon="@Icons.Material.Filled.ForwardToInbox"
-                                                           Title=@((_help) ? "send selected messages to: selected students" : "")
-                                                           Color="Color.Primary" />
                                             </div>
                                         </MudCardContent>
                                     </MudCard>
@@ -943,22 +942,26 @@ else
                                 {
                                     <MudCard style="min-width:400px; width:100%; min-height:140px; margin-bottom:20px">
                                         <MudCardContent Style="background-color:rgba(242,242,242);">
-                                        <h6 style="color: indianred;text-align: center;">add ToDo note for selected student(s)</h6>
+                                        <h6 style="color: royalblue;text-align: center;">send reminder note</h6>
                                             <div class="d-flex gap-2 justify-content-center" style="min-width:0; margin-top:5px;">
                                             <MudTextField T="string"
                                                           @ref="reftxtTodoNote"
                                                           @bind-Value="strStudentTodoNote"
                                                           Immediate="true"
                                                           Label="@($"{strStudentTodoNote.Length} / 4000")"
-                                                          Lines="5"
+                                                          Lines="4"
                                                           Variant="Variant.Text"
                                                           Margin="Margin.Dense" 0
                                                           Dense="true"
                                                           Style=@($"width:100%;direction:{(_IsRtl ? "rtl" : "ltr")};font-size:13px;font-family:{(_IsRtl ? "'Segoe UI'" : "'Courier New', Courier, monospace")};color:black;")
                                                           Class="my-textfield" />
+                                                <MudCheckBox @bind-Value="_IsRtl"
+                                                         Label="rtl"
+                                                         Dense="true"
+                                                         Color="Color.Primary">
+                                                </MudCheckBox>
                                             </div>
-                                        <hr style="color:red;" />
-                                            <div class="d-flex gap-4 justify-content-left align-content-center align-items-center" style="min-width:0; margin-top:5px;">
+                                            <div class="d-flex gap-6 justify-content-left align-content-center align-items-center" style="min-width:0; margin:5px;">
                                             <MudDatePicker Label="due date"
                                                            @bind-Date="_dueDate"
                                                            Culture="@_persianCulture"
@@ -974,18 +977,13 @@ else
                                                            PickerVariant="PickerVariant.Dialog"
                                                            Dense="true" />
                                             </div>
-                                            <div class="d-flex gap-4 justify-content-left align-content-center align-items-center" style="min-width:0; margin-top:5px;">
-
-                                                <MudCheckBox @bind-Value="_IsRtl"
-                                                         Label="right to left"
-                                                         Color="Color.Primary">
-                                                </MudCheckBox>
-                                            <MudIconButton Icon="@Icons.Material.Filled.PlaylistAdd"
+                                            <div class="d-flex gap-4 justify-content-center align-content-center align-items-center" style="min-width:0; margin-top:5px;">
+                                            <MudIconButton Icon="@Icons.Material.Filled.ContentPasteGo"
                                                            Color="Color.Primary"
                                                            Size="Size.Medium"
                                                            Style="margin-top:10px;"
                                                            OnClick="() => BtnSendTodoNoteToSelectedStudents()"
-                                                           Title="ToDo note for selected student(s) ايجاد يادداشت جديد براي دانشجويان انتخاب شده" />
+                                                           Title="ToDo note for selected student(s) ارسال به دانشجويان انتخاب شده" />
                                             <MudIconButton Icon="@Icons.Material.Filled.Cancel"
                                                            Color="Color.Dark"
                                                            Size="Size.Medium"
@@ -1000,13 +998,32 @@ else
                                 {
                                 <h6 style="text-align:center;color:royalblue">List of students from a <span style="color:indianred;font-size:large">@appState.Message</span></h6>
                                 <hr style="color:indianred" />
-                                    <div class="d-flex gap-2" style="min-width:0; flex-wrap:wrap;margin-top:25px;margin-bottom:5px">
+                                    <div class="d-flex gap-2" style="min-width:0; flex-wrap:wrap;margin-bottom:5px">
                                         <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
-                                        <MudFabMenuItem Title="Select all انتخاب همه" StartIcon="@Icons.Material.Filled.DoneAll" Color="Color.Primary" OnClick="BtnSelectAllStudents" />
-                                        <MudFabMenuItem Title="Invert Selection انتخاب ها برعکس شود" StartIcon="@Icons.Material.Filled.Rule" Color="Color.Warning" OnClick="BtnInvertSelection" />
-                                        <MudFabMenuItem Title="list of notes for selected students گزارش يادداشت هاي داشجويان انتخاب شده" StartIcon="@Icons.Material.Filled.ContentPasteSearch" Color="Color.Secondary" OnClick="BtnReportStudentsNotesOfSelectedStudentsAsPdf" />
-                                        <MudFabMenuItem Title="send a todo note to selected students ارسال يادداشت انجام کارها به داشجويان انتخاب شده" StartIcon="@Icons.Material.Filled.ContentPasteGo" Color="Color.Warning" OnClick="BtnNewStudentTodoNote" />
-                                        <MudFabMenuItem Title="send a quick message to selected students ارسال پيام سريع و کوتاه به داشجويان انتخاب شده" StartIcon="@Icons.Material.Filled.ForwardToInbox" Color="Color.Primary" OnClick="BtnNewQuickMessage" />
+                                        <MudFabMenuItem OnClick="BtnSelectAllStudents"
+                                                        StartIcon="@Icons.Material.Filled.DoneAll"
+                                                        Color="Color.Primary"
+                                                        Title="Select all انتخاب همه" />
+                                        <MudFabMenuItem OnClick="BtnInvertSelection"
+                                                        StartIcon="@Icons.Material.Filled.Rule"
+                                                        Color="Color.Warning"
+                                                        Title="Invert Selection انتخاب ها برعکس شود" />
+                                        <MudFabMenuItem OnClick="BtnClearListStudents"
+                                                        StartIcon="@Icons.Material.Filled.PlaylistRemove"
+                                                        Color="Color.Dark"
+                                                        Title="clear list ليست پاک شود" />
+                                        <MudFabMenuItem OnClick="BtnReportStudentsNotesOfSelectedStudentsAsPdf"
+                                                        StartIcon="@Icons.Material.Filled.DownloadForOffline"
+                                                        Color="Color.Secondary"
+                                                        Title="list of notes for selected students گزارش يادداشت هاي داشجويان انتخاب شده" />
+                                        <MudFabMenuItem OnClick="BtnNewStudentTodoNote"
+                                                        StartIcon="@Icons.Material.Filled.ContentPasteGo"
+                                                        Color="Color.Primary"
+                                                        Title="send a reminder note to selected students ارسال يادداشت انجام کارها به داشجويان انتخاب شده" />
+                                        <MudFabMenuItem OnClick="BtnNewQuickMessage"
+                                                        StartIcon="@Icons.Material.Filled.ForwardToInbox"
+                                                        Color="Color.Primary"
+                                                        Title="send a quick message to selected students ارسال پيام سريع و کوتاه به داشجويان انتخاب شده" />
                                         </MudFabMenu>
                                     </div>
                                 }
@@ -1050,23 +1067,23 @@ else
         <br />
         <hr />
             <div style="text-align: center;">
-                <button type="button"
-                    class="btn btn-link pulse-hover"
-                    @onclick="BtnBack">
-                <img src="/img/icoList.png" width="32" />
-                </button>
-                <button type="button"
-                    class="btn btn-link pulse-hover"
-                    @onclick='() => BtnGotoPage("N")'>
-                <img src="/img/icoNoteBook.png" width="38" />
-                </button>
-                <button type="button"
-                    class="btn btn-link pulse-hover"
-                    @onclick='() => BtnGotoPage("C")'>
-                <img src="/img/icoSwitchBoardCourses.png" width="42" />
-                </button>
+            <MudIconButton Icon="@Icons.Material.Filled.List"
+                           Color="Color.Dark"
+                           Size="Size.Large"
+                           OnClick="BtnBack"
+                           Title="students" />
+            <MudIconButton Icon="@Icons.Material.Filled.BookmarkAdd"
+                           Color="Color.Dark"
+                           Size="Size.Large"
+                           OnClick='() => BtnGotoPage("N")'
+                           Title="notebooks" />
+            <MudIconButton Icon="@Icons.Material.Filled.ImportContacts"
+                           Color="Color.Dark"
+                           Size="Size.Large"
+                           OnClick='() => BtnGotoPage("C")'
+                           Title="students" />
             <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
-                           Color="Color.Tertiary"
+                           Color="Color.Info"
                            Size="Size.Large"
                            OnClick="BtnHelpSignupNewTeacher"
                            Title="how to import students from excel" />
@@ -1294,6 +1311,11 @@ else
             }
         StateHasChanged();
         }
+    private async Task BtnClearListStudents ()
+        {
+        lstStudents.Clear ();
+        StateHasChanged();
+        }
     private async Task BtnReportStudent (int Id, string mode)
         {
         if (Id > 0)
@@ -1430,6 +1452,7 @@ else
                 if (resultx)
                     {
                     Snackbar.Add($"message sent to {_countS} students", Severity.Success);
+                    _cmd = "";
                     await BtnShowMessages(true);
                     }
                 else
