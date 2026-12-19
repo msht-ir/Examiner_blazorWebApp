@@ -1,4 +1,5 @@
 ﻿@page "/T_ReportStudents/{mode}/{Id}"
+@using System.Globalization
 @using ExaminerB.Service
 @inject FeService feService
 @inject NavigationManager Navman
@@ -52,7 +53,7 @@ else
                                         <TitleContent>
                                             <div class="d-flex">
                                             <MudIcon Icon="@Icons.Material.Filled.AccountBox" Color="Color.Dark" class="mr-3"></MudIcon>
-                                            <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:medium;">Account info</span></MudText>
+                                            <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:medium;">account info</span></MudText>
                                             </div>
                                         </TitleContent>
                                         <ChildContent>
@@ -101,7 +102,7 @@ else
                                         <TitleContent>
                                             <div class="d-flex">
                                             <MudIcon Icon="@Icons.Material.Filled.ImportContacts" Color="Color.Dark" class="mr-3"></MudIcon>
-                                            <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:medium;">Courses</span></MudText>
+                                            <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:medium;">courses</span></MudText>
                                             </div>
                                         </TitleContent>
                                         <ChildContent>
@@ -149,7 +150,7 @@ else
                                         <TitleContent>
                                             <div class="d-flex">
                                             <MudIcon Icon="@Icons.Material.Filled.ChromeReaderMode" Color="Color.Dark" class="mr-3"></MudIcon>
-                                            <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:medium;">Exams</span></MudText>
+                                            <MudText><span style="font-weight:normal;color:rgb(100,100,100);font-family:'Segoe UI'; font-size:medium;">exams</span></MudText>
                                             </div>
                                         </TitleContent>
                                         <ChildContent>
@@ -183,7 +184,6 @@ else
                                                                         <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Primary" Title="view student exam sheet" OnClick='() => BtnReviewStudentTestsSheet(exm.StudentExamId, "studentexamtests")' />
                                                                         <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Dark" Title="delete this exam sheet" OnClick="() => BtnDeleteStudentExam(exm.StudentExamId)" />
                                                                         <MudIconButton Icon="@Icons.Material.Filled.Save" Color="Color.Dark" Title="save changes (is active / can review)" OnClick="() => BtnUpdateStudentExam(exm)" />
-
                                                                         </td>
                                                                         <td style="width:140px">
                                                                         @if (exm.StudentExamTags >= 4)
@@ -219,7 +219,6 @@ else
                                         </ChildContent>
                                     </MudExpansionPanel>
                                 }
-                            <hr style="color:indianred;margin-bottom:35px;" />
                             </div>
                         </div>
                     </div>
@@ -249,6 +248,16 @@ else
     User user = new User();
     List<User> lstStudents = new List<User>();
     public bool _hasFetched = false;
+    private DateTime _currentDay = DateTime.Today; // Must declare and initialize
+    public class ColoredCalendarItem : CalendarItem
+        {
+        public Color ItemColor { get; set; } = Color.Primary; // MudBlazor's Color enum
+        public int ItemType { get; set; } = 0; // types: 1: StudentExam 2: TodoNote
+        public int ItemId { get; set; } = 0;   // Id of the StudentExam or the Note
+        public int CourseId { get; set; } = 0;   // Id of the Course (of the Exam)
+        public string CourseName { get; set; } = "";   // name of the Course (of the Exam)
+        }
+    private List<ColoredCalendarItem> calendarEvents = new();
 
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
