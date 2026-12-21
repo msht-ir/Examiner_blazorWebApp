@@ -46,7 +46,7 @@
                     <TitleContent>
                         <div class="d-flex">
                         @* SE_Tags 1:active 2:started 4:finished 8:review *@
-                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Dark" class="mr-3"></MudIcon>
+                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Primary" class="mr-3"></MudIcon>
                             <MudText>
                             <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
                             </MudText>
@@ -633,7 +633,7 @@
                 <MudExpansionPanel MaxHeight="800" Expanded="false" Style="background-color:whitesmoke">
                     <TitleContent>
                         <div class="d-flex">
-                        <MudIcon Icon="@Icons.Material.Filled.EditNote" Color="@(appState.Clps == "SN" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
+                        <MudIcon Icon="@Icons.Material.Filled.Book" Color="@(appState.Clps == "SN" ? Color.Warning : Color.Dark)" class="mr-3"></MudIcon>
                             <MudText>
                             <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> notebooks </span>
                             </MudText>
@@ -642,21 +642,21 @@
                     <ChildContent>
                         <div id="T3">
                             <div style="text-align:center">
-                            <MudIconButton Icon="@Icons.Material.Filled.BookmarkAdd"
+                            <MudIconButton Icon="@Icons.Material.Filled.Book"
                                            Color="Color.Primary"
-                                           Size="Size.Large"
+                                           Size="Size.Medium"
                                            OnClick="GotoNotebooks"
                                            Title="notebooks" />
-                            <MudIconButton Icon="@Icons.Material.Filled.EditNote"
+                            <MudIconButton Icon="@Icons.Material.Filled.PlaylistAdd"
                                            Color="Color.Primary"
-                                           Size="Size.Large"
+                                           Size="Size.Medium"
                                            OnClick="CreateNote"
-                                           Title="add new quick note" />
+                                           Title="new quick note" />
                             </div>
                         @* LIST NOTES *@
                         @if (lstNotes.Count > 0)
                             {
-                            <h6 style="text-align:left;color:forestgreen;margin:10px;">sticky notes</h6>
+                            <h6 style="text-align:left;color:forestgreen;margin:10px;">quick notes</h6>
                             }
                         @foreach (Note notex in lstNotes)
                             {
@@ -693,7 +693,7 @@
                                                         <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Success" OnClick="() => BtnShowNoteInDialog(notex)" />
-                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" />
+                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Dark" OnClick="() => BtnDeleteNote(notex.NoteId)" />
                                                         </MudFabMenu>
                                                     </div>
                                                 </MudCardContent>
@@ -734,7 +734,7 @@
                                                         <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" />
                                                         <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Primary" OnClick="() => BtnShowNoteInDialog(notex)" />
-                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" />
+                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Dark" OnClick="() => BtnDeleteNote(notex.NoteId)" />
                                                         </MudFabMenu>
                                                     </div>
                                                 </MudCardContent>
@@ -829,7 +829,7 @@
             @* <MudSwitch @bind-Value="_help" Label="help" Color="Color.Primary" Dense="true" title="هنگام عبور ماوس، راهنمايي کن"></MudSwitch> *@
                 <div class="d-flex gap-4 justify-content-center" style="text-align:center; margin-top:30px;">
                     <MudButton Variant="Variant.Filled"
-                           EndIcon="@Icons.Material.Filled.VpnKey"
+                           StartIcon="@Icons.Material.Filled.QrCode"
                            Size="Size.Small"
                            OnClick="@(() => BtnChangeStudentPassword())"
                            title="پسورد و تنظيمات"
@@ -837,7 +837,7 @@
                     Password
                     </MudButton>
                     <MudButton Variant="Variant.Filled"
-                           EndIcon="@Icons.Material.Filled.Logout"
+                           StartIcon="@Icons.Material.Filled.Logout"
                            Size="Size.Small"
                            OnClick="@(() => BtnExit())"
                            style="color:indianred"

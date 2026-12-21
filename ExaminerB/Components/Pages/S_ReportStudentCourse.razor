@@ -14,73 +14,78 @@ else
             <div class="d-flex flex-column align-items-center justify-content-center mt-2 px-0" style="max-width: 500px; margin: 0 auto;">
             <h4>@student.UserName</h4>
             <h6 style="color: indianred">@courseName<span style="font-size: small; color: royalblue">Running Tests</span><span style="color: black; font-style: italic"> report</span></h6>
-                <button class="btn btn-link" @onclick="() => BtnBack()">
-                <img src="/img/icoBack3.png" style="width: 36px" />
-                </button>
-            </div>            @{
-        int i = 0;
-        string testDirection = "";
-        string optionDirection = "";
-        //GetCourseInfoById (courseId);
-        }
-    <hr />
-    @foreach (StudentCourseTest tst in lstStudentCourseTests)
-        {
-            <MudContainer Class="mt-2 px-0" style="max-width:500px; margin:0 auto;">
-                <MudCard Class="mx-0">
-                    <MudCardContent Style="background-color:whitesmoke;">
-                        @{
-                        i++;
-                        testDirection = ((tst.TestTags & 1) == 1) ? "direction: rtl;text-align:right;" : "";
-                        optionDirection = ((tst.TestTags & 2) == 2) ? "direction: rtl;text-align:right;" : "";
-                        }
-                    <div style="@testDirection"><span style="font-weight:bold;">@i: @tst.TestTitle</span></div>
-                    @foreach (var opt in tst.TestOptions)
-                        {
-                        int optcolor = 0;
-                        if (opt.TestOptionId == tst.TestKey)
-                            {
-                            optcolor = optcolor | 1;
+            <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                           Color="Color.Dark"
+                           Size="Size.Large"
+                           OnClick="@(() => BtnBack())"
+                           Title="exit examiner" />
+            </div>
+            @{
+            int i = 0;
+            string testDirection = "";
+            string optionDirection = "";
+            //GetCourseInfoById (courseId);
+            }
+        <hr />
+        @foreach (StudentCourseTest tst in lstStudentCourseTests)
+            {
+                <MudContainer Class="mt-2 px-0" style="max-width:500px; margin:0 auto;">
+                    <MudCard Class="mx-0">
+                        <MudCardContent Style="background-color:whitesmoke;">
+                            @{
+                            i++;
+                            testDirection = ((tst.TestTags & 1) == 1) ? "direction: rtl;text-align:right;" : "";
+                            optionDirection = ((tst.TestTags & 2) == 2) ? "direction: rtl;text-align:right;" : "";
                             }
-                        if (opt.TestOptionId == tst.UserAns)
+                        <div style="@testDirection"><span style="font-weight:bold;">@i: @tst.TestTitle</span></div>
+                        @foreach (var opt in tst.TestOptions)
                             {
-                            optcolor = optcolor | 2;
+                            int optcolor = 0;
+                            if (opt.TestOptionId == tst.TestKey)
+                                {
+                                optcolor = optcolor | 1;
+                                }
+                            if (opt.TestOptionId == tst.UserAns)
+                                {
+                                optcolor = optcolor | 2;
+                                }
+                            switch (optcolor)
+                                {
+                                case 0:
+                                        {
+                                        <div style="@optionDirection color:black"> - @opt.TestOptionTitle</div>
+                                        break;
+                                        }
+                                case 1:
+                                        {
+                                        <div style="@optionDirection color:blue"> ( ) @opt.TestOptionTitle</div>
+                                        break;
+                                        }
+                                case 2:
+                                        {
+                                        <div style="@optionDirection color:red"> (x) @opt.TestOptionTitle</div>
+                                        break;
+                                        }
+                                case 3:
+                                        {
+                                        <div style="@optionDirection color:goldenrod;font-weight:bold"> - @opt.TestOptionTitle</div>
+                                        break;
+                                        }
+                                }
                             }
-                        switch (optcolor)
-                            {
-                            case 0:
-                                    {
-                                    <div style="@optionDirection color:black"> - @opt.TestOptionTitle</div>
-                                    break;
-                                    }
-                            case 1:
-                                    {
-                                    <div style="@optionDirection color:blue"> ( ) @opt.TestOptionTitle</div>
-                                    break;
-                                    }
-                            case 2:
-                                    {
-                                    <div style="@optionDirection color:red"> (x) @opt.TestOptionTitle</div>
-                                    break;
-                                    }
-                            case 3:
-                                    {
-                                    <div style="@optionDirection color:goldenrod;font-weight:bold"> - @opt.TestOptionTitle</div>
-                                    break;
-                                    }
-                            }
-                        }
-                    </MudCardContent>
-                </MudCard>
-            </MudContainer>
-        }
-    </EditForm>
-<br />
-    <div style="text-align:center">
-        <button class="btn btn-link" @onclick="() => BtnBack()">
-        <img src="/img/icoBack3.png" style="width:36px" />
-        </button>
-    </div>
+                        </MudCardContent>
+                    </MudCard>
+                </MudContainer>
+            }
+        </EditForm>
+    <br />
+        <div style="text-align:center">
+        <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                       Color="Color.Dark"
+                       Size="Size.Large"
+                       OnClick="@(() => BtnBack())"
+                       Title="exit examiner" />
+        </div>
     }
 
 @code {
