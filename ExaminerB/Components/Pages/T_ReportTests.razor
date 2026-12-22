@@ -2,7 +2,6 @@
 @using ExaminerB.Service
 @using Microsoft.VisualBasic
 @using QRCoder
-@using System.Drawing
 @inject FeService feService
 @inject NavigationManager Navman
 @inject AppState appState
@@ -62,18 +61,24 @@ else
         <EditForm Model="lstxTests" style="max-width:600px; margin: 0 auto;">
         <hr />
             <div class="d-flex align-items-center" style="text-align: center; text-align:center">
-            @* Back *@
-                <button class="btn btn-link" @onclick="BtnBack">
-                <img src="/img/icoBack3.png" title="Back بازگشت" alt="Edit" width="40" />
-                </button>
             @* Font *@
-                <button class="btn btn-link" @onclick="BtnChangeFontSize">
-                <img src="/img/icoFontAa.png" title="Use Larger/Smaller  تغيير انداز فونت" alt="Edit" width="35" />
-                </button>
+            <MudIconButton Icon="@Icons.Material.Filled.FormatSize"
+                           Color="Color.Dark"
+                           Size="Size.Medium"
+                           OnClick="BtnChangeFontSize"
+                           Title="font size  انداز فونت" />
             @* Keys *@
-                <button class="btn btn-link" @onclick="BtnShowAnswers">
-                <img src="/img/icoKeys.png" title="Show Test Answers گزينه صحيح را نمايش بده" alt="Edit" width="30" />
-                </button>
+            <MudIconButton Icon="@Icons.Material.Filled.VpnKey"
+                           Color="Color.Primary"
+                           Size="Size.Medium"
+                           OnClick="BtnShowAnswers"
+                           Title="Show Test Answers گزينه صحيح را نمايش بده" />
+            @* Back *@
+            <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                           Color="Color.Dark"
+                           Size="Size.Medium"
+                           OnClick="BtnBack"
+                           Title="Back بازگشت" />
             @* Paginate *@
             @if ((appState.Cmd.ToLower() == "coursetests") || (appState.Cmd.ToLower() == "coursetopictests"))
                 {
@@ -528,21 +533,29 @@ else
                 </div>
             }
             <div style="text-align: center;">
-                <button class="btn btn-link" type="submit" @onclick="BtnBack">
-                <img src="/img/icoBack3.png" width="40" />
-                </button>
             @if ((appState.Cmd == "studentexamtests") || (appState.Cmd == "studentexamtestsraw") || (appState.Cmd == "studentexamtestsanswers"))
                 {
-                    <button class="btn btn-link" @onclick="BtnShowRawAnswerSheet">
-                    <img src="/img/gifQRCode.gif" title="show raw answer sheet" alt="show raw answer sheet" width="45" />
-                    </button>
-                    <button class="btn btn-link" @onclick="BtnShowTestKeys">
-                    <img src="/img/icoKeys.png" title="show student answers" alt="Show student answers" width="30" />
-                    </button>
-                    <button class="btn btn-link" @onclick="BtnShowStudentAnswers">
-                    <img src="/img/icoReport1.png" title="show student answers" alt="Show student answers" width="30" />
-                    </button>
+                <MudIconButton Icon="@Icons.Material.Filled.QrCode"
+                               Color="Color.Dark"
+                               Size="Size.Medium"
+                               OnClick="BtnShowRawAnswerSheet"
+                               Title="show raw answer sheet" />
+                <MudIconButton Icon="@Icons.Material.Filled.VpnKey"
+                               Color="Color.Dark"
+                               Size="Size.Medium"
+                               OnClick="BtnShowTestKeys"
+                               Title="show test keys" />
+                <MudIconButton Icon="@Icons.Material.Filled.ListAlt"
+                               Color="Color.Dark"
+                               Size="Size.Medium"
+                               OnClick="BtnShowStudentAnswers"
+                               Title="show student answers" />
                 }
+            <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                           Color="Color.Dark"
+                           Size="Size.Medium"
+                           OnClick="BtnBack"
+                           Title="Back بازگشت" />
             </div>
         <hr />
         </EditForm>
@@ -1000,14 +1013,14 @@ else
         //QRCodeData qrData = qrGen.CreateQrCode ($"{@appState.StudentName} - {@appState.StudentNickname}", QRCodeGenerator.ECCLevel.Q);
         QRCodeData qrData = qrGen.CreateQrCode($"{@appState.StudentId}", QRCodeGenerator.ECCLevel.Q);
         QRCode qRCode = new QRCode(qrData);
-        Bitmap bitmap = qRCode.GetGraphic(15);
+        System.Drawing.Bitmap bitmap = qRCode.GetGraphic(15);
         var BitmapBytes = ConvertBitmapToBytes(bitmap);
         var bitmapBytes = ConvertBitmapToBytes(bitmap);
         // Convert to base64 for displaying in img tag
         qrCodeImageUrl = $"data:image/png;base64,{Convert.ToBase64String(bitmapBytes)}";
         StateHasChanged();
         }
-    private byte [] ConvertBitmapToBytes (Bitmap bitmap)
+    private byte [] ConvertBitmapToBytes (System.Drawing.Bitmap bitmap)
         {
         using (MemoryStream ms = new())
             {

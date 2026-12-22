@@ -18,12 +18,16 @@ else
             <h6 style="color:rgb(120,120,250)">@studentExam.ExamTitle <span style="color:gray;font-size:smaller;"> [ @studentExam.CourseName ] </span></h6>
             <span style="font-size:small;color:indianred;">@student.UserName</span>
             <hr />
-                <button class="btn btn-link" @onclick="BtnBackToStudentExams">
-                <img src="/img/icoBack3.png" width="35" />
-                </button>
-                <button class="btn btn-link" @onclick="BtnCalcPercents">
-                <img src="/img/gifChartPie.gif" width="30" />
-                </button>
+            <MudIconButton Icon="@Icons.Material.Filled.PieChart"
+                           Color="Color.Dark"
+                           Size="Size.Medium"
+                           OnClick="@(() => BtnCalcPercents())"
+                           Title="percents" />
+            <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                           Color="Color.Dark"
+                           Size="Size.Medium"
+                           OnClick="@(() => BtnBackToStudentExams())"
+                           Title="back" />
             @if (appState.Cmd == "ShowStudentExamStats")
                 {
                 <hr />
@@ -45,7 +49,6 @@ else
                     <br />
                     </div>
                 }
-            <hr />
             </div>
             @{
             i = 0;
@@ -159,9 +162,11 @@ else
             </div>
         </EditForm>
         <div style="text-align:center">
-            <button class="btn btn-link" @onclick="() => BtnBackToStudentExams()">
-            <img src="/img/icoBack3.png" style="width:40px" />
-            </button>
+        <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                       Color="Color.Dark"
+                       Size="Size.Medium"
+                       OnClick="@(() => BtnBackToStudentExams())"
+                       Title="back" />
         </div>
     }
 

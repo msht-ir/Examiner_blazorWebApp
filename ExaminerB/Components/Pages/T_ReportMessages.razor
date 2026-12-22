@@ -39,15 +39,19 @@ else
             <div style="text-align:center">
             @if (appState.Cmd == "ShowStudentMessageStats" & @nMessagesAll > 0)
                 {
-                    <button class="btn btn-link" @onclick="BtnBack">
-                    <img src="/img/icoBack3.png" width="40" />
-                    </button>
                 @if (user.UserRole == "teacher")
                     {
-                        <button class="btn btn-link" @onclick="() => BtnDelete_MessagesOfstudent(Id)">
-                        <img src="/img/icoDelete2.png" width="35" title="delete all the messages sent to this student"/>
-                        </button>
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                                   Color="Color.Dark"
+                                   Size="Size.Medium"
+                                   OnClick="() => BtnDelete_MessagesOfstudent(Id)"
+                                   Title="delete all the messages sent to this student" />
                     }
+                <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                               Color="Color.Dark"
+                               Size="Size.Medium"
+                               OnClick="BtnBack"
+                               Title="back" />
                 <br />
                 <hr />
                     <div style="text-align:left; padding-left:25px;background-color:whitesmoke">
@@ -73,18 +77,24 @@ else
                 }
             else
                 {
-                    <button class="btn btn-link" @onclick="BtnBack">
-                    <img src="/img/icoBack3.png" width="40" />
-                    </button>
                 @if (user.UserRole == "teacher")
                     {
-                        <button class="btn btn-link" @onclick="BtnCalcPercentsForStudent">
-                        <img src="/img/gifChartPie.gif" width="40" />
-                        </button>
+                    <MudIconButton Icon="@Icons.Material.Filled.PieChart"
+                                   Color="Color.Dark"
+                                   Size="Size.Medium"
+                                   OnClick="BtnCalcPercentsForStudent"
+                                   Title="stats" />
                     }
-                    <button class="btn btn-link" @onclick="() => BtnDelete_MessagesOfstudent(Id)">
-                    <img src="/img/icoDelete2.png" width="35" title="delete all the messages sent to this student" />
-                    </button>
+                <MudIconButton Icon="@Icons.Material.Filled.Delete"
+                               Color="Color.Dark"
+                               Size="Size.Medium"
+                               OnClick="() => BtnDelete_MessagesOfstudent(Id)"
+                               Title="delete all the messages sent to this student" />
+                <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                               Color="Color.Dark"
+                               Size="Size.Medium"
+                               OnClick="BtnBack"
+                               Title="back" />
                 }
             </div>
         }
@@ -374,13 +384,15 @@ else
     </EditForm>
     <div style="text-align:center">
     <br />
-        <button class="btn btn-link" @onclick="BtnBack">
-        <img src="/img/icoBack3.png" width="40" />
-        </button>
+    <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                   Color="Color.Dark"
+                   Size="Size.Medium"
+                   OnClick="BtnBack"
+                   Title="back" />
     </div>
-    <script>
+    @* <script>
     window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    </script>
+    </script> *@
 
 @code {
     [Parameter]
