@@ -144,11 +144,11 @@ else
                                         {
                                         @* superuser can create a new department *@
                                             <div style="text-align: left;">
-                                                <button type="button"
-                                                    class="btn btn-link pulse-hover"
-                                                    @onclick='() => BtnAddNewDepartment()'>
-                                                <img src="/img/icoAdd1.png" width="18" />
-                                                </button>
+                                            <MudIconButton Icon="@Icons.Material.Filled.AddBusiness"
+                                                           Color="Color.Primary"
+                                                           Size="Size.Medium"
+                                                           OnClick='() => BtnAddNewDepartment()'
+                                                           Title="new department" />
                                             </div>
                                         }
                                     <hr style="color:indianred" />
@@ -261,9 +261,9 @@ else
                                                   Margin="Margin.Dense"
                                                   Autocomplete="off"
                                                   Style="margin-right:40px;"
-                                                  Adornment="Adornment.End"
+                                                  @* Adornment="Adornment.End"
                                                   AdornmentIcon="@Icons.Material.Filled.Save"
-                                                  OnAdornmentClick="() => BtnUpdateTeacher()"
+                                                  OnAdornmentClick="() => BtnUpdateTeacher()" *@
                                                   Class="my-textfield" />
                                     </div>
                                     <div class="d-flex">
@@ -308,7 +308,7 @@ else
                                     @* Can Change Pass? *@
                                         <MudSwitch @bind-Value="_teacher.CanChangePass"
                                                Label="can change password"
-                                               Color="Color.Dark"
+                                               Color="Color.Primary"
                                                Dense="true"
                                                Style="margin-top:5px;font-family:Tahoma;"
                                                title="کاربر مي تواند پسورد خود را تغيير دهد">
@@ -342,7 +342,7 @@ else
                                         @* Is Admin? *@
                                             <MudSwitch @bind-Value="_teacher.IsAdmin"
                                                    Label="Admin"
-                                                   Color="Color.Secondary"
+                                                   Color="Color.Dark"
                                                    Dense="true"
                                                    Style="margin-top:5px;font-family:Tahoma;"
                                                    title="کاربر ادمين دپارتمان است">
@@ -350,12 +350,16 @@ else
                                         }
                                     </div>
                                     <div class="d-flex" style="display: flex; flex-direction: row; justify-content: center; align-items: center;">
-                                        <button class="btn btn-link pulse-hover" style="margin-top:30px;" Title="cancel" @onclick="BtnUpdateTeacher">
-                                        <img src="/img/icoSave2.png" width="20" />
-                                        </button>
-                                        <button class="btn btn-link pulse-hover" style="margin-top:30px;" Title="cancel" @onclick="BtnCancel">
-                                        <img src="/img/icoCancel.png" width="20" />
-                                        </button>
+                                    <MudIconButton Icon="@Icons.Material.Filled.Save"
+                                                   Color="Color.Dark"
+                                                   Size="Size.Medium"
+                                                   OnClick="@(() => BtnUpdateTeacher())"
+                                                   Title="save" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                                                   Color="Color.Dark"
+                                                   Size="Size.Medium"
+                                                   OnClick="@(() => BtnCancel())"
+                                                   Title="cancel" />
                                     </div>
                                 </MudCardContent>
                             </MudCard>
@@ -370,11 +374,11 @@ else
                                 <MudCardContent Style="background-color:rgba(249,249,249);">
                                 <h3 style="text-align:center;color:royalblue;font-style:italic;">teachers</h3>
                                     <div style="text-align: left;">
-                                        <button type="button"
-                                            class="btn btn-link pulse-hover"
-                                            @onclick='() => BtnAddNewTeacher()'>
-                                        <img src="/img/icoAdd1.png" width="18" />
-                                        </button>
+                                    <MudIconButton Icon="@Icons.Material.Filled.PersonAdd"
+                                                   Color="Color.Primary"
+                                                   Size="Size.Medium"
+                                                   OnClick='() => BtnAddNewTeacher()'
+                                                   Title="new teacher" />
                                     </div>
                                 <hr style="color:indianred" />
                                 @foreach (User user in lstTeachers)
@@ -545,13 +549,12 @@ else
                     }
             }
         @* FOOTER *@
-
             <div style="text-align: center;margin-top:40px;">
-                <button type="button"
-                    class="btn btn-link pulse-hover"
-                    @onclick='() => BtnGotoPage("M")'>
-                <img src="/img/icoList.png" width="32" />
-                </button>
+            <MudIconButton Icon="@Icons.Material.Filled.List"
+                           Color="Color.Dark"
+                           Size="Size.Large"
+                           OnClick='() => BtnGotoPage("M")'
+                           Title="list of departments" />
             </div>
         </EditForm>
     }
