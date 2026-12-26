@@ -13,21 +13,17 @@
     {
     <_LoadingTimer />
     }
-else if (appState.Cmd == "CreateNewSubprojectNote")
-    {
-    <Modal_CreateNote />
-    }
 else if (appState.Cmd == "ShowNoteInDialog")
     {
     <Modal_ShowNote OnClose="HandleModalClose" />
     }
 else if (appState.Cmd == "UpdateNote")
     {
-    <Modal_CreateNote OnClose="HandleModalClose" />
+    <Modal_CreateNote note=@note OnClose="HandleModalClose" />
     }
 else if (appState.Cmd == "CreateNote")
     {
-    <Modal_CreateNote OnClose="HandleModalClose" />
+    <Modal_CreateNote note=@note OnClose="HandleModalClose" />
     }
 else
     {
@@ -249,7 +245,7 @@ else
                                             <button class="btn btn-link" @onclick="() => BtnCalcPercentsForMessage(message)">
                                             <img src="/img/icoChartPie.png" width="22" />
                                             </button>
-                                            <button class="btn btn-link" Title="change font" @onclick="() => BtnCangeFont(message.MessageId)">
+                                            <button class="btn btn-link" Title="change font" @onclick="() => BtnChangeFont(message.MessageId)">
                                             <img src="/img/icoFontAa.png" width="20" />
                                             </button>
                                         </div>
@@ -390,9 +386,6 @@ else
                    OnClick="BtnBack"
                    Title="back" />
     </div>
-    @* <script>
-    window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    </script> *@
 
 @code {
     [Parameter]
@@ -429,6 +422,7 @@ else
     List<StudentMessage> lstStudentMessages = new List<StudentMessage>();
     List<StudentMessage> lstStudentMessageInstances = new List<StudentMessage>();
     List<Note> lstNotes = new List<Note>();
+    Note note = new Note ();
     public bool _hasFetched = false;
     string _cmd = "";
     string _font = "font-family:'Segoe UI';";
@@ -628,7 +622,7 @@ else
                 }
             }
         }
-    private void BtnCangeFont (int messageId)
+    private void BtnChangeFont (int messageId)
         {
         if (messageId == Convert.ToInt32(appState.MessageId))
             {
@@ -658,10 +652,22 @@ else
                     };
             if (referenceType.HasValue)
                 {
-                appState.SetNoteReferenceId(Id);
-                appState.SetNoteReferenceType(referenceType.Value);
+                note = new Note()
+                    {
+                    NoteId = 0,
+                    ReferenceId = Id,
+                    ReferenceType = referenceType.Value,
+                    ReferenceName = "",
+                    NoteDateTime = DateTime.Now,
+                    NoteDueDateTime = DateTime.Now,
+                    NoteText = "",
+                    NoteTags = 0,
+                    CreatorId = Convert.ToInt32(appState.UserId)
+                    };
                 appState.SetCmd("CreateNote");
                 StateHasChanged();
+
+
                 }
             }
         else
@@ -733,16 +739,37 @@ else
         appState.SetCmd("ShowNoteInDialog");
         StateHasChanged();
         }
-    public async Task BtnEditNoteInDialog (Note note)
+    public async Task BtnEditNoteInDialog (Note _note)
         {
-        appState.SetSelectedNoteId(note.NoteId);
-        appState.SetNoteReferenceId(note.ReferenceId);
-        appState.SetNoteReferenceType(note.ReferenceType);
-        appState.SetNoteDateTime(note.NoteDateTime.ToString("yyyy-MM-dd HH:mm"));
-        appState.SetNoteDueDateTime(note.NoteDueDateTime?.ToString("yyyy-MM-dd HH:mm")); //use ? becuse note.NoteDueDateTime is nullable
-        appState.SetNoteText(note.NoteText);
-        appState.SetNoteIsRtl(note.IsRtl);
-        appState.SetNoteCreatorId(note.CreatorId);
+        //appState.SetNoteDateTime(note.NoteDateTime.ToString("yyyy-MM-dd HH:mm"));
+        //appState.SetNoteDueDateTime(note.NoteDueDateTime?.ToString("yyyy-MM-dd HH:mm")); //use ? becuse note.NoteDueDateTime is nullable
+        note = new Note()
+            {
+            NoteId = _note.NoteId,
+            ReferenceId = _note.ReferenceId,
+            ReferenceType = _note.ReferenceType,
+            ReferenceName = _note.ReferenceName,
+            NoteDateTime = _note.NoteDateTime,
+            NoteDueDateTime = _note.NoteDueDateTime,
+            NoteText = _note.NoteText,
+            NoteTags = _note.NoteTags,
+            CreatorId = _note.CreatorId
+            };
+        if (appState.UserRole == "teacher")
+            {
+            note.ReferenceType = 12;
+            appState.SetNoteReferenceType(12);
+            }
+        else if (appState.UserRole == "student")
+            {
+            note.ReferenceType = 2;
+            appState.SetNoteReferenceType(2);
+            }
+        else
+            {
+            note.ReferenceType = 0;
+            appState.SetNoteReferenceType(0);
+            }
         appState.SetCmd("UpdateNote");
         StateHasChanged();
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list

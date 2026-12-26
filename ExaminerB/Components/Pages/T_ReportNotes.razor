@@ -36,11 +36,11 @@ else
             }
         else if (appState.Cmd == "UpdateNote")
             {
-            <Modal_CreateNote OnClose="HandleModalClose" />
+            <Modal_CreateNote note=@note OnClose="HandleModalClose" />
             }
         else if (appState.Cmd == "CreateNote")
             {
-            <Modal_CreateNote OnClose="HandleModalClose" />
+            <Modal_CreateNote note=@note OnClose ="HandleModalClose" />
             }
         else
             {
@@ -220,9 +220,6 @@ else
             </button>
         </div>
     }
-@* <script>
-    window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    </script> *@
 
 @code {
     [Parameter]
@@ -240,8 +237,8 @@ else
     int ProjectId = 0;
     int SubprojectId = 0;
     string _cmd = "";
-
     User user = new User();
+    Note note = new Note ();
     List<Note> lstNotes = new List<Note>();
     List<Project> lstProjects = new List<Project>();
     List<Subproject> lstSubprojects = new List<Subproject>();
@@ -357,10 +354,21 @@ else
     public async Task CreateNote ()
         {
         //ReferenceTypes 1:quicknote(s) 2:SectNote(s) 11:quicknote(t) 12:SectNote(t) 13:StudentNote(t) 14:GroupNote(t) 15:CourseNote(t) 16:ExamNote(t) 17:StudentExamNote(t)
-        appState.SetNoteReferenceType(1);
-        appState.SetNoteReferenceId(Convert.ToInt32(appState.UserId));
+        note = new Note()
+            {
+            NoteId = 0,
+            ReferenceId = Convert.ToInt32(appState.UserId),
+            ReferenceType = 1,
+            ReferenceName = "",
+            NoteDateTime = DateTime.Now,
+            NoteDueDateTime = DateTime.Now,
+            NoteText = "",
+            NoteTags = 0,
+            CreatorId = Convert.ToInt32(appState.UserId)
+            };
         appState.SetCmd("CreateNote");
         StateHasChanged();
+
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_CreateNote: [Parameter] public EventCallback OnClose
         }
@@ -380,19 +388,40 @@ else
         //After the Modal_ShowNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_ShowNote: [Parameter] public EventCallback OnClose
         }
-    public async Task BtnEditNoteInDialog (Note note)
+    public async Task BtnEditNoteInDialog (Note _note)
         {
-        appState.SetSelectedNoteId(note.NoteId);
-        appState.SetNoteDateTime(note.NoteDateTime.ToString("yyyy-MM-dd HH:mm"));
-        appState.SetNoteDueDateTime(note.NoteDueDateTime?.ToString("yyyy-MM-dd HH:mm")); //use ? becuse note.NoteDueDateTime is nullable
-        appState.SetNoteText(note.NoteText);
-        appState.SetNoteIsRtl(note.IsRtl);
-        appState.SetNoteIsTodo(note.IsTodo);
-        appState.SetNoteReferenceId(note.ReferenceId);
-        appState.SetNoteReferenceType(note.ReferenceType);
-        appState.SetNoteReferenceName(note.ReferenceName);
+        //appState.SetNoteDateTime(note.NoteDateTime.ToString("yyyy-MM-dd HH:mm"));
+        //appState.SetNoteDueDateTime(note.NoteDueDateTime?.ToString("yyyy-MM-dd HH:mm")); //use ? becuse note.NoteDueDateTime is nullable
+        note = new Note()
+            {
+            NoteId = _note.NoteId,
+            ReferenceId = _note.ReferenceId,
+            ReferenceType = _note.ReferenceType,
+            ReferenceName = _note.ReferenceName,
+            NoteDateTime = _note.NoteDateTime,
+            NoteDueDateTime = _note.NoteDueDateTime,
+            NoteText = _note.NoteText,
+            NoteTags = _note.NoteTags,
+            CreatorId = _note.CreatorId
+            };
+        if (appState.UserRole == "teacher")
+            {
+            note.ReferenceType = 12;
+            appState.SetNoteReferenceType(12);
+            }
+        else if (appState.UserRole == "student")
+            {
+            note.ReferenceType = 2;
+            appState.SetNoteReferenceType(2);
+            }
+        else
+            {
+            note.ReferenceType = 0;
+            appState.SetNoteReferenceType(0);
+            }
         appState.SetCmd("UpdateNote");
         StateHasChanged();
+
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_CreateNote: [Parameter] public EventCallback OnClose
         }

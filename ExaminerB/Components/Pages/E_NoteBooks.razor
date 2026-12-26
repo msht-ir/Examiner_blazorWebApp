@@ -20,7 +20,7 @@
     }
 else if (appState.Cmd == "CreateNote")
     {
-    <Modal_CreateNote OnClose="HandleModalClose" />
+    <Modal_CreateNote note=@note OnClose="HandleModalClose" />
     }
 else if (appState.Cmd == "ShowNoteInDialog")
     {
@@ -28,7 +28,7 @@ else if (appState.Cmd == "ShowNoteInDialog")
     }
 else if (appState.Cmd == "UpdateNote")
     {
-    <Modal_CreateNote OnClose="HandleModalClose" />
+    <Modal_CreateNote note=@note OnClose="HandleModalClose" />
     }
 else
     {
@@ -541,7 +541,6 @@ else
             _hasFetched = true;
             }
         }
-
     protected override async Task OnAfterRenderAsync (bool firstRender)
         {
         if (shouldFocusNewProject)
@@ -550,17 +549,14 @@ else
             await refNewProject.FocusAsync();
             }
         }
-
     private void TriggerRender ()
         {
         InvokeAsync(StateHasChanged);
         }
-
     public void Dispose ()
         {
         appState.OnChange -= TriggerRender;
         }
-
     //QuickNote
     public async Task CreateQuickNote ()
         {
@@ -584,7 +580,6 @@ else
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_CreateNote: [Parameter] public EventCallback OnClose
         }
-
     //Projects (NOTEBOOK)
     public void BtnAddNewProject ()
         {
@@ -599,7 +594,6 @@ else
             shouldFocusNewProject = false;
             }
         }
-
     public async Task BtnSaveNewProject ()
         {
         //project.ProjectName is bind
@@ -624,7 +618,6 @@ else
             StateHasChanged();
             }
         }
-
     public async Task BtnEditProject (int projectId)
         {
         appState.SetCmd("EditProject");
@@ -633,7 +626,6 @@ else
         await Task.Delay(1);
         await refProjectName.FocusAsync();
         }
-
     public async Task BtnUpdateProject (Project project)
         {
         //ProjectName is bind
@@ -656,7 +648,6 @@ else
             StateHasChanged();
             }
         }
-
     private async Task BtnDeleteProject (int projectId)
         {
         var message = new MarkupString($"<hr><span style='color:indianred'>CAUTION!!!<br><br>Delete</span> notebook <span style='color:royalblue'>{project.ProjectName}</span> ?<br><br><span style='font-weight:bold'>All</span> sections and notes in this notebook<br><br>will be <span style='color:indianred'>deleted</span>!<br><br><div style='text-align:center'><img src='/img/icoDelete1.png' width='70'/></div><br><hr>");
@@ -690,7 +681,6 @@ else
                 }
             }
         }
-
     public void BtnUpdateSubprojectTagsInPlace (User stdnt, int flag, bool isChecked)
         {
         if (isChecked)
@@ -702,7 +692,6 @@ else
             stdnt.UserTags &= ~flag;
             }
         }
-
     public async Task BtnToggleShowNotebooksMode ()
         {
         lstSearchedtNotes.Clear();
@@ -729,13 +718,11 @@ else
         await GetListOfProjects(user.UserId, _ShowNotebooksMode);
         StateHasChanged();
         }
-
     public async Task GetListOfProjects (int userId, string mode)
         {
         lstProjects.Clear();
         lstProjects = await feService.Read_Projects(userId, mode);
         }
-
     //SP (SECTION)
     public async Task BtnAddNewSubproject (int projectId)
         {
@@ -753,7 +740,6 @@ else
 
         StateHasChanged();
         }
-
     public async Task BtnSaveNewSubproject (int projectId)
         {
         Subproject subProject = new Subproject() { SubprojectName = txtNewSubprojectTitle, ProjectId = projectId };
@@ -783,7 +769,6 @@ else
             });
             }
         }
-
     public async Task BtnEditSubproject (int subProjectId)
         {
         appState.SetCmd("EditSubproject");
@@ -792,7 +777,6 @@ else
         await Task.Delay(1);
         await refSubprojectName.FocusAsync();
         }
-
     public async Task BtnUpdateSubproject (Subproject subProject)
         {
         appState.SetSubprojectId(subProject.ProjectId);
@@ -814,7 +798,6 @@ else
             StateHasChanged();
             }
         }
-
     private async Task BtnDeleteSubproject (Subproject subProject)
         {
         appState.SetProjectId(subProject.ProjectId);
@@ -849,12 +832,10 @@ else
             });
             }
         }
-
     public void BtnReportSubproject (Subproject subProject)
         {
         //Navman.NavigateTo ($"/T_ReportStudents/{mode}/{stdnt.UserId}");
         }
-
     //replace section
     private void BtnReplaceSection (int sectionId)
         {
@@ -870,7 +851,6 @@ else
 
         StateHasChanged();
         }
-
     private async Task BtnSectionMoveToSelectedNotebook (int notebookId, Subproject section)
         {
         if (notebookId > 0)
@@ -896,30 +876,41 @@ else
             Snackbar.Add("select notebook", Severity.Info);
             }
         }
-
     //SP notes
     public async Task BtnCreateNewSectionNote (Subproject section)
         {
+        note = new Note()
+            {
+            NoteId = 0,
+            ReferenceId = section.SubprojectId,
+            ReferenceType = 0,
+            ReferenceName = "",
+            NoteDateTime = DateTime.Now,
+            NoteDueDateTime = DateTime.Now,
+            NoteText = "",
+            NoteTags = 0,
+            CreatorId = Convert.ToInt32(appState.UserId)
+            };
         //ReferenceTypes 1:quicknote(s) 2:SectNote(s) 11:quicknote(t) 12:SectNote(t) 13:StudentNote(t) 14:GroupNote(t) 15:CourseNote(t) 16:ExamNote(t) 17:StudentExamNote(t)
         if (appState.UserRole == "teacher")
             {
+            note.ReferenceType = 12;
             appState.SetNoteReferenceType(12);
             }
         else if (appState.UserRole == "student")
             {
+            note.ReferenceType = 2;
             appState.SetNoteReferenceType(2);
             }
         else
             {
+            note.ReferenceType = 0;
             appState.SetNoteReferenceType(0);
             }
-
-        appState.SetNoteReferenceId(section.SubprojectId);
         appState.SetProjectId(section.ProjectId);
         appState.SetCmd("CreateNote");
         StateHasChanged();
         }
-
     public async Task BtnReadSectionNotes (Subproject subProject)
         {
         appState.SetProjectId(subProject.ProjectId);
@@ -942,7 +933,6 @@ else
         lstSPNotes = await feService.Read_Notes(subProject.SubprojectId, 2, 0);
         StateHasChanged();
         }
-
     public async Task BtnReadDueNotes ()
         {
         user.UserTags = Convert.ToInt32(appState.UserTags);
@@ -954,41 +944,45 @@ else
 
         StateHasChanged();
         }
-
     public async Task BtnReadNotebookNotes (Project project)
         {
         }
-
-    public async Task BtnEditNoteInDialog (Note note)
+    public async Task BtnEditNoteInDialog (Note _note)
         {
-        appState.SetSelectedNoteId(note.NoteId);
-        appState.SetNoteReferenceId(note.ReferenceId);
-        appState.SetNoteReferenceName(note.ReferenceName);
+        //appState.SetNoteDateTime(note.NoteDateTime.ToString("yyyy-MM-dd HH:mm"));
+        //appState.SetNoteDueDateTime(note.NoteDueDateTime?.ToString("yyyy-MM-dd HH:mm")); //use ? becuse note.NoteDueDateTime is nullable
+        note = new Note()
+            {
+            NoteId = _note.NoteId,
+            ReferenceId = _note.ReferenceId,
+            ReferenceType = _note.ReferenceType,
+            ReferenceName = _note.ReferenceName,
+            NoteDateTime = _note.NoteDateTime,
+            NoteDueDateTime = _note.NoteDueDateTime,
+            NoteText = _note.NoteText,
+            NoteTags = _note.NoteTags,
+            CreatorId = _note.CreatorId
+            };
         if (appState.UserRole == "teacher")
             {
+            note.ReferenceType = 12;
             appState.SetNoteReferenceType(12);
             }
         else if (appState.UserRole == "student")
             {
+            note.ReferenceType = 2;
             appState.SetNoteReferenceType(2);
             }
         else
             {
+            note.ReferenceType = 0;
             appState.SetNoteReferenceType(0);
             }
-
-        appState.SetNoteDateTime(note.NoteDateTime.ToString("yyyy-MM-dd HH:mm"));
-        appState.SetNoteDueDateTime(note.NoteDueDateTime?.ToString("yyyy-MM-dd HH:mm")); //use ? becuse note.NoteDueDateTime is nullable
-        appState.SetNoteText(note.NoteText);
-        appState.SetNoteCreatorId(note.CreatorId);
-        appState.SetNoteIsRtl(note.IsRtl);
-        appState.SetNoteIsTodo(note.IsTodo);
         appState.SetCmd("UpdateNote");
         StateHasChanged();
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_CreateNote: [Parameter] public EventCallback OnClose
         }
-
     public async Task BtnShowNoteInDialog (Note note)
         {
         appState.SetSelectedNoteId(note.NoteId);
@@ -1004,7 +998,6 @@ else
         appState.SetCmd("ShowNoteInDialog");
         StateHasChanged();
         }
-
     public async Task BtnReadNotesBySearch ()
         {
         user.UserId = Convert.ToInt32(appState.UserId);
@@ -1020,14 +1013,12 @@ else
 
         StateHasChanged();
         }
-
     public async Task BtnCancelSearch ()
         {
         strSearchKey = "";
         lstSearchedtNotes.Clear();
         StateHasChanged();
         }
-
     public async Task BtnCopyToQuickNotes (Note note, Subproject subproject)
         {
         var message = new MarkupString($"<hr><span style='color:DarkGreen'>COPY</span> this note to Quick-Notes?<br><br><div style='text-align:center'><img src='/img/icoCopyToNoteReport.png' width='70'/></div><br><hr>");
@@ -1072,7 +1063,6 @@ else
                 }
             }
         }
-
     public async Task BtnRemoveDueNoteTag (Note note)
         {
         var message = new MarkupString($"<hr><span style='color:indianred'>Remove</span> Todo tag from this note?<br><br><span style='font-weight:bold'>This note</span> will be a <span style='color:indianred'> simple note</span>!<br><br><div style='text-align:center'><img src='/img/icoOff.png' width='50'/></div><br><hr>");
@@ -1098,7 +1088,6 @@ else
                 }
             }
         }
-
     public async Task BtnDeleteNote (Note note)
         {
         var message = new MarkupString($"<hr><span style='color:indianred'>Delete</span> this note?<br><br><span style='font-weight:bold'>This note</span> will be <span style='color:indianred'>deleted</span>!<br><br><div style='text-align:center'><img src='/img/icoDelete1.png' width='70'/></div><br><hr>");
@@ -1127,7 +1116,6 @@ else
                 }
             }
         }
-
     public async Task BtnDeleteNotes_______ (int subProjectId)
         {
         //delete all subprojects of a Project
@@ -1156,7 +1144,6 @@ else
                 }
             }
         }
-
     //replace note
     private async Task OnNotebookChanged (int newValue)
         {
@@ -1166,14 +1153,12 @@ else
         await FilterSubprojects(NotebookId);
         StateHasChanged();
         }
-
     private async Task OnSectionChanged (int newValue)
         {
         SectionId = newValue;
         //appState.SetSubprojectId(SubprojectId);
         //StateHasChanged();
         }
-
     private async Task FilterSubprojects (int projectId)
         {
         lstSubprojects.Clear();
@@ -1186,7 +1171,6 @@ else
                 }
             }
         }
-
     private void BtnReplaceNote (int noteId)
         {
         if (Convert.ToInt32(appState.NoteId) == noteId)
@@ -1201,7 +1185,6 @@ else
 
         StateHasChanged();
         }
-
     private async Task BtnMoveToSelectSection (int subprojectId, int noteid)
         {
         if (subprojectId > 0)
@@ -1241,7 +1224,6 @@ else
             });
             }
         }
-
     //handle Keys
     private async Task HandleKey_Searchbox (KeyboardEventArgs e)
         {
@@ -1258,7 +1240,6 @@ else
             await refSearchNote.FocusAsync();
             }
         }
-
     //convert date
     public string PersianDate (DateTimeOffset? dt)
         {
@@ -1271,7 +1252,6 @@ else
             return dt?.ToString("yyyy-MM-dd HH:mm");
             }
         }
-
     //back
     public void BtnGotoReportUserNotes ()
         {
@@ -1280,7 +1260,6 @@ else
         user.UserId = Convert.ToInt32(appState.UserId);
         Navman.NavigateTo($"/T_ReportNotes/{11}/{user.UserId}");
         }
-
     private async Task HandleModalClose ()
         {
         int userId = Convert.ToInt32(appState.UserId);
@@ -1300,13 +1279,11 @@ else
 
         StateHasChanged();
         }
-
     public void BtnCancel ()
         {
         appState.SetCmd("");
         _cmd = "";
         }
-
     public void BtnBackToCallingPage ()
         {
         Navman.NavigateTo(appState.ReturnPage ?? "/Login");
