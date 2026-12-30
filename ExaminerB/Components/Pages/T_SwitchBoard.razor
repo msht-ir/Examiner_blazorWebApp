@@ -31,187 +31,227 @@ else
             @if ((Convert.ToInt32(appState.UserTags) & 256) == 256)
                 {
                     <p style="font-size:large;font-style:italic;color:royalblue">
-                    <span style="font-size:small;font-style:italic;color:darkgoldenrod"> @appState.UserName - superuser </span><br /> @appState.UserNickname
+                    @appState.UserNickname
+                    <span style="font-size:small;font-style:italic;color:darkgoldenrod"> @appState.UserName ( superuser ) </span>
                     </p>
                 }
             else if ((Convert.ToInt32(appState.UserTags) & 128) == 128)
                 {
                     <p style="font-size:large;font-style:italic;color:royalblue">
-                    <span style="font-size:small;font-style:italic;color:silver"> @appState.UserName - admin </span><br /> @appState.UserNickname
+                    @appState.UserNickname
+                    <span style="font-size:small;font-style:italic;color:silver"> @appState.UserName ( admin ) </span>
                     </p>
                 }
             else
                 {
                     <p style="font-size:large;font-style:italic;color:royalblue">
-                    <span style="font-size:small;font-style:italic;color:seagreen"> @appState.UserName - teacher </span><br /> @appState.UserNickname
+                    @appState.UserNickname
+                    <span style="font-size:small;font-style:italic;color:seagreen"> @appState.UserName ( teacher ) </span>
                     </p>
                 }
             </div>
             <div class="container gap-6" style="text-align: center;max-width:700px; margin: 0 auto; background-color:white;">
-            <hr style="color:red;margin-bottom:30px;" />
+            <hr style="color:gray;margin-bottom:5px;" />
             @* new icons *@
             <MudIconButton Icon="@Icons.Material.Filled.PeopleAlt"
                            Color="Color.Dark"
-                           Size="Size.Large"
+                           Size="Size.Medium"
                            OnClick="GotoGroupsStudents"
-                           Title="students" />
+                           Title="students صفحه دانشجويان" />
             <MudIconButton Icon="@Icons.Material.Filled.ImportContacts"
                            Color="Color.Dark"
-                           Size="Size.Large"
+                           Size="Size.Medium"
                            OnClick="GotoCourses"
-                           Title="courses" />
+                           Title="courses صفحه درس ها" />
             <MudIconButton Icon="@Icons.Material.Filled.Book"
-                           Color="Color.Dark"
-                           Size="Size.Large"
-                           OnClick="GotoNotebooks"
-                           Title="notebooks" />
-            <MudIconButton Icon="@Icons.Material.Filled.EditNote"
                            Color="Color.Primary"
-                           Size="Size.Large"
+                           Size="Size.Medium"
+                           OnClick="GotoNotebooks"
+                           Title="notebooks دفترچه يادداشت" />
+            <MudIconButton Icon="@Icons.Material.Filled.Bookmarks"
+                           Color="Color.Primary"
+                           Size="Size.Medium"
                            OnClick="GotoUserNotes"
                            Title="quick notes" />
-            <MudIconButton Icon="@Icons.Material.Filled.PlaylistAdd"
+            <MudIconButton Icon="@Icons.Material.Filled.BookmarkAdd"
                            Color="Color.Primary"
-                           Size="Size.Large"
+                           Size="Size.Medium"
                            OnClick='()=>BtnCreateNote(DateTime.Now)'
-                           Title="new quick note" />
+                           Title="new quick note يادداشت سريع" />
+            <MudToggleIconButton Toggled='@(_cmd=="showreminders")'
+                                 ToggledChanged="OnCalendarToggleChanged"
+                                 Icon="@Icons.Material.Filled.CalendarMonth"
+                                 Color="@Color.Dark"
+                                 Size="Size.Medium"
+                                 ToggledIcon="@Icons.Material.Filled.Alarm"
+                                 ToggledColor="@Color.Dark" />
             @if ((user.UserTags & 128) == 128 || (user.UserTags & 256) == 256)
                 {
                 <MudIconButton Icon="@Icons.Material.Filled.Construction"
-                               Color="Color.Warning"
-                               Size="Size.Large"
+                               Color="Color.Dark"
+                               Size="Size.Medium"
                                OnClick="GotoAdminPage"
-                               Title="admin / superuser" />
+                               Title="admin / superuser ادمين / سوپر يوزر" />
                 }
             else
                 {
                 <MudIconButton Icon="@Icons.Material.Filled.Settings"
-                               Color="Color.Warning"
-                               Size="Size.Large"
+                               Color="Color.Dark"
+                               Size="Size.Medium"
                                OnClick="BtnChangeTeacherPassword"
-                               Title="change password" />
+                               Title="change password تغيير دادن پسورد" />
                 }
             <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
                            Color="Color.Info"
-                           Size="Size.Large"
+                           Size="Size.Medium"
                            OnClick="@(() => ShowHelp())"
-                           Title="help" />
+                           Title="help راهنما" />
             <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
                            Color="Color.Dark"
-                           Size="Size.Large"
+                           Size="Size.Medium"
                            OnClick="@(() => GotoLogin())"
-                           Title="exit examiner" />
-            <hr style="color:red;margin-top:30px;" />
+                           Title="exit examiner خروج از اگزمينر" />
             </div>
-            <div class="container" style="max-width:700px; margin: 0 auto; background-color:white;">
-            @* DRAWER Reminders *@
-            @* <MudExpansionPanel MaxHeight="1200" Expanded="false" Style="background-color:whitesmoke">
-                    <TitleContent>
-                        <div class="d-flex">
-                        <MudIcon Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" class="mr-3"></MudIcon>
-                            <MudText>
-                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> reminders </span>
-                            </MudText>
-                        </div>
-                    </TitleContent>
-                    <ChildContent>
-                        <div id="T1">
-                        @foreach (Note dueNotex in lstDueNotes)
-                            {
-                            var _noteDirection = ((dueNotex.NoteTags & 1) == 1) ? "text-end" : "text-start";
-                                <div class="mt-3 @_noteDirection">
-                                    <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
-                                        <MudCard Class="mx-0">
-                                            <MudCardContent Style="background-color:rgb(253,253,253);">
-                                                <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                @if (dueNotex.IsTodo)
-                                                    {
-                                                    @PersianDate(dueNotex.NoteDueDateTime)
-                                                    }
-                                                else
-                                                    {
-                                                    @PersianDate(dueNotex.NoteDateTime)
-                                                    }
-                                                </div>
-                                            <hr />
-                                                <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
-                                                @if (dueNotex.NoteText.Length > 100)
-                                                    {
-                                                        <div>
-                                                        @dueNotex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span>
-                                                        </div>
-                                                    }
-                                                else
-                                                    {
-                                                    <div style="font-weight:normal;font-family:'Segoe UI'"> @dueNotex.NoteText</div>
-                                                    }
-                                                </div>
-                                            <hr>
-                                                <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
-                                                <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
-                                                <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
-                                                <MudIconButton Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
-                                                <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Dark" OnClick="() => BtnDeleteNote(dueNotex)" />
-                                                </div>
-                                            </MudCardContent>
-                                        </MudCard>
-                                    </MudContainer>
-                                </div>
-                            }
-                        </div>
-                    </ChildContent>
-                </MudExpansionPanel> *@
-            @* DRAWER Calendar *@
-            @* <MudExpansionPanel MaxHeight="1200" Expanded="false" Style="background-color:whitesmoke">
-                    <TitleContent>
-                        <div class="d-flex">
-                        <MudIcon Icon="@Icons.Material.Filled.CalendarMonth" Color="Color.Primary" class="mr-3"></MudIcon>
-                            <MudText>
-                            <span style="font-weight:normal;color:rgb(100,90,90);font-family:'Segoe UI'; font-size:medium;"> calendar </span>
-                            </MudText>
-                        </div>
-                    </TitleContent>
-                    <ChildContent>
-                    </ChildContent>
-                </MudExpansionPanel> *@
-                <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected">
-                    <CellTemplate>
-                        <div class="d-flex flex-column align-center">
-                            <MudTooltip Text="@context.Text" Placement="Placement.Top">
-                                <MudChip T="string"
-                                     Size="Size.Small"
-                                     Color="@context.ItemColor"
-                                     ondblclick="@(() => BtnCalendarItemDblClicked(context))"
-                                     Label="true">
-                                @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
-                                </MudChip>
-                            </MudTooltip>
-                        </div>
-                    </CellTemplate>
-                </MudCalendar>
-            <hr style="color:red;margin-top:20px;" />
+        @if (_cmd == "showhelp")
+            {
             @* HELP/GUIDE *@
-            <br />
-            @if (_cmd == "showhelp")
-                {
-                <_GuideCoursesPage />
-                <_GuideImportStudents />
-                <_GuideImportTests />
-                @* reprat: SAVE-INFO-EXIT *@
-                    <div class="d-flex gap-2 justify-content-center">
-                    <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
-                                   Color="Color.Info"
-                                   Size="Size.Medium"
-                                   OnClick="@(() => ShowHelp())"
-                                   Title="help" />
-                    <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
-                                   Color="Color.Secondary"
-                                   Size="Size.Medium"
-                                   OnClick="@(() => GotoLogin())"
-                                   Title="exit" />
+            <_GuideCoursesPage />
+            <_GuideImportStudents />
+            <_GuideImportTests />
+            @* reprat: SAVE-INFO-EXIT *@
+                <div class="d-flex gap-2 justify-content-center">
+                <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
+                               Color="Color.Info"
+                               Size="Size.Medium"
+                               OnClick="@(() => ShowHelp())"
+                               Title="help" />
+                <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                               Color="Color.Secondary"
+                               Size="Size.Medium"
+                               OnClick="@(() => GotoLogin())"
+                               Title="exit" />
+                </div>
+            }
+        else if (_cmd == "showreminders")
+            {
+            @* DRAWER Reminders *@
+                    <hr style="margin:20px"/>
+                <div id="T1">
+                @foreach (Note dueNotex in lstDueNotes)
+                    {
+                    var _noteDirection = ((dueNotex.NoteTags & 1) == 1) ? "text-end" : "text-start";
+                        <div class="mt-3 @_noteDirection">
+                            <MudContainer MaxWidth="MaxWidth.Small" Class="mt-2 px-0">
+                                <MudCard Class="mx-0">
+                                    <MudCardContent Style="background-color:rgb(250,250,250);">
+                                        <div class="d-flex align-items-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                                        @if (dueNotex.IsTodo)
+                                            {
+                                            @PersianDate(dueNotex.NoteDueDateTime)
+                                            }
+                                        else
+                                            {
+                                            @PersianDate(dueNotex.NoteDateTime)
+                                            }
+                                        </div>
+                                    <hr />
+                                        <div style="white-space: pre-wrap; font-weight:normal; font-family:'Segoe UI';font-size:small">
+                                        @if (dueNotex.NoteText.Length > 100)
+                                            {
+                                                <div>
+                                                @dueNotex.NoteText.Substring(0, 100) <span style="font-size:xx-small;font-weight:bold;color:indianred">[...]</span>
+                                                </div>
+                                            }
+                                        else
+                                            {
+                                            <div style="font-weight:normal;font-family:'Segoe UI'"> @dueNotex.NoteText</div>
+                                            }
+                                        </div>
+                                    <hr>
+                                        <div class="d-flex align-items-center text-start" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                                        <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(dueNotex)" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Notes" Color="Color.Dark" OnClick="() => BtnShowNoteInDialog(dueNotex)" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.AlarmOn" Color="Color.Warning" OnClick="() => BtnRemoveDueNoteTag(dueNotex)" />
+                                        <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Dark" OnClick="() => BtnDeleteNote(dueNotex)" />
+                                        </div>
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudContainer>
+                        </div>
+                    }
+                </div>
+            }
+        else
+            {
+            <!-- Mobile layout when screen is smaller than Md breakpoint -->
+                <MudHidden Breakpoint="Breakpoint.MdAndUp">
+                    <div class="container" style="max-width:570px; margin: 0 auto; background-color:white;">
+                    <hr style="color:red;margin-top:10px;" />
+                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected" Height="800">
+                            <CellTemplate>
+                                <div class="d-flex flex-column align-center">
+                                    <MudTooltip Text="@context.Text" Placement="Placement.Top">
+                                        <MudChip T="string"
+                                             Size="Size.Small"
+                                             Color="@context.ItemColor"
+                                             ondblclick="@(() => BtnCalendarItemDblClicked(context))"
+                                             Style="height: 20px; font-size: 0.75rem; margin: 2px 0;"
+                                             Label="true">
+                                        @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
+                                        </MudChip>
+                                    </MudTooltip>
+                                </div>
+                            </CellTemplate>
+                        </MudCalendar>
+                    <hr style="color:red;margin-top:20px;" />
+                    @* HELP/GUIDE *@
+                    <br />
+                    @if (_cmd == "showhelp")
+                        {
+                        <_GuideCoursesPage />
+                        <_GuideImportStudents />
+                        <_GuideImportTests />
+                        @* reprat: SAVE-INFO-EXIT *@
+                            <div class="d-flex gap-2 justify-content-center">
+                            <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
+                                           Color="Color.Info"
+                                           Size="Size.Medium"
+                                           OnClick="@(() => ShowHelp())"
+                                           Title="help" />
+                            <MudIconButton Icon="@Icons.Material.Filled.ExitToApp"
+                                           Color="Color.Secondary"
+                                           Size="Size.Medium"
+                                           OnClick="@(() => GotoLogin())"
+                                           Title="exit" />
+                            </div>
+                        }
                     </div>
-                }
-            </div>
+                </MudHidden>
+            <!-- Desktop layout when screen is larger than Xs breakpoint -->
+                <MudHidden Breakpoint="Breakpoint.Xs">
+                    <div class="container" style="max-width:1600px; margin: 0 auto; background-color:white;">
+                    <hr style="color:red;margin-top:10px;" />
+                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected" Height="800">
+                            <CellTemplate>
+                                <div class="d-flex flex-column align-center">
+                                    <MudTooltip Text="@context.Text" Placement="Placement.Top">
+                                        <MudChip T="string"
+                                             Size="Size.Small"
+                                             Color="@context.ItemColor"
+                                             ondblclick="@(() => BtnCalendarItemDblClicked(context))"
+                                             Style="height: 20px; font-size: 0.75rem; margin: 2px 0;"
+                                             Label="true">
+                                        @(context.Text.Length <= 8 ? context.Text : context.Text.Substring(0, 8))
+                                        </MudChip>
+                                    </MudTooltip>
+                                </div>
+                            </CellTemplate>
+                        </MudCalendar>
+                    <hr style="color:red;margin-top:20px;" />
+                    </div>
+                </MudHidden>            
+            }
+
         </body>
     }
 
@@ -343,6 +383,11 @@ else
         appState.SetReturnPage($"/T_Students");
         Navman.NavigateTo("/T_Exams");
         }
+    public void BtnShowReminerNotes ()
+        {
+        _cmd = (_cmd == "showreminders") ? "" : "showreminders";
+        StateHasChanged();
+        }
     public void ShowHelp ()
         {
         _cmd = _cmd == "showhelp" ? "" : "showhelp";
@@ -352,6 +397,7 @@ else
     //methods
     public async Task BtnCreateNote (DateTime _cuurrentday)
         {
+        _hasFetched = false;
         note = new Note()
             {
             NoteId = 0,
@@ -359,18 +405,20 @@ else
             ReferenceType = 11,
             ReferenceName = "",
             NoteDateTime = DateTime.Now,
-            NoteDueDateTime = _cuurrentday,
+            NoteDueDateTime = _cuurrentday.AddHours(6).AddMinutes(30),
             NoteText = "",
             NoteTags = 2,
             CreatorId = Convert.ToInt32(appState.UserId)
             };
         appState.SetCmd("CreateNote");
+        _hasFetched = true;
         StateHasChanged();
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_CreateNote: [Parameter] public EventCallback OnClose
         }
     public async Task BtnEditNoteInDialog (Note _note)
         {
+        _hasFetched = false;
         note = new Note()
             {
             NoteId = _note.NoteId,
@@ -380,7 +428,7 @@ else
             NoteDateTime = _note.NoteDateTime,
             NoteDueDateTime = _note.NoteDueDateTime,
             NoteText = _note.NoteText,
-            NoteTags = _note.NoteTags ,
+            NoteTags = _note.NoteTags,
             CreatorId = _note.CreatorId
             };
         if (appState.UserRole == "teacher")
@@ -399,6 +447,7 @@ else
             appState.SetNoteReferenceType(0);
             }
         appState.SetCmd("UpdateNote");
+        _hasFetched = true;
         StateHasChanged();
         //After the Modal_CreateNote is closed, HandleModalClose will refresh the list
         //to handel close event, I added in the Modal_CreateNote: [Parameter] public EventCallback OnClose
@@ -471,6 +520,7 @@ else
         }
     public async Task BtnReadDueNotes ()
         {
+        _hasFetched = false;
         user.UserTags = Convert.ToInt32(appState.UserTags);
         user.UserId = Convert.ToInt32(appState.UserId);
         if ((user.UserTags & 16) == 16)
@@ -523,6 +573,7 @@ else
                     }
                 }
             }
+        _hasFetched = true;
         StateHasChanged();
         }
 
@@ -543,7 +594,7 @@ else
         if (range.Start.HasValue)
             {
             _currentDay = range.Start.Value;
-            var message = new MarkupString($"<hr>Do you want to <span style='color:indianred'>CREATE new</span> Todo-Note?<br><br><div style='text-align:center'><img src='/img/icoCalendar.png' width='40'/></div><br><hr>");
+            var message = new MarkupString($"<hr>Do you want to <span style='color:indianred'>create new</span> Reminder Note?<br><br> آيا مي خواهيد يادداشت يادآوري جديد ايجاد کنيد؟<br><br><div style='text-align:center'><img src='/img/icoCalendar.png' width='40'/></div><br><hr>");
             bool? confirmResult = await DialogService.ShowMessageBoxAsync(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "Cancel");
             if (confirmResult == true)
                 {
@@ -574,6 +625,12 @@ else
                     break;
                     }
             }
+        }
+    public void OnCalendarToggleChanged (bool toggled)
+        {
+        //... = toggled;
+        _cmd = _cmd == "showreminders" ? "" : "showreminders";
+        // StateHasChanged();
         }
 
     //HandleModal

@@ -857,7 +857,7 @@ else
                                                    Color="Color.Dark"
                                                    OnClick="() => BtnAddNewMessage()"
                                                    Title=@((_help) ? "add new message" : "") />
-                                    <MudIconButton Icon="@Icons.Material.Filled.Notes"
+                                    <MudIconButton Icon="@(_cmd == "ShowMessageBody" ? @Icons.Material.Filled.KeyboardArrowUp : @Icons.Material.Filled.KeyboardArrowDown)"
                                                    Color="Color.Primary"
                                                    OnClick="() => BtnShowHideMessage(MessageId)"
                                                    Title=@((_help) ? "show/hide message body" : "") />
@@ -882,8 +882,8 @@ else
                                                     <MudIconButton Icon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick='() => BtnEditMessage(MessageId)' Title=@((_help) ? "edit message" : "") />
                                                     <MudIconButton Icon="@Icons.Material.Filled.FolderShared" Color="Color.Dark" OnClick='() => BtnReportStudent(MessageId, "M")' Title=@((_help) ? "list courses and exams of students that received this message" : "") />
                                                     <MudIconButton Icon="@Icons.Material.Filled.Download" Color="Color.Secondary" OnClick='() => BtnReportStudentAsPdf(MessageId, "M")' Title=@((_help) ? "report courses and exams of students that received this message" : "") />
-                                                    <MudIconButton Icon="@Icons.Material.Filled.ForwardToInbox" Color="Color.Success" OnClick='() => BtnSendThisMessageToSelectedStudents()' Title=@((_help) ? "send selected messages to: selected students" : "") />
                                                     <MudCheckBox Label="feedback" @bind-Value="requestFeedback" Style="font-size:x-small" Color="Color.Primary" />
+                                                    <MudIconButton Icon="@Icons.Material.Filled.ForwardToInbox" Color="Color.Primary" OnClick='() => BtnSendThisMessageToSelectedStudents()' Title=@((_help) ? "send selected messages to: selected students" : "") />
                                                     </div>
                                                 </MudCardContent>
                                             </MudCard>
@@ -1070,7 +1070,7 @@ else
                            Color="Color.Dark"
                            Size="Size.Large"
                            OnClick="BtnBack"
-                           Title="students" />
+                           Title="menu منوي اصلي" />
             <MudIconButton Icon="@Icons.Material.Filled.Book"
                            Color="Color.Dark"
                            Size="Size.Large"
@@ -1080,12 +1080,12 @@ else
                            Color="Color.Dark"
                            Size="Size.Large"
                            OnClick='() => BtnGotoPage("C")'
-                           Title="students" />
+                           Title="courses درس ها" />
             <MudIconButton Icon="@Icons.Material.Filled.HelpCenter"
                            Color="Color.Info"
                            Size="Size.Large"
                            OnClick="BtnHelpSignupNewTeacher"
-                           Title="how to import students from excel" />
+                           Title="how to import students from excel راهنما: چگونه ليست دانشجويان را از اکسل وارد کنيم؟" />
             </div>
         </EditForm>
     }
@@ -1106,10 +1106,6 @@ else
             </MudButton>
         </div>
     }
-
-@* <script>
-    window.addEventListener('load', () => { window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    </script> *@
 
 @code {
     IBrowserFile? excelFile;
@@ -2489,7 +2485,7 @@ else
                 ReferenceType = referenceType,
                 ReferenceName = "",
                 NoteDateTime = DateTime.Now,
-                NoteDueDateTime = DateTime.Now,
+                NoteDueDateTime = DateTime.Now.AddHours(6).AddMinutes(30),
                 NoteText = "",
                 NoteTags = 0,
                 CreatorId = Convert.ToInt32(appState.UserId)

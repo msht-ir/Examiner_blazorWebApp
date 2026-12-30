@@ -99,7 +99,7 @@
                                         @if (appState.Cmd == "CreateNote")
                                             {
                                             <MudIconButton Icon="@Icons.Material.Filled.Save"
-                                                           Color="Color.Primary"
+                                                           Color="Color.Secondary"
                                                            Size="Size.Medium"
                                                            OnClick="BtnCreateNote"
                                                            Title="save ذخيره" />
@@ -112,7 +112,7 @@
                                         else if (appState.Cmd == "UpdateNote")
                                             {
                                             <MudIconButton Icon="@Icons.Material.Filled.Save"
-                                                           Color="Color.Primary"
+                                                           Color="Color.Secondary"
                                                            Size="Size.Medium"
                                                            OnClick="BtnUpdateNote"
                                                            Title="update به روز رساني" />
@@ -122,7 +122,7 @@
                                                            OnClick="BtnCancel"
                                                            Title="cancel انصراف" />
                                             <MudIconButton Icon="@Icons.Material.Filled.Delete"
-                                                           Color="Color.Secondary"
+                                                           Color="Color.Dark"
                                                            Size="Size.Medium"
                                                            OnClick="BtnDelete"
                                                            Title="delete حذف يادداشت" />
@@ -298,8 +298,6 @@
         }
     public async Task BtnDelete ()
         {
-        note.NoteId = Convert.ToInt32(appState.SelectedNoteId);
-        appState.SetClps("SN");
         var message = new MarkupString($"<hr><span style='color:indianred'>Delete</span> note? Are you sure?<br><br> <div style='text-align:center'><img src='/img/icoDelete1.png' width='40'/></div><br><hr>");
         bool? confirmResult = await DialogService.ShowMessageBoxAsync(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
         if (confirmResult == true)
