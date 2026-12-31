@@ -52,7 +52,7 @@ else
             </div>
             <div class="container gap-6" style="text-align: center;max-width:700px; margin: 0 auto; background-color:white;">
             <hr style="color:gray;margin-bottom:5px;" />
-            @* new icons *@
+            @* icons *@
             <MudIconButton Icon="@Icons.Material.Filled.PeopleAlt"
                            Color="Color.Dark"
                            Size="Size.Medium"
@@ -78,12 +78,12 @@ else
                            Size="Size.Medium"
                            OnClick='()=>BtnCreateNote(DateTime.Now)'
                            Title="new quick note يادداشت سريع" />
-            <MudToggleIconButton Toggled='@(_cmd=="showreminders")'
+            <MudToggleIconButton Toggled='@(_cmd == "showreminders")'
                                  ToggledChanged="OnCalendarToggleChanged"
-                                 Icon="@Icons.Material.Filled.CalendarMonth"
+                                 Icon="@Icons.Material.Filled.Alarm"
                                  Color="@Color.Dark"
                                  Size="Size.Medium"
-                                 ToggledIcon="@Icons.Material.Filled.Alarm"
+                                 ToggledIcon="@Icons.Material.Filled.CalendarMonth"
                                  ToggledColor="@Color.Dark" />
             @if ((user.UserTags & 128) == 128 || (user.UserTags & 256) == 256)
                 {
@@ -135,7 +135,7 @@ else
         else if (_cmd == "showreminders")
             {
             @* DRAWER Reminders *@
-                    <hr style="margin:20px"/>
+            <hr style="margin:20px" />
                 <div id="T1">
                 @foreach (Note dueNotex in lstDueNotes)
                     {
@@ -183,11 +183,11 @@ else
             }
         else
             {
-            <!-- Mobile layout when screen is smaller than Md breakpoint -->
+            @* Mobile layout when screen is smaller than Md breakpoint *@
                 <MudHidden Breakpoint="Breakpoint.MdAndUp">
                     <div class="container" style="max-width:570px; margin: 0 auto; background-color:white;">
                     <hr style="color:red;margin-top:10px;" />
-                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected" Height="800">
+                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@_persianCulture" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected" Height="800">
                             <CellTemplate>
                                 <div class="d-flex flex-column align-center">
                                     <MudTooltip Text="@context.Text" Placement="Placement.Top">
@@ -227,11 +227,11 @@ else
                         }
                     </div>
                 </MudHidden>
-            <!-- Desktop layout when screen is larger than Xs breakpoint -->
-                <MudHidden Breakpoint="Breakpoint.Xs">
+            @* Desktop layout when screen is larger than Xs breakpoint *@
+                <MudHidden Breakpoint="Breakpoint.SmAndDown">
                     <div class="container" style="max-width:1600px; margin: 0 auto; background-color:white;">
                     <hr style="color:red;margin-top:10px;" />
-                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@(new CultureInfo("fa-IR"))" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected" Height="800">
+                        <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@_persianCulture" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected" Height="800">
                             <CellTemplate>
                                 <div class="d-flex flex-column align-center">
                                     <MudTooltip Text="@context.Text" Placement="Placement.Top">
@@ -249,7 +249,19 @@ else
                         </MudCalendar>
                     <hr style="color:red;margin-top:20px;" />
                     </div>
-                </MudHidden>            
+                </MudHidden>
+            @* Toggle Fa/En Calendar *@
+                <div class="d-flex align-items-center justify-content-center" style="text-align:center; color:indianred; font-weight:bold;font-size:small">
+                @* Persian Calendar *@
+                <MudToggleIconButton Toggled="user.CalendarFa"
+                                     ToggledChanged="OnCalendarTypeChanged"
+                                     Icon="@Icons.Material.Filled.AirplanemodeActive"
+                                     Color="@Color.Dark"
+                                     Size="Size.Medium"
+                                     ToggledIcon="@Icons.Material.Filled.AirplanemodeActive"
+                                     ToggledColor="@Color.Tertiary" />
+
+                </div>
             }
 
         </body>
@@ -276,7 +288,7 @@ else
         public string CourseName { get; set; } = "";   // name of the Course (of the Exam)
         }
     private List<ColoredCalendarItem> calendarEvents = new();
-
+    private CultureInfo _persianCulture = new CultureInfo("fa-IR");
     //LifeCycleEvents
     protected override async Task OnInitializedAsync ()
         {
@@ -286,11 +298,14 @@ else
             Navman.NavigateTo("/Login");
             }
         user.UserId = Convert.ToInt32(appState.UserId);
+        user.DepartmentId = Convert.ToInt32(appState.UserDepartmentId);
         user.UserName = appState.UserName;
         user.UserPass = appState.UserPass;
-        user.UserNickname = appState.UserNickname;
-        user.UserRole = appState.UserRole;
         user.UserTags = Convert.ToInt32(appState.UserTags);
+        user.UserRole = appState.UserRole;
+        user.UserEmail = appState.UserEmail;
+        user.UserNickname = appState.UserNickname;
+        _persianCulture = user.CalendarFa ? new CultureInfo("fa-IR") : new CultureInfo("en-US");
         await BtnReadDueNotes();
         _hasFetched = true;
         }
@@ -628,9 +643,30 @@ else
         }
     public void OnCalendarToggleChanged (bool toggled)
         {
-        //... = toggled;
         _cmd = _cmd == "showreminders" ? "" : "showreminders";
         // StateHasChanged();
+        }
+    public async Task OnCalendarTypeChanged (bool toggled)
+        {
+        _hasFetched = false;
+        user.CalendarFa = user.CalendarFa ? false : true;
+        bool result = await feService.Update_User(user);
+        if (result)
+            {
+            Snackbar.Add(user.CalendarFa ? "تقويم فارسي" :"Gregorian Calendar", Severity.Info, opt =>
+            {
+                opt.VisibleStateDuration = 1500;
+                opt.ShowTransitionDuration = 300;
+                opt.HideTransitionDuration = 300;
+            });
+            }
+        else
+            {
+            Snackbar.Add("failed", Severity.Error, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            }
+        _persianCulture = user.CalendarFa ? new CultureInfo("fa-IR") : new CultureInfo("en-US");
+        _hasFetched = true;
+        StateHasChanged();
         }
 
     //HandleModal

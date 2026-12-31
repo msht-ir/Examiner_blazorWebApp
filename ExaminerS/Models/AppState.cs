@@ -142,6 +142,12 @@
             UserRole = _UserRole;
             OnChange?.Invoke ();
             }
+        public string? UserEmail { get; private set; } = "";
+        public void SetUserEmail (string _UserEmail)
+            {
+            UserEmail = _UserEmail;
+            OnChange?.Invoke ();
+            }
         public int? UserTags
             {
             get; private set;

@@ -41,6 +41,7 @@ namespace ExaminerB.Services2Backend
                         userOut.UserNickname = reader.GetString (4);
                         userOut.UserRole = "teacher";
                         userOut.UserTags = reader.GetInt32 (5);
+                        userOut.UserEmail = reader.GetString (6);
                         }
                     }
 
