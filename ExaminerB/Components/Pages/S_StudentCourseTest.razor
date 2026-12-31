@@ -19,15 +19,15 @@
         <span style="color:green">no tests to revise... </span><span style="color:royalblue"> take new tests!</span>
         <br /><br />
         <hr />
-        <div style="text-align:center">
-            <button class="btn btn-link" @onclick= "()=> BtnBack()">
+            <div style="text-align:center">
+                <button class="btn btn-link" @onclick="() => BtnBack()">
                 <img src="/img/icoClock3.png" style="width:60px" />
-            </button>   
-        </div>
+                </button>
+            </div>
         }
     else
         {
-            <h4 style="color:darkred;font-style:italic;">Question</h4>
+        <h4 style="color:darkred;font-style:italic;">Question</h4>
         <hr />
         @if ((studentCourseTest.TestTags & 1) == 1)
             {
@@ -35,90 +35,104 @@
             }
         else
             {
-            <h5>  @studentCourseTest.TestTitle</h5>        
+            <h5>  @studentCourseTest.TestTitle</h5>
             }
         <hr />
-        <EditForm Model="studentCourseTest">
-            <div style="max-width:500px; margin:0 auto">
-                <table class="table table-borderless">
-                    <thead style="color:green">
-                        <tr style="font-weight:bold">
-                            <td style="color:darkred">Options</td>                        
+            <EditForm Model="studentCourseTest">
+                <div style="max-width:500px; margin:0 auto">
+                    <table class="table table-borderless">
+                        <thead style="color:green">
+                            <tr style="font-weight:bold">
+                            <td style="color:darkred">Options</td>
                             <td></td>
-                        </tr>
-                    </thead>
-                    @if((studentCourseTest.TestTags & 2) == 2)
+                            </tr>
+                        </thead>
+                    @if ((studentCourseTest.TestTags & 2) == 2)
                         {
                         style = "direction:rtl;text-align:right;";
                         strSelect = "انتخاب";
                         }
                     else
                         {
-                        style="direction:ltr;text-align:left;";                        
+                        style = "direction:ltr;text-align:left;";
                         strSelect = "Select";
-                        }                
+                        }
 
-                    @foreach(var opt in studentCourseTest.TestOptions)
+                    @foreach (var opt in studentCourseTest.TestOptions)
                         {
-                        <MudContainer Class="mt-2 px-0">
-                            <MudCard Class="mx-0">
-                                <MudCardContent Style="background-color:whitesmoke;">
-                                    @if((studentCourseTest.TestTags & 2) == 2)
+                            <MudContainer Class="mt-2 px-0">
+                                <MudCard Class="mx-0">
+                                    <MudCardContent Style="background-color:whitesmoke;">
+                                    @if ((studentCourseTest.TestTags & 2) == 2)
                                         {
-                                        <MudGrid Style="@style">
-                                            <MudItem xs="10">
+                                            <MudGrid Style="@style">
+                                                <MudItem xs="10">
                                                 @opt.TestOptionTitle
-                                            </MudItem>
-                                            <MudItem xs="2">
-                                                <button class="btn btn-primary btn-sm col-auto" @onclick="()=>BtnSaveOptionAsAnswer(opt.TestOptionId)">انتخاب</button>
-                                            </MudItem>
-                                        </MudGrid>                                       
+                                                </MudItem>
+                                                <MudItem xs="2">
+                                                <button class="btn btn-primary btn-sm col-auto" @onclick="() => BtnSaveOptionAsAnswer(opt.TestOptionId)">انتخاب</button>
+                                                </MudItem>
+                                            </MudGrid>
                                         }
                                     else
                                         {
-                                        <MudGrid Style="@style">
-                                            <MudItem xs="10">
+                                            <MudGrid Style="@style">
+                                                <MudItem xs="10">
                                                 @opt.TestOptionTitle
-                                            </MudItem>
-                                            <MudItem xs="2">
-                                                <button class="btn btn-primary btn-sm col-auto" @onclick="()=>BtnSaveOptionAsAnswer (opt.TestOptionId)">Select</button>
-                                            </MudItem>
-                                        </MudGrid>                                       
-                                        }                            
-                                </MudCardContent>
-                            </MudCard>
-                        </MudContainer>
+                                                </MudItem>
+                                                <MudItem xs="2">
+                                                <button class="btn btn-primary btn-sm col-auto" @onclick="() => BtnSaveOptionAsAnswer(opt.TestOptionId)">Select</button>
+                                                </MudItem>
+                                            </MudGrid>
+                                        }
+                                    </MudCardContent>
+                                </MudCard>
+                            </MudContainer>
                         }
-                </table>
-            </div>
-        </EditForm>
+                    </table>
+                </div>
+            </EditForm>
         <br />
-        <hr style="color:red"/>
+        <hr style="color:red" />
         
         }
 
-</div>
+    </div>
+    <script>
+    window.scrollToTop = () => { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    </script>
 
 
 @code {
-    [Parameter] public int studentCourseId { set; get; }
-    [Parameter] public int userId { set; get; }
-    [Parameter] public string mode { set; get; }
+    [Parameter]
+    public int studentCourseId
+        {
+        set; get;
+        }
+    [Parameter]
+    public int userId
+        {
+        set; get;
+        }
+    [Parameter]
+    public string mode
+        {
+        set; get;
+        }
     private bool hasFetched = false;
     private bool hasScrolled = false;
-    public StudentCourseTest studentCourseTest = new StudentCourseTest ();
-    public StudentCourse studentCourse = new ();
+    public StudentCourseTest studentCourseTest = new StudentCourseTest();
+    public StudentCourse studentCourse = new();
     string style = "";
     string strSelect = "";
 
     //LifeCycleEvents
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync ()
         {
         appState.OnChange += TriggerRender;
-        if(Convert.ToInt32(appState.UserLoginStatus) != 1)
+        if (Convert.ToInt32(appState.UserLoginStatus) != 1)
             {
-            
-            Navman.NavigateTo ("/Login");
+            Navman.NavigateTo("/Login");
             }
         studentCourse.StudentId = userId;
         studentCourse.StudentCourseId = studentCourseId;
@@ -132,12 +146,12 @@
             }
         hasFetched = true;
         }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync (bool firstRender)
         {
         if (firstRender && !hasScrolled)
             {
             hasScrolled = true;
-            await JS.InvokeVoidAsync("scrollToTop");
+            // await JS.InvokeVoidAsync("scrollToTop");
             }
         if (firstRender)
             {
@@ -145,20 +159,20 @@
             await JS.InvokeVoidAsync("examLockdown.enable");
             }
         }
-    private void TriggerRender()
+    private void TriggerRender ()
         {
         InvokeAsync(StateHasChanged);
         }
-    public void Dispose()
+    public void Dispose ()
         {
         appState.OnChange -= TriggerRender;
         }
     //btn
-    public async Task BtnSaveOptionAsAnswer(int _selectedOpt)
+    public async Task BtnSaveOptionAsAnswer (int _selectedOpt)
         {
-        foreach(TestOption testOption in studentCourseTest.TestOptions)
+        foreach (TestOption testOption in studentCourseTest.TestOptions)
             {
-            if((testOption.TestOptionTags & 2) == 2)
+            if ((testOption.TestOptionTags & 2) == 2)
                 {
                 studentCourseTest.TestKey = testOption.TestOptionId;
                 break;
@@ -167,12 +181,12 @@
         studentCourseTest.UserAns = _selectedOpt;
         studentCourseTest.DateTime = DateTime.UtcNow;
         //update: save both ans and key (mode = new|edit)
-        var result = await feService.Update_StudentCourseTest (studentCourseTest, mode);
-        await BtnBack ();
+        var result = await feService.Update_StudentCourseTest(studentCourseTest, mode);
+        await BtnBack();
         }
-    public async Task BtnBack()
+    public async Task BtnBack ()
         {
         await JS.InvokeVoidAsync("examLockdown.disable");
         Navman.NavigateTo("/S_Student");
         }
-}
+    }
