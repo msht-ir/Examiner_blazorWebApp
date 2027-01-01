@@ -21,12 +21,16 @@ else
     @if (lstNotes.Count > 0)
         {
             <div style="text-align: center; margin:15px;">
-                <button class="btn btn-link" @onclick="() => GotoProjects()">
-                <img src="/img/icoNoteBook.png" style="width:44px" title="goto Notebooks" />
-                </button>
-                <button class="btn btn-link pulse-animation" @onclick="CreateNote">
-                <img src="/img/icoNewNote3.png" width="28" title="add new quick-note" />
-                </button>
+            <MudIconButton Icon="@Icons.Material.Filled.Book"
+                           Color="Color.Primary"
+                           Size="Size.Medium"
+                           OnClick="@(() => GotoProjects())"
+                           Title="goto notebooks" />
+            <MudIconButton Icon="@Icons.Material.Filled.PlaylistAdd"
+                           Color="Color.Primary"
+                           Size="Size.Medium"
+                           OnClick="@(() => CreateNote())"
+                           Title="new quick note" />
             </div>
         }
         <EditForm Model="lstNotes">
@@ -113,7 +117,7 @@ else
                                                 <MudFabMenuItem StartIcon="@Icons.Material.Filled.EditNote" Color="Color.Primary" OnClick="() => BtnEditNoteInDialog(notex)" Title="edit" />
                                                 <MudFabMenuItem StartIcon="@Icons.Material.Filled.Notes" Color="Color.Primary" OnClick="() => BtnShowNoteInDialog(notex)" Title="show note" />
                                                 <MudFabMenuItem StartIcon="@Icons.Material.Filled.DriveFileMove" Color="Color.Dark" OnClick="() => BtnMoveNote(notex.NoteId)" Title="move to notebook" />
-                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" OnClick="() => BtnDeleteNote(notex.NoteId)" Title="delete" />
+                                                <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Dark" OnClick="() => BtnDeleteNote(notex.NoteId)" Title="delete" />
                                                 </MudFabMenu>
                                             </div>
                                         }

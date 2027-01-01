@@ -2336,7 +2336,7 @@ namespace ExaminerB.Service
                                     .FontColor (Colors.Red.Darken3)
                                     .DirectionFromRightToLeft ();
                                 text.Span (
-                                        $"\r\n {ToPersianDate (data [0].DateTimeCreated.ToString ())}  Created  \r\n {ToPersianDate (data [0].DateTimeSent.ToString ())}  Sent")
+                                        $"\r\n {ToPersianDate (data [0].DateTimeCreated.ToString ())}  Created  \r\n {ToPersianDate (data [0].DateTimeSent.ToString ())}  Sent  \r\n {ToPersianDate (data [0].DateTimeExpire.ToString ())}  Expir(ed)")
                                     .FontSize (9)
                                     .FontColor (Colors.Green.Darken3)
                                     .DirectionFromRightToLeft ();
@@ -2479,7 +2479,7 @@ namespace ExaminerB.Service
                                             .FontColor (Colors.Red.Darken3)
                                             .DirectionFromRightToLeft ();
                                         text.Span (
-                                                $"\r\n{ToPersianDate (item.DateTimeCreated.ToString ())}  Created  \r\n{ToPersianDate (item.DateTimeSent.ToString ())}  Sent\r\n")
+                                                $"\r\n{ToPersianDate (item.DateTimeCreated.ToString ())}  Created  \r\n{ToPersianDate (item.DateTimeSent.ToString ())}  Sent  \r\n {ToPersianDate (data [0].DateTimeExpire.ToString ())}  Expir(ed)\r\n")
                                             .FontSize (9)
                                             .FontColor (Colors.Black)
                                             .DirectionFromRightToLeft ();

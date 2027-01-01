@@ -3371,6 +3371,7 @@ namespace ExaminerB.Services2Backend
                     cmd.Parameters.AddWithValue ("@userid", message.UserId);
                     cmd.Parameters.AddWithValue ("@messagetitle", message.MessageTitle);
                     cmd.Parameters.AddWithValue ("@messagebody", message.MessageBody);
+                    cmd.Parameters.AddWithValue ("@datetimeexpire", message.DateTimeExpire.ToString ("yyyy-MM-dd HH:mm"));
                     int newMessageId = (int) await cmd.ExecuteScalarAsync ();
                     await cnn.CloseAsync ();
                     return newMessageId;
@@ -3407,9 +3408,10 @@ namespace ExaminerB.Services2Backend
                     message.MessageId = reader.GetInt32 (0);
                     message.UserId = reader.GetInt32 (1);
                     message.DateTimeCreated = reader.GetDateTimeOffset (2);
-                    message.MessageTitle = reader.GetString (3);
-                    message.MessageBody = reader.GetString (4);
-                    message.MessageTags = reader.GetInt32 (5);
+                    message.DateTimeExpire = reader.GetDateTimeOffset (3);
+                    message.MessageTitle = reader.GetString (4);
+                    message.MessageBody = reader.GetString (5);
+                    message.MessageTags = reader.GetInt32 (6);
                     message.Students = new List<StudentMessage> ();
                     }
 
@@ -3452,9 +3454,10 @@ namespace ExaminerB.Services2Backend
                         MessageId = reader.GetInt32 (0),
                         UserId = reader.GetInt32 (1),
                         DateTimeCreated = reader.GetDateTimeOffset (2),
-                        MessageTitle = reader.GetString (3),
-                        MessageBody = reader.GetString (4),
-                        MessageTags = reader.GetInt32 (5),
+                        DateTimeExpire = reader.GetDateTimeOffset (3),
+                        MessageTitle = reader.GetString (4),
+                        MessageBody = reader.GetString (5),
+                        MessageTags = reader.GetInt32 (6),
                         Students = new List<StudentMessage> ()
                         });
                     }
@@ -3487,7 +3490,8 @@ namespace ExaminerB.Services2Backend
             SqlCommand cmd = new SqlCommand (sql, cnn);
             cmd.CommandType = CommandType.StoredProcedure;
             cmd.Parameters.AddWithValue ("@messageid", message.MessageId);
-            cmd.Parameters.AddWithValue ("@datetimecreated", DateTime.Now.ToString ("yyyy-MM-dd HH:mm"));
+            cmd.Parameters.AddWithValue ("@datetimecreated", message.DateTimeCreated.ToString ("yyyy-MM-dd HH:mm"));
+            cmd.Parameters.AddWithValue ("@datetimeexpire", message.DateTimeExpire.ToString ("yyyy-MM-dd HH:mm"));
             cmd.Parameters.AddWithValue ("@messagetitle", message.MessageTitle);
             cmd.Parameters.AddWithValue ("@messagebody", message.MessageBody);
             cmd.Parameters.AddWithValue ("@messagetags", message.MessageTags);
@@ -3596,9 +3600,10 @@ namespace ExaminerB.Services2Backend
                         MessageTitle = reader.GetString (5),
                         MessageBody = reader.GetString (6),
                         DateTimeCreated = reader.GetDateTimeOffset (7),
-                        DateTimeSent = reader.GetDateTimeOffset (8),
-                        DateTimeRead = reader.GetDateTimeOffset (9),
-                        StudentMessageTags = reader.GetInt32 (10)
+                        DateTimeExpire = reader.GetDateTimeOffset (8),
+                        DateTimeSent = reader.GetDateTimeOffset (9),
+                        DateTimeRead = reader.GetDateTimeOffset (10),
+                        StudentMessageTags = reader.GetInt32 (11)
                         });
                     }
 
@@ -3636,9 +3641,10 @@ namespace ExaminerB.Services2Backend
                     studentMessage.MessageTitle = reader.GetString (5);
                     studentMessage.MessageBody = reader.GetString (6);
                     studentMessage.DateTimeCreated = reader.GetDateTimeOffset (7);
-                    studentMessage.DateTimeSent = reader.GetDateTimeOffset (8);
-                    studentMessage.DateTimeRead = reader.GetDateTimeOffset (9);
-                    studentMessage.StudentMessageTags = reader.GetInt32 (10);
+                    studentMessage.DateTimeExpire = reader.GetDateTimeOffset (8);
+                    studentMessage.DateTimeSent = reader.GetDateTimeOffset (9);
+                    studentMessage.DateTimeRead = reader.GetDateTimeOffset (10);
+                    studentMessage.StudentMessageTags = reader.GetInt32 (11);
                     }
 
                 await cnn.CloseAsync ();

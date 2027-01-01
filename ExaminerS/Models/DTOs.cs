@@ -454,7 +454,14 @@ namespace ExaminerS.Models
         {
         public int MessageId { get; set; } = 0;
         public int UserId { get; set; } = 0;
-        public DateTimeOffset DateTimeCreated { get; set; }
+        public DateTimeOffset DateTimeCreated
+            {
+            get; set;
+            }
+        public DateTimeOffset DateTimeExpire
+            {
+            get; set;
+            }
         public string MessageTitle { get; set; } = "";
         public string MessageBody { get; set; } = "";
         public int MessageTags { get; set; } = 0;
@@ -494,6 +501,10 @@ namespace ExaminerS.Models
         public string MessageTitle { get; set; } = "";
         public string MessageBody { get; set; } = "";
         public DateTimeOffset DateTimeCreated
+            {
+            get; set;
+            }
+        public DateTimeOffset DateTimeExpire
             {
             get; set;
             }
