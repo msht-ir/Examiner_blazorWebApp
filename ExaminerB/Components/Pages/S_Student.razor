@@ -318,9 +318,12 @@
                                                     {
                                                         <MudCard Class="mx-0">
                                                             <MudCardContent Style="background-color:rgb(251,251,251);">
-                                                                <div style="font-size:smaller; font-weight:bold;color:indianred;text-align:center; margin-top:10px;">
+                                                                <div style="font-size:smaller; font-weight:bold;color:indianred;text-align:center; margin-top:5px;">
                                                                 @PersianDate(studentMessage.DateTimeSent)
+                                                                <br />
+                                                                <span style="padding-left:5px; color:gray;font-weight:normal">@PersianDate(studentMessage.DateTimeExpire) </span>
                                                                 </div>
+                                                                <hr />
                                                             @if ((studentMessage.MessageId == Convert.ToInt32(appState.MessageId)) & (_cmd == "useCourierFont"))
                                                                 {
                                                                 _font = "font-family:Courier New, Courier, monospace;font-size:small;";
@@ -376,21 +379,19 @@
                                                                     }
                                                                 </div>
                                                             <hr style="color:gray" />
-                                                                <div style="text-align:left">
-                                                                    <MudFabMenu OpenOnMouseHover="false" StartIcon="@Icons.Material.Outlined.Menu" Size="Size.Medium" Color="Color.Dark" Variant="Variant.Text" Direction="Direction.Right">
-                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.FormatSize" Color="Color.Primary" Title=@((_help) ? "change font" : "") OnClick="() => BtnCangeFont(studentMessage.MessageId)" />
+                                                                <div style="text-align:center">
+                                                                    <MudIconButton Icon="@Icons.Material.Filled.FormatSize" Color="Color.Primary" Title=@((_help) ? "change font تغيير فونت" : "") OnClick="() => BtnCangeFont(studentMessage.MessageId)" />
                                                                     @* IsBookmarked? *@
                                                                     @if ((studentMessage.StudentMessageTags & 2) == 2)
                                                                         {
-                                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.BookmarkAdded" Color="Color.Dark" Title=@((_help) ? "remove bookmark" : "") OnClick="() => BtnSetStudentMessageBookmark(studentMessage, 0)" />
+                                                                        <MudIconButton Icon="@Icons.Material.Filled.BookmarkAdded" Color="Color.Dark" Title=@((_help) ? "remove bookmark حذف بوکمارک اين پيام" : "") OnClick="() => BtnSetStudentMessageBookmark(studentMessage, 0)" />
                                                                         }
                                                                     else
                                                                         {
-                                                                        <MudFabMenuItem StartIcon="@Icons.Material.Filled.BookmarkBorder" Color="Color.Dark" Title=@((_help) ? "bookmark this message" : "") OnClick="() => BtnSetStudentMessageBookmark(studentMessage, 1)" />
+                                                                        <MudIconButton Icon="@Icons.Material.Filled.BookmarkBorder" Color="Color.Dark" Title=@((_help) ? "bookmark this message افزودن بوکمارک" : "") OnClick="() => BtnSetStudentMessageBookmark(studentMessage, 1)" />
                                                                         }
-                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.PieChart" Color="Color.Dark" Title=@((_help) ? "message statistics" : "") OnClick="() => BtnGotoReportStudentMessages(studentMessage)" />
-                                                                    <MudFabMenuItem StartIcon="@Icons.Material.Filled.Delete" Color="Color.Secondary" Title=@((_help) ? "delete message" : "") OnClick="() => BtnDeleteStudentMessage(studentMessage)" />
-                                                                    </MudFabMenu>
+                                                                    <MudIconButton Icon="@Icons.Material.Filled.PieChart" Color="Color.Dark" Title=@((_help) ? "message statistics نمودار" : "") OnClick="() => BtnGotoReportStudentMessages(studentMessage)" />
+                                                                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Secondary" Title=@((_help) ? "delete message" : "") OnClick="() => BtnDeleteStudentMessage(studentMessage)" />
                                                                 </div>
                                                             </MudCardContent>
                                                         </MudCard>
@@ -399,7 +400,7 @@
                                                     {
                                                     @* message is unread (new) *@
                                                     <hr />
-                                                        <button class="btn btn-link" style="text-decoration:none;" Title=@((_help) ? "Open/Show this message" : "") @onclick="() => BtnSetStudentMessageAsRead(studentMessage)">
+                                                        <button class="btn btn-link" style="text-decoration:none;" Title=@((_help) ? "Open/Show this message مشاهده پيام" : "") @onclick="() => BtnSetStudentMessageAsRead(studentMessage)">
                                                         <span style="text-align:center;color:darkgoldenrod"> > Open read message ...</span>
                                                         </button>
                                                     }
@@ -1114,31 +1115,38 @@
         {
         appState.SetClps("M");
         //ans: 0:No, 1:Yes
-        switch (ans)
+        if(studentMessage.DateTimeExpire > DateTime.Now)
             {
-            case 2:
-                    {
-                    studentMessage.StudentMessageTags &= ~16;
-                    studentMessage.StudentMessageTags &= ~32;
-                    appState.SetCmd("");
-                    break;
-                    }
-            case 1:
-                    {
-                    studentMessage.StudentMessageTags |= 16;
-                    studentMessage.StudentMessageTags &= ~32;
-                    break;
-                    }
-            case 0:
-                    {
-                    studentMessage.StudentMessageTags &= ~16;
-                    studentMessage.StudentMessageTags |= 32;
-                    break;
-                    }
+            switch (ans)
+                {
+                case 2:
+                        {
+                        studentMessage.StudentMessageTags &= ~16;
+                        studentMessage.StudentMessageTags &= ~32;
+                        appState.SetCmd("");
+                        break;
+                        }
+                case 1:
+                        {
+                        studentMessage.StudentMessageTags |= 16;
+                        studentMessage.StudentMessageTags &= ~32;
+                        break;
+                        }
+                case 0:
+                        {
+                        studentMessage.StudentMessageTags &= ~16;
+                        studentMessage.StudentMessageTags |= 32;
+                        break;
+                        }
+                }
+            bool result = await feService.Update_StudentMessageTags(studentMessage);
+            await ReadMessageList();
+            StateHasChanged();            
             }
-        bool result = await feService.Update_StudentMessageTags(studentMessage);
-        await ReadMessageList();
-        StateHasChanged();
+        else
+            {
+            Snackbar.Add("voting has expired", Severity.Info, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            }
         }
     private async Task BtnGetStudentAnswer (int messageId)
         {

@@ -890,15 +890,11 @@ else
                                         </MudMenu>
                                     </div>
                                     <div class="d-flex align-items-center gap-2">
-                                    <MudIconButton Icon="@Icons.Material.Filled.AddComment"
-                                                   Color="Color.Dark"
-                                                   OnClick="() => BtnAddNewMessage()"
-                                                   Title=@((_help) ? "add new message" : "") />
                                     <MudIconButton Icon="@(_cmd == "ShowMessageBody" ? @Icons.Material.Filled.KeyboardArrowUp : @Icons.Material.Filled.KeyboardArrowDown)"
                                                    Color="Color.Primary"
                                                    OnClick="() => BtnShowHideMessage(MessageId)"
                                                    Title=@((_help) ? "show/hide message body" : "") />
-                                    <MudCheckBox Label="active only"
+                                    <MudCheckBox Label="actives"
                                                  @bind-Value="showActiveMessages"
                                                  @bind-Value:after="OnShowActiveMessageChanged"
                                                  Color="Color.Warning"
@@ -908,6 +904,10 @@ else
                                                    Size="Size.Medium"
                                                    OnClick="()=>ShowClaendarOfMessages()"
                                                    Title="show calendar of messages تقويم پيام هاي ايجاد شده" />
+                                    <MudIconButton Icon="@Icons.Material.Filled.AddComment"
+                                                   Color="Color.Dark"
+                                                   OnClick="() => BtnAddNewMessage()"
+                                                   Title=@((_help) ? "add new message" : "") />
                                     </div>
                                 @if (_cmd == "ShowMessageBody")
                                     {
@@ -918,6 +918,8 @@ else
                                                     <div class="align-items-center" style="white-space: pre-wrap;text-align:left; color:gray; font-weight:normal;font-size:smaller;">
                                                     @message.MessageBody
                                                     </div>
+                                                <hr />
+                                                <p style="text-align:center;">expire: @ToPersianDate(message.DateTimeExpire.ToString())</p>
                                                 <hr />
                                                 @* cmds *@
                                                     <div class="d-flex align-content-center justify-content-center">
@@ -956,7 +958,7 @@ else
         @if (_cmd == "ShowCalendarOfMessages")
             {
                 <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center; align-items:flex-start; margin-top:35px; width:100%;max-width:900px">
-                    <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@_persianCulture" @bind-CurrentDay="_currentDay" Height="800">
+                    <MudCalendar T="ColoredCalendarItem" Items="@calendarEvents" Culture="@_persianCulture" @bind-CurrentDay="_currentDay" CellRangeSelected="OnCalendarCellSelected" Height="800">
                         <CellTemplate Context="calendarContext">
                             <div class="d-flex flex-column align-center">
                                 <MudTooltip Text="@calendarContext.Text" Placement="Placement.Top">
@@ -972,6 +974,12 @@ else
                             </div>
                         </CellTemplate>
                     </MudCalendar>
+                <MudIconButton Icon="@Icons.Material.Filled.Refresh"
+                               Color="Color.Primary"
+                               Size="Size.Medium"
+                               Style="margin-top:10px;"
+                               OnClick="() => BtnSendQuickMessageToSelectedStudents()"
+                               Title="Send to selected students ارسال پيام به دانشجويان انتخاب شده" />
                 </div>
             }
         else
@@ -1385,6 +1393,7 @@ else
                     };
 
             appState.SetMessage($"{itemx}"); //show title above list
+            _cmd = "";
             StateHasChanged();
             }
         else
@@ -2219,28 +2228,25 @@ else
         {
         await BtnEditMessage(_item.ItemId);
         }
-    private async Task BtnDeleteOneMessage (int messageId)
+    private async Task OnCalendarCellSelected (DateRange range)
         {
-        var message = new MarkupString(@$"<hr><span style='color:indianred'>Delete</span> this message and <span style='color:indianred; font-weight:bold'>all</span> its instances already sent to Students?<br><br>Are you <span style='color:royalblue'>Sure</span>? <div style='text-align:center'><img src='/img/icoDelete2.png' width='40'/></div><br><hr>");
-        bool? confirmResult = await DialogService.ShowMessageBoxAsync(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
-        if (confirmResult == true)
+        if (range.Start.HasValue)
             {
-            bool result = await feService.Delete_Messages("ByMessageId", messageId);
-            Snackbar.Add("message deleted", Severity.Success, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
-            MessageId = 0;
-            appState.SetMessageId(0);
-            _cmd = "HideMessageBody";
-            lstMessages.Clear();
-            lstMessages = await feService.Read_Messages(user.UserId, false, false);
-            StateHasChanged();
-            await BtnShowMessages(true);
-            StateHasChanged();
+            _currentDay = range.Start.Value;
+            var message = new MarkupString($"<hr>Do you want to <span style='color:indianred'>create new</span> Reminder Note?<br><br> آيا مي خواهيد يادداشت يادآوري جديد ايجاد کنيد؟<br><br><div style='text-align:center'><img src='/img/icoCalendar.png' width='40'/></div><br><hr>");
+            bool? confirmResult = await DialogService.ShowMessageBoxAsync(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "Cancel");
+            if (confirmResult == true)
+                {
+                //await BtnCreateNote(_currentDay);
+                }
             }
         }
 
     //message menuM1
     private async Task BtnShowMessages (bool _showAllmessages)
         {
+        _hasFetched = false;
+        lstMessages.Clear();
         lstMessages = await feService.Read_Messages(user.UserId, (_showAllmessages ? true : false), false);
         lstMessages = lstMessages.Select(m => { m.IsSelected = false; return m; }).ToList();
         MessageId = 0;
@@ -2251,12 +2257,14 @@ else
             calendarEvents.Add(new ColoredCalendarItem
                 {
                 Start = msg.DateTimeCreated.DateTime.AddHours(3).AddMinutes(30),
-                Text = msg.MessageTitle + " --exp--> " + ToPersianDate(msg.DateTimeExpire.ToString()).Substring(0, 16),
-                ItemColor = (msg.MessageTags & 1) == 0 ? Color.Dark : (msg.DateTimeExpire > DateTime.Now ? Color.Warning : Color.Success),
+                Text = msg.MessageTitle + " exp--> " + ToPersianDate(msg.DateTimeExpire.ToString()).Substring(0, 16),
+                ItemColor = (msg.MessageTags & 1) == 0 ? Color.Dark : (msg.DateTimeExpire > DateTime.Now ? Color.Success : Color.Warning),
                 ItemType = (msg.MessageTags & 1) == 1 ? 1 : 2,
                 ItemId = msg.MessageId
                 });
             }
+        _cmd = "ShowCalendarOfMessages";
+        _hasFetched = true;
         StateHasChanged();
         /*
         ItemColor = (msg.MessageTags & 1) == 1 ? Color.Success : (msg.DateTimeExpire > DateTime.Now ? Color.Warning : Color.Dark),
@@ -2314,7 +2322,7 @@ else
                 {
                 lstMessages = await feService.Read_Messages(user.UserId, false, false);
                 Snackbar.Add($"message {message.MessageTitle} (len:{message.MessageBody.Length}) created", Severity.Success);
-                _cmd = "";
+                await BtnShowMessages(true);
                 StateHasChanged();
                 }
             else
@@ -2354,10 +2362,11 @@ else
             message.DateTimeExpire = _dt.ToUniversalTime();
             bool Result = await feService.Update_Message(message);
             Snackbar.Add($"updated to: {message.MessageTitle}", Severity.Success); //Severity.Warning | .Error | .Info | .Success --needs: @inject ISnackbar Snackbar
-            lstMessages.Clear();
-            MessageId = 0;
-            lstMessages = await feService.Read_Messages(user.UserId, false, false); //refresh list
-            _cmd = "";
+            // lstMessages.Clear();
+            // MessageId = 0;
+            // lstMessages = await feService.Read_Messages(user.UserId, false, false); refresh list
+            // _cmd = "showCalendarOfMessages";
+            await BtnShowMessages(true);
             StateHasChanged();
             }
         }
@@ -2493,6 +2502,24 @@ else
                 using var streamRef = new DotNetStreamReference(stream);
                 await JS.InvokeVoidAsync("downloadFileFromStream", "ReportMessageStudents.pdf", streamRef);
                 }
+            }
+        }
+    private async Task BtnDeleteOneMessage (int messageId)
+        {
+        var message = new MarkupString(@$"<hr><span style='color:indianred'>Delete</span> this message and <span style='color:indianred; font-weight:bold'>all</span> its instances already sent to Students?<br><br>Are you <span style='color:royalblue'>Sure</span>? <div style='text-align:center'><img src='/img/icoDelete2.png' width='40'/></div><br><hr>");
+        bool? confirmResult = await DialogService.ShowMessageBoxAsync(title: "Confirm", markupMessage: message, yesText: "Yes", cancelText: "No");
+        if (confirmResult == true)
+            {
+            bool result = await feService.Delete_Messages("ByMessageId", messageId);
+            Snackbar.Add("message deleted", Severity.Success, opt => { opt.VisibleStateDuration = 1500; opt.ShowTransitionDuration = 300; opt.HideTransitionDuration = 300; });
+            MessageId = 0;
+            appState.SetMessageId(0);
+            _cmd = "HideMessageBody";
+            lstMessages.Clear();
+            lstMessages = await feService.Read_Messages(user.UserId, false, false);
+            StateHasChanged();
+            await BtnShowMessages(true);
+            StateHasChanged();
             }
         }
     private async Task BtnDeleteSelectedMessages ()
